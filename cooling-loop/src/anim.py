@@ -51,6 +51,11 @@ def breathe(o,c):
         if a_>0: dy+=(yw-yy)*a_*m                                    # how far each pixel rises
     if not dy.any(): return o
     return cv2.remap(o.astype(np.float32),xx,(yy+dy).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+# air round the foreman's cap: in his upright poses the cap sits on the pipe behind him (a tangency in the painting);
+# a soft dark halo on the background round cap and head lets the cap read in front of the pipe
+_fig=np.zeros((H,W),np.uint8); cv2.ellipse(_fig,(445,647),(44,25),-8,0,360,1,-1); cv2.ellipse(_fig,(455,695),(36,48),0,0,360,1,-1)
+_ring=cv2.dilate(_fig,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)))
+CAPAIR=(sm(_ring,6)*(1-sm(_fig,1.5))*np.clip((735-yy)/30,0,1))[...,None]
 HEADM=sm(((xx-440)/58.0)**2+((yy-655)/66.0)**2<1,5)[...,None]; NECK=(452.,716.)
 def nod(o,deg):
     if abs(deg)<0.05: return o
@@ -70,8 +75,10 @@ def frame(c):
     o=R.glow(o,T.glow(c)); o=R.piston(o,T.piston(c))
     o=R.valves(o,[T.stem_lift(c,i,g) for i,g in enumerate(R.GROUP)])
     o=R.foreman(o,T.pose(c))
-    if T.pose(c)==1 and 66<=c<104: o=o*(1-WIPER)+R.KEYS[9]*WIPER
+    if T.pose(c)==1 and 66<=c<106:                       # the towel comes down over two frames, not one
+        k_=1.0 if c<104 else (0.66 if c<105 else 0.33); o=o*(1-WIPER*k_)+R.KEYS[9]*WIPER*k_
     o=breathe(o,c)
+    if T.pose(c) in (1,'r4'): o=o*(1-0.5*CAPAIR)
     o=nod(o,T.nod(c))
     ts=T.towel_sweat(c)
     if ts>0:                                             # the man who runs the cooling sweats himself

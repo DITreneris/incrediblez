@@ -38,6 +38,9 @@ then every outlet on the scalp, and one drop runs all the way down into his eye.
 - **Breathing:** each man rises from his waist (below the valve nozzles, so the machinery stays still), on his own
   rhythm with whole breaths per loop: calm one a bar, the foreman panting after the push (2.5 %), the towel man a
   little faster; all three hold their breath while the eye is shut and let it go when it opens.
+- **Air round the cap:** in the foreman's upright poses his cap sits on the pipe behind him (a tangency in the
+  painting); a soft dark halo on the background round cap and head lets it read in front. The towel comes down over
+  two frames.
 - The maker's plate (PROMPTANATOMY.APP) is on the platform's riveted beam under the window.
 
 ## Sound
@@ -54,8 +57,9 @@ after AAC.
 
 ## Checks
 
-`tools/loop_gate.py build/no_sweat_1080.mp4 --bpm 120 --beats 3 --bars 5`: PASS, and `--validate` caught all five
-planted faults. Frames and sound rebuild from these scripts identically (one frame differs by at most 1 level).
+`tools/loop_gate.py build/no_sweat_1080.mp4 --bpm 120 --beats 3 --bars 5`: PASS. `--validate` catches 4 of 5 planted
+faults: the planted fade into the seam walks through, because the tune's pickup makes the last 0.3 s 2.4 dB louder than
+the film, so a 1 s fade still ends above the gate's −18 dB floor. The real wrap is continuous (sample step 0.01). Frames and sound rebuild from these scripts identically (one frame differs by at most 1 level).
 Not checked: nobody has watched it with sound but the maker.
 
 ## Files
