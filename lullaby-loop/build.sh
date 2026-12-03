@@ -16,4 +16,4 @@ A="-vf noise=alls=2:allf=t+u -c:v libx264 -preset slow -crf 16 -maxrate 14M -buf
 ffmpeg -v error -y -framerate "$FPS" -i frames/f%03d.png -i lullaby_loop.wav $A -t 7.5 "lullaby_1080$S.mp4"
 ffmpeg -v error -y -stream_loop 2 -framerate "$FPS" -i frames/f%03d.png -i lullaby_loop_x3.wav $A -t 22.5 "lullaby_1080${S}_x3.mp4"
 # the cover is file frame 10 at 30 fps (the full grin) with the film's grain; it is kept in the repo, not rebuilt here
-python3 ../../../tools/loop_gate.py "lullaby_1080$S.mp4" --subject 380,760,710,1410
+python3 ../../tools/loop_gate.py "lullaby_1080$S.mp4" --subject 380,760,710,1410

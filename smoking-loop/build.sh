@@ -9,4 +9,4 @@ python3 src/rig.py --fps 60 --part 0/2 & python3 src/rig.py --fps 60 --part 1/2;
 python3 src/sound.py
 python3 src/encode.py 30
 python3 src/encode.py 60
-python3 ../../tools/loop_gate.py build/last_one_1080.mp4 --bpm 120 --beats 3 --bars 5
+python3 ../tools/loop_gate.py build/last_one_1080.mp4 --bpm 120 --beats 3 --bars 5

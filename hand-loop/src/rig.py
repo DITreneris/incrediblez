@@ -2,7 +2,7 @@
 turned about their joints; clapper turns about its stem top; cords are drawn in code."""
 import os, cv2, numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); B = os.path.join(HERE, '..', 'build')
-FONT = os.path.join(HERE, '..', '..', '..', 'fonts', 'Cinzel.ttf')
+FONT = os.path.join(HERE, '..', '..', 'fonts', 'Cinzel.ttf')
 H, W = 1920, 1080
 PLATE = cv2.imread(os.path.join(B, 'plate.png')).astype(np.float32)
 _spr = lambda n: cv2.imread(os.path.join(B, n + '.png'), cv2.IMREAD_UNCHANGED).astype(np.float32)

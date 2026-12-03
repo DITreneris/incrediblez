@@ -77,7 +77,7 @@ Order of work, each step shown before the next:
 4. only then the 225 frames, the sound, and
 
 ```bash
-python3 ../../tools/loop_gate.py build/shakespeare_loop_1080.mp4 --bpm 120 --beats 3 --bars 5 \
+python3 ../tools/loop_gate.py build/shakespeare_loop_1080.mp4 --bpm 120 --beats 3 --bars 5 \
         --subject 200,230,660,820 --validate
 ```
 

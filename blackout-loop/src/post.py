@@ -1,7 +1,7 @@
 # v05 post: maker's plate on the iron base, lamp light on the room, the blackout and the relight, series grade
 import numpy as np, cv2, sys, os
 from PIL import Image
-FONT='../../fonts/Cinzel.ttf'
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "fonts", "Cinzel.ttf")
 H,W=1920,1080; N=225
 yy,xx=np.mgrid[:H,:W].astype(np.float32)
 def credit_plate(img, cx=797, cy=1494, text="PROMPTANATOMY.APP", FS=15, TR=1.4, PH=30):

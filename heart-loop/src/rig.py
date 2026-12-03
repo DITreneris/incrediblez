@@ -426,7 +426,7 @@ def frame(c, K):
     return np.clip(f, 0, 255).astype(np.uint8)
 
 
-FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "fonts", "Cinzel.ttf")
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "fonts", "Cinzel.ttf")
 
 
 def credit_top(text="PROMPTANATOMY.APP"):

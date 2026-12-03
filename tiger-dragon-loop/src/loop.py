@@ -63,7 +63,7 @@ def halves(disc, mask):
     return blur(red), blur(pale)
 
 
-FONTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "..", "..", "fonts") + "/"
+FONTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "..", "fonts") + "/"
 
 
 def credit_layer(W, H, text="PROMPTANATOMY.APP"):

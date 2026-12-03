@@ -38,7 +38,7 @@ the emblem out of the bottom ~400 px that the platforms cover with the caption.
 python3 src/music.py                      # emblem_loop.wav (+ _x3): 6.0 s, four bars
 python3 src/loop.py A --size 1080 --credit  # build/f_A: the 180 frames
 python3 src/encode.py                     # the posted cut, the ×3, and the cover
-python3 ../../tools/loop_gate.py build/tiger_dragon_yinyang_1080.mp4 --bpm 160 --beats 4 --bars 4
+python3 ../tools/loop_gate.py build/tiger_dragon_yinyang_1080.mp4 --bpm 160 --beats 4 --bars 4
 ```
 
 About two minutes. `src/loop.py B` builds the motion that was not chosen (the emblem holds upright,

@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import timeline as TL
 
 W, H, N = 1080, 1920, TL.N
-FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "fonts", "Cinzel.ttf")
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "fonts", "Cinzel.ttf")
 PV = TL.PIVOT
 KNOB_TOP = (820.0, 488.0)          # the rod's knob on the fan
 KNOB_PIVOT = (538.0, 548.0)

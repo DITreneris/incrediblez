@@ -6,4 +6,4 @@ python3 src/prep.py                # align and tone-match the stills -> build/*_
 python3 src/sound.py               # build/heart_loop_A.wav and _B.wav (+ _x3), cut to the timeline
 python3 src/rig.py --size 1080     # build/f: the 225 frames, maker plate included
 python3 src/encode.py              # the posted cut (soundtrack B), the x3 and the cover
-python3 ../../tools/loop_gate.py build/heart_operates_itself_1080.mp4 --bpm 160 --beats 4 --bars 5 || true
+python3 ../tools/loop_gate.py build/heart_operates_itself_1080.mp4 --bpm 160 --beats 4 --bars 5 || true

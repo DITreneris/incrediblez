@@ -6,4 +6,4 @@ python3 src/prep.py                 # align the clean plate to the master -> bui
 python3 src/sound.py                # build/pain_loop_A.wav, _B.wav (+ _x3)
 python3 src/rig.py --size 1080      # build/f: the 225 frames
 python3 src/encode.py               # the posted cut (organ), its x3 and the cover; 'encode.py A' = machine alone
-python3 ../../tools/loop_gate.py build/pain_1080_organ.mp4 || true
+python3 ../tools/loop_gate.py build/pain_1080_organ.mp4 || true

@@ -1,0 +1,38 @@
+# build leftovers
+build/
+scenes/
+check/
+*.tmp.mp4
+audio.wav
+audio.m4a
+v.mp4
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+
+# Rebuilt videos stay local. Covers stay tracked.
+*.mp4
+*.tmp.m4a
+mix.wav
+fin.wav
+*_mix*.wav
+frames/
+*_frames/
+*.npy
+*.npz
+
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+client_secret*.json
+oauth-client.json
+*credentials*.json
+token.json
+.secrets/
