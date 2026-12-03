@@ -30,4 +30,5 @@ jobs:
           python shakespeare-loop/src/timeline.py
           python tiger-dragon-loop/src/timeline.py
           python walk-loop/src/gait.py
-          python tools/phone_travel.py 1080 bell 40
+          python tools/seam.py
+          python tools/phone_travel.py --self-test

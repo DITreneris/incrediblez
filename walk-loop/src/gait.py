@@ -1,19 +1,26 @@
 """Walk's gait, with no pictures.
 
-The 16 generated frames are a pose reference. Frame 06 put the planted foot
-about 350 px from where it had stood. A legal stance foot moves back at the
-belt speed. A step that is not that speed fails.
+The belt is a repeating slat. It moves BELT px per frame, and frame N is
+frame 0, so the step across the seam is part of the check. A planted foot
+is not the slat: its screen position does not wrap, and a foot that keeps
+walking off the side of the picture is not a loop.
 """
 import sys
 
 N = 225
 BELT = 4.0
+SLAT = 60.0          # 4 px * 225 frames = 900, and 900 / 60 = 15, so the slat closes
 LIMIT = 8.0
 
 
-def legal_stance():
-    """One planted foot, moving back at BELT px per frame, for a whole loop."""
-    return [500.0 - BELT * c for c in range(N + 1)]
+def scroll(n=N, belt=BELT, slat=SLAT):
+    """Slat phase, one sample per frame. The next sample after the last is frame 0."""
+    return [(-belt * c) % slat for c in range(n)]
+
+
+def open_foot():
+    """One foot at belt speed that never comes back. 225 frames move it 900 px."""
+    return [500.0 - BELT * c for c in range(N)]
 
 
 def measured_jump():
@@ -23,20 +30,39 @@ def measured_jump():
     return xs
 
 
-def check(xs, belt=BELT, limit=LIMIT):
+def _step(a, b, slat):
+    d = b - a
+    if slat is None:
+        return d
+    if d > slat / 2:
+        d -= slat
+    elif d < -slat / 2:
+        d += slat
+    return d
+
+
+def check(xs, belt=BELT, limit=LIMIT, slat=None, closed=True):
+    """closed=True scores the step from the last sample back to the first."""
     fails = []
-    for i, (a, b) in enumerate(zip(xs, xs[1:])):
-        step = b - a
+    n = len(xs)
+    count = n if closed else n - 1
+    for i in range(count):
+        a = xs[i]
+        b = xs[(i + 1) % n] if closed else xs[i + 1]
+        step = _step(a, b, slat)
         if abs(step - (-belt)) > limit:
             fails.append("frame %d steps %.1f px; the belt moves %.1f" % (i, step, -belt))
     return fails
 
 
 def check_self():
-    fails = check(legal_stance())
-    jumped = check(measured_jump(), belt=0.0)
-    if not jumped:
+    fails = []
+    fails.extend(check(scroll(), slat=SLAT))
+    if not check(measured_jump(), belt=0.0):
         fails.append("the 350 px foot jump was accepted")
+    if not check(open_foot()):
+        fails.append("a foot that never returns was accepted")
+    fails.extend(check(open_foot(), closed=False))
     return fails
 
 
@@ -44,5 +70,5 @@ if __name__ == "__main__":
     bad = check_self()
     for line in bad:
         print("FAIL", line)
-    print("legal stance %d frames, belt %.1f px/frame" % (N, BELT))
+    print("slat %d frames, belt %.1f px/frame, period %.0f px" % (N, BELT, SLAT))
     sys.exit(1 if bad else 0)

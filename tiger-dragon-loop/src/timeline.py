@@ -1,5 +1,11 @@
 """Tiger & Dragon clock. 180 frames, four bars of 4/4 at 160 BPM. No pictures."""
+import os
 import sys
+
+_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from tools.seam import circular_seam
 
 FPS, BARS, BAR = 30, 4, 45
 N = BARS * BAR
@@ -15,12 +21,7 @@ def check():
         fails.append("frame count %d is not %d bars of %d" % (N, BARS, BAR))
     if abs(N / FPS - 6.0) > 1e-9:
         fails.append("the loop is not 6 seconds")
-    if abs(phase(0) - phase(N)) > 1e-12:
-        fails.append("phase does not close")
-    leave0 = phase(1) - phase(0)
-    leaveN = phase(N + 1) - phase(N)
-    if abs(leave0 - leaveN) > 1e-12:
-        fails.append("phase speed does not repeat")
+    fails.extend(circular_seam(phase, N, 1.0))
     return fails
 
 

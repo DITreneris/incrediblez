@@ -9,7 +9,7 @@ fails on a planted fault, and `--validate` proves it on the film you point it at
     python3 tools/loop_gate.py FILM.mp4 --validate                    # plant faults, prove the gate bites
 
 Checks
-  L1 seam step      dist(last, frame 0) against the median step inside the film.
+  L1 seam step      dist(last, frame 0) against the worst step inside the film.
                     The metric is every-night-at-midnight/src/bridge.py:dist (266x266, mean |diff|),
                     so the numbers are comparable with that build's own print-out.
   L2 subject        inside --subject (or the auto box of everything that moves): the moving
@@ -21,7 +21,8 @@ Checks
   L5 sound          sample continuity at the wrap, the last 0.3 s not faded to nothing
                     (lessons.md 113), and the length a whole number of bars when --bpm is given.
   L6 file           size, fps, exact frame count, BT.709 tags, true peak <= -1 dBTP,
-                    loudness -14..-16 LUFS. Audit the file, not only the picture (S252).
+                    loudness about -14 to -16 LUFS (the gate allows -16.5 to -13.5).
+                    Audit the file, not only the picture (S252).
 
 Exit 0 if every gate passes, 1 otherwise.
 """
@@ -171,7 +172,12 @@ def run(path: str, bpm=None, beats=3, bars=None, box=None, quiet=False) -> dict:
     res["L1_seam"] = dict(seam=round(seam, 2), median_step=round(med, 2),
                           p80_step=round(ref, 2), max_step=round(mx, 2),
                           ratio_to_p80=round(seam / ref, 2))
-    if seam > max(2.0 * ref, mx):
+    # Grain on a held film makes the worst step a fraction of a level. A join has to clear
+    # that, and then it fails as soon as it is larger than every interior cut. Twice the
+    # busy step was a second hurdle, and on a smooth film it hid a join that was already
+    # the biggest cut.
+    tol = max(0.15, 0.02 * ref)
+    if seam > mx + tol:
         fails.append("L1 seam: the join (%.1f) is a bigger step than any cut in the film "
                      "(p80 %.1f, worst %.1f)" % (seam, ref, mx))
 
@@ -209,9 +215,9 @@ def run(path: str, bpm=None, beats=3, bars=None, box=None, quiet=False) -> dict:
     if std[0] < 0.4 * smed:
         fails.append("L3 frame 0: it is flat - a flash or a near-empty frame (detail %.0f against "
                      "the film's %.0f). Frame 0 is the thumbnail" % (std[0], smed))
-    elif step01 > max(3.0 * ref, mx):
-        fails.append("L3 frame 0: it is nothing like frame 1 (step %.1f against p80 %.1f) - a card "
-                     "or a flash sits in front of the film" % (step01, ref))
+    elif step01 > mx + max(0.15, 0.02 * ref):
+        fails.append("L3 frame 0: it is nothing like frame 1 (step %.1f, worst cut %.1f) - a card "
+                     "or a flash sits in front of the film" % (step01, mx))
 
     # L4 the tail ------------------------------------------------------------
     k = max(2, int(round(fps)))
@@ -279,7 +285,7 @@ def run(path: str, bpm=None, beats=3, bars=None, box=None, quiet=False) -> dict:
     if au is not None and peak is not None and peak > -1.0:
         fails.append("L6 file: true peak %.1f dBFS is above -1" % peak)
     if au is not None and lufs is not None and not (-16.5 <= lufs <= -13.5):
-        fails.append("L6 file: %.1f LUFS is outside -14 to -16" % lufs)
+        fails.append("L6 file: %.1f LUFS is outside -16.5 to -13.5 (target -14 to -16)" % lufs)
 
     res["fails"] = fails
     if not quiet:
@@ -325,8 +331,11 @@ def validate(path: str, bpm=None, beats=3, bars=None, box=None) -> int:
         for name, (args, want) in FAULTS.items():
             out = os.path.join(td, re.sub(r"\W+", "_", name) + ".mp4")
             a = [x.format(last=max(0, n - 2), fo=max(0.0, n / fps - 1.0)) for x in args]
-            cmd = ["ffmpeg", "-y", "-v", "error", "-i", path] + a + \
-                  ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
+            cmd = ["ffmpeg", "-y", "-v", "error", "-i", path] + a
+            # The untagged-colour fault is a bitstream filter. Restamping BT.709 here
+            # puts the tags back on the file the fault was built to strip.
+            if want != "L6":
+                cmd += ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
             if "-c:v" not in a and "-c" not in a:
                 cmd += ["-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p"]
             cmd += [out]
@@ -359,7 +368,8 @@ def main() -> int:
         return validate(a.film, a.bpm, a.beats, a.bars, box)
     r = run(a.film, a.bpm, a.beats, a.bars, box)
     if a.json:
-        json.dump(r, open(a.json, "w"), indent=1)
+        with open(a.json, "w") as out:
+            json.dump(r, out, indent=1)
     return 1 if r["fails"] else 0
 
 

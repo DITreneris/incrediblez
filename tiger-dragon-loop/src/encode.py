@@ -12,16 +12,17 @@ the join (docs/rules-loops.md S5).
 import argparse
 import os
 import re
+import shutil
 import subprocess
 
-V = ("-c:v libx264 -pix_fmt yuv420p -crf 16 -maxrate 14M -bufsize 28M -preset slow "
-     "-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv "
-     "-c:a aac -b:a 192k -movflags +faststart")
+VIDEO = ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "16", "-maxrate", "14M", "-bufsize", "28M",
+         "-preset", "slow", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+         "-color_range", "tv", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"]
 GRAIN = "noise=alls=3:allf=t+u,scale=out_color_matrix=bt709:out_range=tv"
 
 
-def run(cmd):
-    subprocess.run(cmd, shell=True, check=True)
+def run(args):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *args], check=True)
 
 
 def loudness(path):
@@ -37,11 +38,11 @@ def main(frames, out_dir, name):
     one = os.path.join(out_dir, name + "_1080.mp4")
     x3 = os.path.join(out_dir, name + "_1080_x3.mp4")
     cover = os.path.join(out_dir, name + "_cover.png")
-    run("ffmpeg -y -loglevel error -framerate 30 -i %s/f%%03d.png -i %s/emblem_loop.wav "
-        "-vf %s %s %s" % (frames, out_dir, GRAIN, V, one))
-    run("ffmpeg -y -loglevel error -stream_loop 2 -framerate 30 -i %s/f%%03d.png "
-        "-i %s/emblem_loop_x3.wav -vf %s %s %s" % (frames, out_dir, GRAIN, V, x3))
-    subprocess.run(["cp", os.path.join(frames, "f090.png"), cover], check=True)   # 3.0 s: the swap
+    run(["-framerate", "30", "-i", os.path.join(frames, "f%03d.png"),
+         "-i", os.path.join(out_dir, "emblem_loop.wav"), "-vf", GRAIN, *VIDEO, one])
+    run(["-stream_loop", "2", "-framerate", "30", "-i", os.path.join(frames, "f%03d.png"),
+         "-i", os.path.join(out_dir, "emblem_loop_x3.wav"), "-vf", GRAIN, *VIDEO, x3])
+    shutil.copy(os.path.join(frames, "f090.png"), cover)   # 3.0 s: the swap
     for f in (one, x3):
         lu, pk = loudness(f)
         print("%-46s %d frames  %.1f LUFS  peak %.1f dBFS" % (os.path.basename(f), n, lu, pk))

@@ -12,6 +12,7 @@ loop is exact by construction (docs/rules-loops.md S3). Two motions to compare:
 """
 import argparse
 import os
+import shutil
 import subprocess
 
 import cv2
@@ -110,7 +111,7 @@ def build(variant, W, out_dir, src, credit=None):
 
     os.makedirs(out_dir, exist_ok=True)
     frames_dir = os.path.join(out_dir, "f_" + variant)
-    subprocess.run(["rm", "-rf", frames_dir], check=False)
+    shutil.rmtree(frames_dir, ignore_errors=True)
     os.makedirs(frames_dir)
 
     for c in range(N):
@@ -177,10 +178,12 @@ def build(variant, W, out_dir, src, credit=None):
 
     mp4 = os.path.join(out_dir, "tiger_dragon_%s_%d.mp4" % (variant, W))
     subprocess.run(
-        "ffmpeg -y -loglevel error -framerate %d -i %s/f%%03d.png -vf "
-        "scale=out_color_matrix=bt709:out_range=tv -c:v libx264 -pix_fmt yuv420p -crf 17 "
-        "-preset slow -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv "
-        "-movflags +faststart %s" % (FPS, frames_dir, mp4), shell=True, check=True)
+        ["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS),
+         "-i", os.path.join(frames_dir, "f%03d.png"),
+         "-vf", "scale=out_color_matrix=bt709:out_range=tv",
+         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", "-preset", "slow",
+         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+         "-color_range", "tv", "-movflags", "+faststart", mp4], check=True)
     print(mp4, "%d frames, %.2f s" % (N, N / FPS))
     return mp4
 

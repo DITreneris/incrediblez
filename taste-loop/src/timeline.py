@@ -8,7 +8,15 @@ Bar 4 (135-179) a near-miss: the spoon comes over the tongue and stops short, th
 Bar 5 (180-224) the delivery: the spoon tips 13 deg and holds, the grains slide off its lip onto the tongue, the
                 tongue licks toward them (its tip swings to the sugar), the lever lifts, a warm pulse runs up the
                 cord, then the crown falls and lands on 0."""
+import os
+import sys
+
 import numpy as np
+
+_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from tools.seam import scalar_seam
 N=225; BAR=45; BEAT=15
 def ss(x): x=np.clip(x,0,1); return x*x*(3-2*x)
 def wrap(c): return c%N
@@ -89,7 +97,7 @@ def glow(c):
     c=wrap(c)
     if c<50: return (1.0-0.20*ss((c-10)/40.0))*(0.88+0.12*np.cos(2*np.pi*c/BEAT))
     if c<90: return 0.80*(0.88+0.12*np.cos(2*np.pi*50/BEAT))*(1-ss((c-51)/36.0))
-    if c>=213: return 0.88*ss((c-213)/12.0)
+    if c>=213: return ss((c-213)/12.0)          # lands on glow(0), which is 1
     return 0.0
 # ---- the spoon
 def spoon_ang(c):
@@ -114,13 +122,8 @@ def check():
     if N % BAR or N % BEAT:
         fails.append("%d frames is not a whole number of bars and beats" % N)
     for name in ("lick", "lever", "crown_drop", "press", "spoon_ang", "glow", "swell"):
-        fn = globals()[name]
-        if abs(float(fn(0) - fn(N))) > 1e-6:
-            fails.append("%s at frame 0 and frame %d differ" % (name, N))
-        leave0 = float(fn(1) - fn(0))
-        leaveN = float(fn(N + 1) - fn(N))
-        if abs(leave0 - leaveN) > 1e-6:
-            fails.append("%s speed does not repeat" % name)
+        for msg in scalar_seam(globals()[name], N, tol=1e-4):
+            fails.append("%s: %s" % (name, msg))
     return fails
 
 

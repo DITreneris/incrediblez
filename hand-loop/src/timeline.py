@@ -3,7 +3,15 @@
 60-80 snooze: lever, thread, thumb lands | 80-186 the fight: four tugs every two beats, each harder
 186-200 the fourth wins: thumb slips sideways -> index springs back -> clapper swings free ('tink')
 -> lever drops, tassel swings -> brain exhales | 200-225 settle into frame 0."""
+import os
+import sys
+
 import numpy as np
+
+_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from tools.seam import rows_seam
 N, BEAT = 225, 15
 PULLS = (9, 24, 39)                          # first ding at 0.4 s
 LEVER0, THUMB0 = 63, 65                     # half a bar of dread after the third ding, then a fast slam
@@ -192,6 +200,23 @@ def pose(f):
                 jolt=jolt(f), light=light(f), fingers=1.3 * float(P1[(f - 3) % N]), red_vib=float(thread_vib(f)),
                 tassel=float(TASSEL[f]), bell_dx=dx, flash=fl)
 
+def _flat(value):
+    out = []
+
+    def walk(v):
+        if isinstance(v, dict):
+            for key in sorted(v):
+                walk(v[key])
+        elif isinstance(v, (tuple, list)):
+            for item in v:
+                walk(item)
+        else:
+            out.append(float(v))
+
+    walk(value)
+    return out
+
+
 def check():
     fails = []
     if N % BEAT:
@@ -200,9 +225,9 @@ def check():
     err = float(np.abs(again - CLAP).max())
     if err > 1e-3:
         fails.append("the clapper is not periodic (max %.4f deg)" % err)
-    a, b = pose(0), pose(N)
-    if a.keys() != b.keys() or any(a[k] != b[k] for k in a):
-        fails.append("pose at frame 0 and frame %d differ" % N)
+    rows = [_flat(pose(c)) for c in range(N)]
+    names = ["pose[%d]" % i for i in range(len(rows[0]))]
+    fails.extend(rows_seam(rows, names, tol=1e-3))
     return fails
 
 

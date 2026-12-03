@@ -4,9 +4,15 @@ Picture and sound read this module. The rig solves the rope and the bones.
 The clapper is a function of the bar: a driven pendulum missed the downbeat
 once the picture changed, so that integrator is not here.
 """
+import os
 import sys
 
 import numpy as np
+
+_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from tools.seam import scalar_seam
 
 N = 225
 BAR = 45
@@ -74,7 +80,8 @@ def pan(c):
 def clap(c):
     """Thrown back by the kick, on the wall at the downbeat, then ringing down."""
     b, u = bu(c)
-    k0 = 40.5 if b == STALL else 37.5
+    # 40.5 left the stall's landing as a bigger step than any cut in the film.
+    k0 = 39.5 if b == STALL else 37.5
     ring = 10 * 0.8 * LVL[b] ** 0.5 * np.cos(2 * np.pi * u / 16) * np.exp(-u / 13.0) if u > 0 else 10.0
     if u < k0 - 1.5:
         return float(ring)
@@ -105,18 +112,13 @@ def flush(c):
 
 
 def check():
-    """Frame N is frame 0, and the step leaving 0 is the step leaving N."""
+    """The join is the last frame against frame 0. f(N) is f(0) once c is reduced modulo N."""
     fails = []
     if N % BAR:
         fails.append("%d frames is not a whole number of %d-frame bars" % (N, BAR))
     for name in ("pan", "free", "clap", "swell", "flush"):
-        fn = globals()[name]
-        if abs(float(fn(0) - fn(N))) > 1e-6:
-            fails.append("%s at frame 0 and frame %d differ (%.6f, %.6f)" % (name, N, fn(0), fn(N)))
-        leave0 = float(fn(1) - fn(0))
-        leaveN = float(fn(N + 1) - fn(N))
-        if abs(leave0 - leaveN) > 1e-6:
-            fails.append("%s does not repeat its speed (%.6f leaving 0, %.6f leaving %d)" % (name, leave0, leaveN, N))
+        for msg in scalar_seam(globals()[name], N, tol=1e-6):
+            fails.append("%s: %s" % (name, msg))
     return fails
 
 

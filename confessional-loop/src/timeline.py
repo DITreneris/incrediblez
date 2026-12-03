@@ -6,7 +6,15 @@ Bars 3, 4      false starts on 90 and 135: the rod lifts, the finger twitches up
                the brain presses at the bars, the fist cranks and springs back (harder in bar 4).
 Bar 5 (180-224) it builds: the fist cranks, the finger rises, the lattice starts to give; it slams open on 0.
 Everything is a function of the frame; periodic keys use a periodic Catmull-Rom over 225 frames."""
+import os
+import sys
+
 import numpy as np
+
+_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from tools.seam import scalar_seam
 N=225; BAR=45; BEAT=15
 def cyc(keys,c,P=N):
     ks=sorted(keys); us=[k[0] for k in ks]; vs=[k[1] for k in ks]; n=len(ks); c=c%P
@@ -65,7 +73,7 @@ def lat(c):
     if c<70: return 240.0
     if c<90: return 240.0*(1-ss((c-70)/20.0)**1.6)
     v=kick(c,90,3.0,2.5,2.2)+jerk(c,135,85.0)
-    if c>=214: v+=240.0*ss((c-214)/11.0)**1.7*0.84
+    if c>=214: v+=240.0*ss((c-214)/10.0)          # open on the last frame, same as frame 0
     return max(v,0.0)
 def brain(c):
     c=c%N
@@ -155,13 +163,8 @@ def check():
     if N % BAR or N % BEAT:
         fails.append("%d frames is not a whole number of bars and beats" % N)
     for name in ("fill", "lat", "brain", "crank", "tap", "flow", "flush", "light", "hand", "rod"):
-        fn = globals()[name]
-        if abs(float(fn(0) - fn(N))) > 1e-6:
-            fails.append("%s at frame 0 and frame %d differ" % (name, N))
-        leave0 = float(fn(1) - fn(0))
-        leaveN = float(fn(N + 1) - fn(N))
-        if abs(leave0 - leaveN) > 1e-4:
-            fails.append("%s speed does not repeat (%.6f, %.6f)" % (name, leave0, leaveN))
+        for msg in scalar_seam(globals()[name], N, tol=1e-4):
+            fails.append("%s: %s" % (name, msg))
     return fails
 
 

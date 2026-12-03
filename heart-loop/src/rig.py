@@ -530,7 +530,10 @@ if __name__ == "__main__":
     if kn > 1:
         raise SystemExit
     mp4 = "%s/heart_%d_silent%s.mp4" % (a.out, a.size, "" if a.fps == 30 else "_60")
-    subprocess.run("ffmpeg -y -loglevel error -framerate %d -i %s/f%%03d.png -vf scale=out_color_matrix=bt709:out_range=tv "
-                   "-c:v libx264 -pix_fmt yuv420p -crf 17 -preset slow -colorspace bt709 -color_primaries bt709 "
-                   "-color_trc bt709 -color_range tv -movflags +faststart %s" % (a.fps, fd, mp4), shell=True, check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(a.fps),
+                    "-i", os.path.join(fd, "f%03d.png"),
+                    "-vf", "scale=out_color_matrix=bt709:out_range=tv",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", "-preset", "slow",
+                    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                    "-color_range", "tv", "-movflags", "+faststart", mp4], check=True)
     print(mp4)

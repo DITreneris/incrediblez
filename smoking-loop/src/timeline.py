@@ -6,7 +6,15 @@ The chain: crank snaps -> beam tips, brain rises -> rod slides up through the be
 brain squeezes: a ball of smoke out of the cavity -> it squeezes again with the cough: a second ball
 -> eyes snap open on us, lid a frame later, hold -> fast exhale: bellows squeeze past rest, breath
 jets from the lips -> withdrawal, the crank winds itself back -> snaps: he never decided."""
+import os
+import sys
+
 import numpy as np
+
+_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from tools.seam import scalar_seam
 
 N, FPS, T = 225, 30, 7.5
 U0 = 0.55
@@ -90,18 +98,13 @@ def _pack(c):
 
 
 def check():
-    """Frame N is frame 0. The snap sits inside the loop; the file seam is mid-drag."""
+    """The snap sits inside the loop. The file seam is mid-drag, and it is scored as a step."""
     fails = []
     if abs(N / FPS - T) > 1e-9:
         fails.append("frame count and duration disagree")
-    a, b = _pack(0), _pack(N)
-    for name, x, y in zip(_NUM, a, b):
-        if abs(x - y) > 1e-6:
-            fails.append("%s at frame 0 and frame %d differ (%.6f, %.6f)" % (name, N, x, y))
-    c, d = _pack(1), _pack(N + 1)
-    for name, x, y in zip(_NUM, c, d):
-        if abs(x - y) > 1e-6:
-            fails.append("%s speed sample does not repeat" % name)
+    for name in _NUM:
+        for msg in scalar_seam(lambda c, name=name: state(c)[name], N, tol=1e-6):
+            fails.append("%s: %s" % (name, msg))
     return fails
 
 

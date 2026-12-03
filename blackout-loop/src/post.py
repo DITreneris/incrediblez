@@ -56,8 +56,9 @@ def credit_plate(img, cx=797, cy=1494, text="PROMPTANATOMY.APP", FS=15, TR=1.4, 
 
 
 
-exec(open('src/rig.py').read().split('# ---------------- shutter')[0].split('def disc_k')[0].replace("K={k:v.astype(np.float32) for k,v in np.load('data/keys.npz').items()}","").replace("WM=np.load('data/wheel_median.npy').astype(np.float32)","").replace("I1=K['01']; ",""))
-exec('def disc_k'+open('src/rig.py').read().split('def disc_k')[1].split('# ---------------- shutter')[0])
+_RIG = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rig.py")).read()
+exec(_RIG.split('# ---------------- shutter')[0].split('def disc_k')[0].replace("K={k:v.astype(np.float32) for k,v in np.load('data/keys.npz').items()}","").replace("WM=np.load('data/wheel_median.npy').astype(np.float32)","").replace("I1=K['01']; ",""))
+exec('def disc_k'+_RIG.split('def disc_k')[1].split('# ---------------- shutter')[0])
 LAMP=(950.,800.)
 rl=np.hypot(xx-LAMP[0],yy-LAMP[1])
 lampW=np.exp(-(rl/430.)**2)                                       # what the lamp reaches

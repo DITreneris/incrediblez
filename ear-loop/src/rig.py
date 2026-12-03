@@ -1,6 +1,7 @@
 """ECHO CHAMBER rig, master space 1449x2576. pose(theta, clap, press, pan) -> RGB float image."""
+import os
 import numpy as np, cv2
-Z=np.load(__file__.rsplit('/',2)[0]+"/build/stageA.npz")
+Z=np.load(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build", "stageA.npz"))
 PL=Z['plate'].astype(np.float32); M=Z['master'].astype(np.float32); PR=Z['pressed'].astype(np.float32)
 BA=Z['bell_a'].astype(np.float32)/255; CA=Z['clap_a'].astype(np.float32)/255; SA=Z['static_a'].astype(np.float32)/255; LA=Z['link_a'].astype(np.float32)/255
 H,W=PL.shape[:2]

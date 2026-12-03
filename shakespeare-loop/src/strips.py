@@ -1,7 +1,8 @@
-import sys, numpy as np
+import os, sys, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 D=sys.argv[1]; TAG=sys.argv[2]
-f=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",15)
+FONT=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "fonts", "Cinzel.ttf")
+f=ImageFont.truetype(FONT,15)
 def fr(c): return Image.open(D+"/f_%03d.png"%c)
 def sheet(cs,name,cols,tw,th,box=None):
     rows=(len(cs)+cols-1)//cols; S=Image.new("RGB",(cols*(tw+4)+4,rows*(th+22)+4),(14,11,9)); d=ImageDraw.Draw(S)

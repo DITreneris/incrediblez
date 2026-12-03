@@ -2,12 +2,13 @@
 # rig -> fix_tube -> tube_pulse -> link -> shutter (+post, hits). Run from blackout-loop/:
 #   python3 src/frames.py build/out60 60 48 0 1 2 ...   (frame k of a FPS render that starts at picture frame START)
 import numpy as np, cv2, sys, os, types
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+HERE=os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0,HERE)
 from PIL import Image
 argv=sys.argv; sys.argv=['x']
 import rig
-src=open('src/fix_tube.py').read().split("os.makedirs('build/out3b'")[0]; FT=types.ModuleType('ft'); exec(src,FT.__dict__)
-TPs=open('src/tube_pulse.py').read().split("if __name__=='__main__':")[0]; TP=types.ModuleType('tp'); exec(TPs,TP.__dict__)
+src=open(os.path.join(HERE,'fix_tube.py')).read().split("os.makedirs('build/out3b'")[0]; FT=types.ModuleType('ft'); exec(src,FT.__dict__)
+TPs=open(os.path.join(HERE,'tube_pulse.py')).read().split("if __name__=='__main__':")[0]; TP=types.ModuleType('tp'); exec(TPs,TP.__dict__)
 import link, shutter as S2, post
 H,W=1920,1080; N=225; yy,xx=TP.yy,TP.xx
 _cache={}

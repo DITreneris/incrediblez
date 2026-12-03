@@ -95,7 +95,7 @@ for i,(f,a) in enumerate(zip(F,A)):
     np.save(OUT+"/alpha_%02d.npy"%(i+1),(a*255).astype(np.uint8))
     s=title(look(comp,a)); s.save(OUT+"/still_%02d.png"%(i+1)); stills.append(s)
 # boards
-fb=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",18)
+fb=ImageFont.truetype(FONT,18)
 tw,th=270,480; S=Image.new("RGB",(8*(tw+6)+6,2*(th+30)+6),(16,13,10)); dd=ImageDraw.Draw(S)
 for i,s in enumerate(stills):
     x=6+(i%8)*(tw+6); y=6+(i//8)*(th+30); S.paste(s.resize((tw,th),Image.LANCZOS),(x,y+24)); dd.text((x+2,y+2),"%02d"%(i+1),font=fb,fill=(232,200,140))

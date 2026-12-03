@@ -14,7 +14,15 @@ frame 225 is frame 0 in position and in speed.
 
     python3 src/timeline.py        # print the events
 """
+import os
+import sys
+
 import numpy as np
+
+_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from tools.seam import scalar_seam
 
 FPS, N, TURNS = 30, 225, 3
 # (superseded by _phase_knots)  SLOW_AT, SLOW_W, SLOW_D = 161.0, 24.0, 0.93
@@ -264,12 +272,8 @@ def check():
     if abs(leave0 - leaveN) > 1e-3:
         fails.append("wheel speed does not repeat (%.5f, %.5f)" % (leave0, leaveN))
     for name, fn in (("knife", knife), ("finger", finger), ("striker", striker), ("bell", bell), ("brain", brain)):
-        if abs(float(fn(0) - fn(N))) > 1e-3:
-            fails.append("%s at frame 0 and frame %d differ" % (name, N))
-        step0 = float(fn(1) - fn(0))
-        stepN = float(fn(N + 1) - fn(N))
-        if abs(step0 - stepN) > 1e-3:
-            fails.append("%s speed does not repeat" % name)
+        for msg in scalar_seam(fn, N, tol=1e-3):
+            fails.append("%s: %s" % (name, msg))
     return fails
 
 
