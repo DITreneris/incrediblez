@@ -21,6 +21,7 @@ Most frames are drawn from code and most sounds are synthesized. Posted cuts sta
 | [`tiger-dragon-loop/`](tiger-dragon-loop/) | **Tiger & Dragon** | 6 s | Source |
 | [`walk-loop/`](walk-loop/) | **Walk** | — | Plan only |
 | [`smoking-loop/`](smoking-loop/) | **Last One.** | 7.5 s | Source |
+| [`phone-loop/`](phone-loop/) | **Cold Call** | 7.5 s | WIP (stills) |
 
 ## Where to look
 
