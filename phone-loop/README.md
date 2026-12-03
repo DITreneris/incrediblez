@@ -80,3 +80,22 @@ so the roll goes up and across (about 60 px). Still thin, though above the floor
 Not checked yet (needs the render): `tools/loop_gate.py` with `--subject 0,640,160,920` (the window) and
 `--validate`; the share of near-still frames; the title overlap per frame; the cover in 285-1635 (the title
 on the table front is below Instagram's 4:5 crop, so the cover moves it).
+
+## Outside review (3 Dec) against the frames
+
+| Claim | Verdict | Measured |
+|---|---|---|
+| 63 and 68 look alike; the roll reads as a squint | confirmed | the roll started at 58 with the burst (irises 38/26 px off by 63); the lid shadow raised the dark pixels in one eye 1059 -> 1222 |
+| the eyes should wait for the interruption | confirmed | no gap at all; now 4+ frames after the leaflet lands (self-check) |
+| the upside-down fall flies past | confirmed | 4.8 frames in the window on the way down; now a jam of 12 (self-check: at least 10) |
+| the wheels draw the eye, the face sits on the collar | confirmed | turned 180, the wheels are on top; he now sticks higher (S_JAM 792) |
+| the gulp reads as a voluntary lean | confirmed | the painting already leans; now the horn takes his hat |
+| the leaflets have no origin | partly | they fan out of the briefcase in motion, but none had a target; now one lands over his column |
+| two men are a continuity problem | refuted | it is the story: top-hat dials the salesman in |
+| the page turn at the end | taken | moved from 67 (lost in the burst) to 206-218, after the gulp |
+
+The hat gag (grill pick A): Gemini bare_2, registered to picture 1; it repainted the whole frame (zone
+differences 5-10) and re-posed him (chin level, head 15-20 px lower), so only his figure is used, always:
+the bareheaded figure with the hat drawn on it while he has it. The hat goes into the bell at 194-205 and
+comes back out of the earpiece at 136-156, arcing over the giant's lit face (over the dark wall it vanished).
+Frame 0 has him bareheaded.

@@ -7,12 +7,16 @@ rising (the launch is 20 frames before the seam, so the seam is mid-flight, not 
 
 Bar 1 (0-44)    he shoots up the rest of the cord and arrives at the door (20); the door spins open by 30 (the
                 first joke inside 1.0 s); he rolls into the parlour.
-Bar 2 (45-89)   the pitch: the briefcase snaps open, a fan of brochures over the rug and the paper; the reader
-                turns a page; the face's eyes roll up and across.
-Bar 3 (90-134)  the revolving door spins on and sucks him and every brochure back out (88-100); he falls down
-                the cord upside down (100-126), past the window; clunk into the phone, the handset jumps.
-Bar 4 (135-179) the earpiece coughs out one pamphlet; it flutters off the left edge, above the title, by 172.
-Bar 5 (180-224) top-hat leans in on tiptoe and shouts; the horn gulps; he is fired up the cord at 205.
+Bar 2 (45-89)   the pitch: the briefcase snaps open; one leaflet flies to the reader's newspaper and flops over
+                its top edge (lands 62), a few more stay edge-on by the door; a beat later the face's eyes roll
+                up and across (68-92) and settle back on the apparatus at the left.
+Bar 3 (90-134)  the revolving door spins on and sucks him and every leaflet back out (88-100); he falls down the
+                cord upside down, JAMS in the window (112-124), then drops on (land 132); the handset jumps.
+Bar 4 (135-179) the earpiece coughs out top-hat's HAT; it arcs over the phone and lands on his head (156).
+Bar 5 (180-224) top-hat leans in on tiptoe and shouts; the horn gulps and swallows his hat (194-205; the figure
+                swaps to the bareheaded pose, Gemini bare_2, at 200); the reader turns one page (206-218);
+                the salesman is fired up the cord at 205.
+Frame 0 has top-hat bareheaded: the hat is in the line between the gulp and the cough.
 
 Positions are master pixels (1080x1920). Geometry from src/look.py, copied here so CI needs no source frames.
 """
@@ -33,7 +37,8 @@ S_HOME = 758.0         # where the painting has him: in the window
 DOOR_X = 341.0         # the door's middle; he rolls from here into the parlour
 RUG_X = 470.0
 TITLE_TOP = 1600.0     # COLD CALL's box starts below this on the table front (78-92 px Cinzel)
-T_LAUNCH = 205.0; T_ARRIVE = 20.0; T_EJECT = 100.0; T_LAND = 126.0
+T_LAUNCH = 205.0; T_ARRIVE = 20.0; T_EJECT = 100.0; T_JAM0 = 112.0; T_JAM1 = 124.0; T_LAND = 132.0
+S_JAM = 792.0         # where he sticks upside down: his face clear of the lower collar, the wheels under the top cap
 UP = (T_ARRIVE - T_LAUNCH) % N                       # 40 frames of flight
 _P = np.log(1 - S_HOME / PLEN) / np.log(1 - ((-T_LAUNCH) % N) / UP)   # the seam crosses the painting's spot
 
@@ -54,8 +59,12 @@ def lump(c):
         return PLEN * (1 - (1 - t / UP) ** _P)
     if c < T_EJECT:
         return PLEN
-    if c < T_LAND:                                      # dropped: gravity
-        return PLEN * (1 - ((c - T_EJECT) / (T_LAND - T_EJECT)) ** 2)
+    if c < T_JAM0:                                      # dropped: gravity, into the window
+        u = (c - T_EJECT) / (T_JAM0 - T_EJECT); return PLEN - (PLEN - S_JAM) * u * u
+    if c < T_JAM1:                                      # stuck in the glass, upside down (a 3 px judder)
+        return S_JAM + 3 * np.sin(np.pi * (c - T_JAM0) / 3) * np.exp(-(c - T_JAM0) / 4)
+    if c < T_LAND:                                      # pops free and drops into the phone
+        u = (c - T_JAM1) / (T_LAND - T_JAM1); return S_JAM * (1 - u * u)
     return 0.0
 
 
@@ -82,17 +91,28 @@ def parlour_x(c):
     return float("nan")
 
 
-def brochures(c):
-    """0 shut briefcase, 1 the full fan out over the rug; back to 0 as the door sucks them out."""
+def hero(c):
+    """the one leaflet that reaches the newspaper: 0 in the briefcase, 1 flying, 2 folded over the paper's top
+    edge (62), back to 0 as the door sucks it out."""
     c = wrap(c)
-    if 55 <= c < 64: return ss((c - 55) / 9)
+    if 52 <= c < 60: return ss((c - 52) / 8)
+    if 60 <= c < 64: return 1 + ss((c - 60) / 4)
+    if 64 <= c < 88: return 2.0
+    if 88 <= c < 98: return 2 * (1 - ss((c - 88) / 10))
+    return 0.0
+
+
+def brochures(c):
+    """0 shut briefcase, 1 the few others out, edge-on by the door; back to 0 as the door sucks them out."""
+    c = wrap(c)
+    if 52 <= c < 64: return ss((c - 52) / 12)
     if 64 <= c < 88: return 1.0
     if 88 <= c < 98: return 1 - ss((c - 88) / 10)
     return 0.0
 
 
 def page(c):
-    c = wrap(c); return ss((c - 66) / 12) if 66 <= c < 78 else 0.0      # 0 -> 1 is one page; a new page is the same picture
+    c = wrap(c); return ss((c - 206) / 12) if 206 <= c < 218 else 0.0   # his verdict, after the gulp; a new page is the same picture
 
 
 def eyes(c):
@@ -100,11 +120,12 @@ def eyes(c):
     c = wrap(c)
     if 22 <= c < 34:                                 # a glance up toward the door
         k = np.sin(np.pi * (c - 22) / 12); return (-4 * k, -9 * k)
-    if 58 <= c < 84:                                 # the roll: up under the lid, across, down tired
-        u = (c - 58) / 26
-        return (60 * np.sin(np.pi * u) ** 0.8, -24 * np.sin(2 * np.pi * min(u, 0.5)) * (u < 0.5) - 6 * np.sin(np.pi * u))
-    if T_EJECT <= c < T_LAND + 6:                    # follow him down
-        k = np.sin(np.pi * (c - T_EJECT) / (T_LAND + 6 - T_EJECT)); return (-6 * k, 14 * k)
+    if 68 <= c < 92:                                 # a beat after the leaflet lands: up (iris still showing), across, back
+        u = (c - 68) / 24
+        up = np.sin(np.pi * min(u / 0.45, 1) / 2) * (1 - ss((u - 0.55) / 0.45))
+        return (40 * np.sin(np.pi * u) ** 0.9, -22 * up)
+    if 104 <= c < T_LAND:                            # down to the glass before he sticks there, then follow him down
+        k = ss((c - 104) / 6) * (1 - ss((c - 124) / 8)); return (-8 * k, 16 * k)
     return (0.0, 0.0)
 
 
@@ -119,14 +140,31 @@ def handset(c):
     return 0.0
 
 
-def pamphlet(c):
-    """the coughed-out leaflet: (x, y, alive) from the earpiece mouth off the left edge."""
+EARPIECE = (262.0, 1352.0); HAT_HOME = (765.0, 1162.0)
+T_COUGH = 136.0; T_HATLAND = 156.0; T_SWALLOW0 = 194.0; T_SWALLOW1 = 205.0; T_SWAP = 200.0
+
+
+def hat_fly(c):
+    """top-hat's hat out of the earpiece onto his head: (x, y, turn in degrees, alive)."""
     c = wrap(c)
-    if not (132 <= c < 172): return (float("nan"), float("nan"), 0.0)
-    u = (c - 132) / 40
-    x = 262 - 330 * u - 14 * np.sin(6 * u)
-    y = 1352 - 110 * np.sin(np.pi * min(u * 1.6, 0.5)) + 150 * u ** 1.6 + 16 * np.sin(9 * u)
-    return (x, y, 1.0)
+    if not (T_COUGH <= c < T_HATLAND): return (float("nan"), float("nan"), 0.0, 0.0)
+    u = (c - T_COUGH) / (T_HATLAND - T_COUGH)
+    x = EARPIECE[0] + (HAT_HOME[0] - EARPIECE[0]) * (1 - (1 - u) ** 1.8)    # out fast, so the top of the arc is over the face
+    y = EARPIECE[1] + (HAT_HOME[1] - EARPIECE[1]) * u - 480 * np.sin(np.pi * u)    # over the lit cheek, not the dark wall
+    return (x, y, 540 * ss(u) - 540, 1.0)
+
+
+def hat_on(c):
+    """1 while the hat sits on his head (the painting's pose), 0 bareheaded (bare_2)."""
+    c = wrap(c); return 1.0 if T_HATLAND <= c < T_SWAP else 0.0
+
+
+def hat_swallow(c):
+    """0 on his head .. 1 tipped toward the horn (head still) .. 2 gone into the bell."""
+    c = wrap(c)
+    if T_SWALLOW0 <= c < 199: return ss((c - T_SWALLOW0) / 5)
+    if 199 <= c < T_SWALLOW1: return 1 + ss((c - 199) / 6)
+    return 0.0
 
 
 LEAN_PX = 40.0          # frame 5's lean is 17 px at 1080 (4 px on a phone): pushed to 40, with a tiptoe hop
@@ -154,9 +192,9 @@ def gulp(c):
     return 1.0
 
 
-CHANNELS = [("lump", lump), ("upside_down", upside_down), ("brochures", brochures), ("page", page),
+CHANNELS = [("lump", lump), ("upside_down", upside_down), ("hero", hero), ("brochures", brochures), ("page", page),
             ("eye_x", lambda c: eyes(c)[0]), ("eye_y", lambda c: eyes(c)[1]), ("handset", handset),
-            ("lean", lean), ("hop", hop), ("gulp", gulp)]
+            ("lean", lean), ("hop", hop), ("gulp", gulp), ("hat_on", hat_on), ("hat_swallow", hat_swallow)]
 
 
 def check():
@@ -173,25 +211,37 @@ def check():
         if abs(float(fn(0)) - rest) > 1e-6: bad.append("frame 0: %s is %.3f, not the painting" % (name, fn(0)))
     if door(0) != 0: bad.append("frame 0: the door is not shut")
     # nothing is left behind: every state he changes is back by the last frame
-    for name, fn in [("brochures", brochures), ("page", page), ("lean", lean)]:
+    for name, fn in [("hero", hero), ("brochures", brochures), ("page", page), ("lean", lean), ("hat_on", hat_on)]:
         if abs(float(fn(N - 1)) - float(fn(0))) > 0.02: bad.append("%s is not back by frame %d" % (name, N - 1))
-    if pamphlet(N - 1)[2] or pamphlet(0)[2]: bad.append("the pamphlet is still on screen at the seam")
+    if hat_fly(N - 1)[3] or hat_fly(0)[3]: bad.append("the hat is in the air at the seam")
+    # the hat changes hands on screen, never by a cut: swallowed (gone into the bell by T_SWALLOW1) before the
+    # bareheaded figure would show it missing, and back on his head when the hat pose returns
+    if not (T_SWALLOW0 < T_SWAP < T_SWALLOW1): bad.append("the figure swaps outside the swallow")
+    if hat_on(T_HATLAND) != 1 or hat_on(T_HATLAND - 0.5) != 0: bad.append("the hat pose does not return as the hat lands")
+    if abs(hat_fly(T_HATLAND - 1e-3)[0] - HAT_HOME[0]) > 2: bad.append("the hat does not land on his head")
+    if not (T_LAND < T_COUGH): bad.append("the earpiece coughs before the salesman has landed")
     # no hit on frame 0: the launch and the shout land before the seam (§8)
     if not (180 <= T_LAUNCH <= N - 10): bad.append("the launch is not inside the last bar, before the seam")
     # the first joke by 0:01: the door is at least two thirds open by frame 30
     if door(30) < 60: bad.append("the door is not open by 1.0 s (%.0f deg at frame 30)" % door(30))
-    # nothing moves under the title: the pamphlet leaves the frame above the table front
-    for c in np.arange(132, 172, 0.5):
-        x, y, a = pamphlet(c)
-        if a and y > TITLE_TOP - 40: bad.append("the pamphlet crosses the title at frame %.1f (y %.0f)" % (c, y))
-        if a and x > 270 and c > 140: bad.append("the pamphlet drifts right toward the phone at frame %.1f" % c)
-    if pamphlet(171.5)[0] > -40: bad.append("the pamphlet has not left the frame by 172 (x %.0f)" % pamphlet(171.5)[0])
+    # nothing moves under the title: the hat's arc stays above the table front
+    for c in np.arange(T_COUGH, T_HATLAND, 0.5):
+        x, y, a, alive = hat_fly(c)
+        if alive and y > TITLE_TOP - 60: bad.append("the hat crosses the title at frame %.1f (y %.0f)" % (c, y))
+    # the jam is a stop, not a blink: at least 10 frames in the glass on the way down
+    dwell = sum(1 for c in np.arange(T_EJECT, T_LAND, 0.25) if 656 < lump(c) < 908) * 0.25
+    if dwell < 10: bad.append("he is in the window only %.1f frames on the way down" % dwell)
+    # the eye-roll waits for the leaflet: it starts at least 4 frames after the leaflet has landed
+    first = next(c for c in np.arange(0, N, 0.25) if abs(eyes(c)[0]) > 1 and c > 40)
+    land = next(c for c in np.arange(0, N, 0.25) if hero(c) >= 2)
+    if first - land < 4: bad.append("the eyes move %.1f frames after the leaflet lands" % (first - land))
     # the phone floor (rules §8, tools/phone_travel.py): every part's travel at 270 px wide
     ex = [eyes(c)[0] for c in np.arange(0, N, 0.5)]; ey = [eyes(c)[1] for c in np.arange(0, N, 0.5)]
     parts = [("salesman along the cord", PLEN), ("salesman into the parlour", RUG_X - DOOR_X),
              ("door leaf (53 px, edge-on and back)", 53.0), ("eye roll", float(np.hypot(max(ex) - min(ex), max(ey) - min(ey)))),
              ("handset jump", max(handset(c) for c in np.arange(0, N, 0.25))), ("top-hat lean", LEAN_PX + 12),
-             ("horn gulp", 330 * 0.14), ("pamphlet", 330.0)]
+             ("horn gulp", 330 * 0.14), ("hat flight", float(np.hypot(HAT_HOME[0] - EARPIECE[0], HAT_HOME[1] - EARPIECE[1]))),
+             ("hero leaflet", 270.0)]
     lines, small = feed_report(parts, 1080)
     for s in small: bad.append("under the phone floor: %s" % s)
     return bad, lines

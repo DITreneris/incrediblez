@@ -45,7 +45,7 @@ def eyes(img,dx,dy):
     for p in EYE_POLY:
         pa=np.array(p,np.float32); y0=pa[:,1].min()
         top+=np.clip(1-(yy-y0)/10,0,1)*EYES
-    return out*(1-0.35*cv2.GaussianBlur(top,(0,0),2)[...,None])
+    return out          # review: the lid shadow read as a squint, dropped
 
 PIVOT=np.array([458.,1148.])
 HORNFULL=None
