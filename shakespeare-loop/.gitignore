@@ -1,0 +1,6 @@
+sources/
+build/
+*.mp4
+*.wav
+*.npz
+*.npy

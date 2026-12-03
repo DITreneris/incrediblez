@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""Mux the frames and build/last_one.wav into the posted cut, the x3 and the cover. No -shortest: it
+drops the last frames, and the last frame is the join.
+    python3 src/encode.py [30|60]"""
+import os, shutil, subprocess, sys
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+FPS = int(sys.argv[1]) if len(sys.argv) > 1 else 30
+FD, TAG = ("build/f", "") if FPS == 30 else ("build/f60", "_60fps")
+V = ("-c:v libx264 -pix_fmt yuv420p -crf 16 -maxrate 14M -bufsize 28M -preset slow -colorspace bt709 "
+     "-color_primaries bt709 -color_trc bt709 -color_range tv -c:a aac -b:a 192k -movflags +faststart")
+G = "noise=alls=2:allf=t+u,scale=out_color_matrix=bt709:out_range=tv"
+run = lambda c: subprocess.run(c, shell=True, check=True)
+run("ffmpeg -y -loglevel error -framerate %d -i %s/%%04d.png -i build/last_one.wav -vf %s %s build/last_one_1080%s.mp4" % (FPS, FD, G, V, TAG))
+run("ffmpeg -y -loglevel error -stream_loop 2 -framerate %d -i %s/%%04d.png -i build/last_one_x3.wav -vf %s %s build/last_one_1080%s_x3.mp4" % (FPS, FD, G, V, TAG))
+if FPS == 30:
+    shutil.copy("%s/0057.png" % FD, "last_one_cover.png")       # caught: the second puff over the head, the eyes on us
+print("build/last_one_1080%s.mp4" % TAG)
