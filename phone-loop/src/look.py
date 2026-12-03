@@ -48,15 +48,15 @@ CORDW=40.0
 def lump(img,s,size=1.0):
     """the rider inside the cord: the braid stretched across around arclength s."""
     if size<=0.01: return img
-    for a,b in S_CAP:
+    for a,b in S_CAP+[(S_CAP[0][0],S_CAP[1][1])]:
         if a-8<s<b+8: return img
     p,t=at(s); nrm=np.array([-t[1],t[0]])
     L=70*size; x0,x1=int(p[0]-L-60),int(p[0]+L+60); y0,y1=int(p[1]-L-60),int(p[1]+L+60)
     x0,y0=max(x0,0),max(y0,0); x1,y1=min(x1,W),min(y1,H)
     X=xx[y0:y1,x0:x1]-p[0]; Y=yy[y0:y1,x0:x1]-p[1]
     d=X*t[0]+Y*t[1]; e=X*nrm[0]+Y*nrm[1]
-    k=0.75*size*np.exp(-(d/(0.75*L))**2)
-    sg=1.6*CORDW
+    k=0.86*size*np.exp(-(d/(0.75*L))**2)
+    sg=1.75*CORDW
     f=1-k*np.exp(-(e/sg)**2)
     es=e*f
     mx=p[0]+d*t[0]+es*nrm[0]; my=p[1]+d*t[1]+es*nrm[1]
@@ -66,8 +66,10 @@ def lump(img,s,size=1.0):
     # remap needs absolute coords over the full image: build per-window
     win=cv2.remap(src,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
     # shading: the stretched braid darkens at its flanks, a sheen on the ridge
-    half=np.full_like(k,CORDW/2)
-    for _ in range(8): half=(CORDW/2)/(1-k*np.exp(-(half/sg)**2))
+    lo=np.zeros_like(k); hi=np.full_like(k,6*CORDW)          # the swollen edge: where e*f(e) = CORDW/2, by bisection
+    for _ in range(30):
+        m=(lo+hi)/2; big=m*(1-k*np.exp(-(m/sg)**2))>CORDW/2; hi=np.where(big,m,hi); lo=np.where(big,lo,m)
+    half=lo
     rim=np.exp(-((np.abs(e)-half*0.9)/6.0)**2)*k*1.4
     ridge=np.exp(-((e+half*0.35)/7.0)**2)*k*0.5
     win=win*(1-0.45*rim[...,None])+np.array([255,215,205],np.float32)*0.35*ridge[...,None]
@@ -109,18 +111,31 @@ def door(img,th):
     a=DOOR[DB[1]:DB[3],DB[0]:DB[2]]
     nw=max(int(round(w*sw)),2)
     sp=cv2.resize(spr,(nw,h)); al=cv2.resize(a,(nw,h))
-    # perspective hint: the near edge a little taller (the leaf swings toward the viewer)
     x0=int(round(DC-nw/2))
-    sh=0.82+0.18*abs(c)
-    out[DB[1]:DB[3],x0:x0+nw]=out[DB[1]:DB[3],x0:x0+nw]*(1-al[...,None])+sp*sh*al[...,None]
-    # the leaf's edge, a thin gilt strip, visible when it is near edge-on
-    if abs(c)<0.5:
-        ew=max(2,int(6*abs(s)*(0.5-abs(c))*2)); ex=int(DC-ew/2)
-        out[DB[1]+4:DB[3],ex:ex+ew]=np.array([150,105,45],np.float32)
+    sh=0.80+0.20*abs(c)
+    # the near edge a little taller: each column stretched about the door's middle height
+    pers=0.07*abs(s)
+    cols=np.linspace(-1,1,nw)*np.sign(s)*(1 if c>0 else -1)
+    lay=np.zeros_like(out[DB[1]-8:DB[3]+8,x0:x0+nw]); la=np.zeros(lay.shape[:2],np.float32)
+    hh=lay.shape[0]; my=(DB[3]-DB[1])/2+8
+    for j in range(nw):
+        k=1+pers*cols[j]; ys=(np.arange(hh)-my)/k+my-8
+        ok=(ys>=0)&(ys<h-1); yi=np.clip(ys.astype(int),0,h-2)
+        lay[ok,j]=sp[yi[ok],j]; la[ok,j]=al[yi[ok],j]
+    seg=out[DB[1]-8:DB[3]+8,x0:x0+nw]
+    out[DB[1]-8:DB[3]+8,x0:x0+nw]=seg*(1-la[...,None])+lay*sh*la[...,None]
+    # the leaf's thickness: a gilt edge beside the face, as wide as the turn shows it (6 px of oak and brass)
+    ew=int(round(7*abs(s)))
+    if ew>=1:
+        ex=x0+nw if (s>0)==(c>0) else x0-ew
+        ex=int(np.clip(ex,0,W-ew))
+        edge=np.array([120,78,34],np.float32)*(0.75+0.5*np.linspace(0,1,ew))[None,:,None]
+        m=DOOR[DB[1]:DB[3],int(DC)][:,None]
+        out[DB[1]:DB[3],ex:ex+ew]=out[DB[1]:DB[3],ex:ex+ew]*(1-m[...,None])+edge*m[...,None]
     return out
 
 # ---------------- title: COLD CALL, one layer, gilt on the table front
-TX,TY=540,1612
+TX,TY=540,1598
 def title_layer(size=78):
     ink=Image.new("L",(W,H),0); d=ImageDraw.Draw(ink)
     f1=PT.font(size,"Black"); tr=0.08; t="COLD CALL"
@@ -136,7 +151,7 @@ def title_layer(size=78):
     ys,xs=np.where(I>0.1); blk=np.zeros((H,W),np.float32); blk[ys.min()-14:ys.max()+16,xs.min()-30:xs.max()+30]=1
     dark=cv2.GaussianBlur(blk,(0,0),22)[...,None]*0.45
     return a[...,None],col,under,dark,(int(xs.min()),int(ys.min()),int(xs.max()),int(ys.max()))
-TA,TC,TU,TD,TBOX=title_layer()
+TA,TC,TU,TD,TBOX=title_layer(92)
 PBOX=(680,1551,848,1576)            # the maker's plate on the steps' bottom box
 rng=np.random.default_rng(7); GR=cv2.GaussianBlur(rng.normal(0,1,(H,W)).astype(np.float32)*0,(0,0),0.7)
 def finish(img):
