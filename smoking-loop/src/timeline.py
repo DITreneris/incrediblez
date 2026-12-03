@@ -78,3 +78,38 @@ def state(c):
     return dict(u=u, lift=lift, beam=10.0 * lift + 3.2 * cough + snapkick + 1.5 * pulse, bdy=1.6 * cough,
                 crank=crank_angle(u), pulse=pulse, crave=crave, flash=flash, puffs=puffs, cheek=cheek, ember=ember, close=close,
                 glance=glance, lid=lid, tvf=tvf, tsg=tsg, ue=u - EXHALE[0])
+
+
+_NUM = ("lift", "beam", "bdy", "crank", "pulse", "crave", "flash", "cheek", "ember",
+        "close", "glance", "lid", "tsg", "ue")
+
+
+def _pack(c):
+    s = state(c)
+    return tuple(float(s[k]) for k in _NUM)
+
+
+def check():
+    """Frame N is frame 0. The snap sits inside the loop; the file seam is mid-drag."""
+    fails = []
+    if abs(N / FPS - T) > 1e-9:
+        fails.append("frame count and duration disagree")
+    a, b = _pack(0), _pack(N)
+    for name, x, y in zip(_NUM, a, b):
+        if abs(x - y) > 1e-6:
+            fails.append("%s at frame 0 and frame %d differ (%.6f, %.6f)" % (name, N, x, y))
+    c, d = _pack(1), _pack(N + 1)
+    for name, x, y in zip(_NUM, c, d):
+        if abs(x - y) > 1e-6:
+            fails.append("%s speed sample does not repeat" % name)
+    return fails
+
+
+if __name__ == "__main__":
+    import sys
+    bad = check()
+    for line in bad:
+        print("FAIL", line)
+    s = state(0)
+    print("u %.3f  crank %.2f  lift %.3f" % (s["u"], s["crank"], s["lift"]))
+    sys.exit(1 if bad else 0)

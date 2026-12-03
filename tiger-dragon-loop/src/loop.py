@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tiger & Dragon emblem: a seamless 6 s loop (4 bars of 3/4 at 120 BPM, 180 frames at 30 fps).
+"""Tiger & Dragon emblem: a seamless 6 s loop (4 bars of 4/4 at 160 BPM, 180 frames at 30 fps).
 
 Everything that moves is a function of the frame clock with a period that divides 180, so the
 loop is exact by construction (docs/rules-loops.md S3). Two motions to compare:
@@ -17,8 +17,7 @@ import subprocess
 import cv2
 import numpy as np
 
-FPS, BARS, BAR = 30, 4, 45           # 45 frames = one bar of 3/4 at 120 BPM
-N = BARS * BAR                        # 180 frames = 6.0 s
+from timeline import FPS, BAR, N     # 45 frames = one bar of 4/4 at 160 BPM; 180 frames = 6.0 s
 TURNS, ROCK = 1, 22.0
 GOLD = np.array([255, 205, 120], np.float32)
 EMBER = np.array([255, 150, 70], np.float32)

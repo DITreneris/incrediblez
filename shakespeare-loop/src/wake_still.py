@@ -1,4 +1,5 @@
-import sys, numpy as np
+import os, sys, numpy as np
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "fonts", "Cinzel.ttf")
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 new=Image.open(sys.argv[1]).convert("RGB").resize((1080,1920),Image.LANCZOS)
 P=[Image.open(p).convert("RGB") for p in sys.argv[2:6]]
@@ -25,7 +26,7 @@ def frame(a,title=True):
     if title:
         d=ImageDraw.Draw(im)
         try:
-            f1=ImageFont.truetype("Cinzel.ttf",40); f2=ImageFont.truetype("Cinzel.ttf",86); f3=ImageFont.truetype("Cinzel.ttf",22)
+            f1=ImageFont.truetype(FONT,40); f2=ImageFont.truetype(FONT,86); f3=ImageFont.truetype(FONT,22)
             for f in (f1,f2,f3):
                 try: f.set_variation_by_name("Bold")
                 except Exception: pass

@@ -1,0 +1,33 @@
+name: clocks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  clocks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install pinned wheels
+        run: pip install -r requirements.txt
+      - name: clocks and the walk gait
+        run: |
+          set -euo pipefail
+          python ear-loop/src/timeline.py
+          python heart-loop/src/timeline.py
+          python nose-loop/src/timeline.py
+          python pain-loop/src/timeline.py
+          python smoking-loop/src/timeline.py
+          python hand-loop/src/timeline.py
+          python taste-loop/src/timeline.py
+          python confessional-loop/src/timeline.py
+          python blackout-loop/src/timeline.py
+          python lullaby-loop/src/timeline.py
+          python shakespeare-loop/src/timeline.py
+          python tiger-dragon-loop/src/timeline.py
+          python walk-loop/src/gait.py
+          python tools/phone_travel.py 1080 bell 40

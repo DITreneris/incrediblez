@@ -148,3 +148,27 @@ def flare(c):
     c=c%N; return (-0.5*np.exp(-((c-2)/1.5)**2)+0.9*np.exp(-((c-8)/5.0)**2)) if c<40 else 0.0     # the flame ducks, then flares
 def breath(c):
     c=c%N; return ss((c-10)/8.0)*(1-ss((c-34)/30.0)) if 8<c<70 else 0.0
+
+
+def check():
+    fails = []
+    if N % BAR or N % BEAT:
+        fails.append("%d frames is not a whole number of bars and beats" % N)
+    for name in ("fill", "lat", "brain", "crank", "tap", "flow", "flush", "light", "hand", "rod"):
+        fn = globals()[name]
+        if abs(float(fn(0) - fn(N))) > 1e-6:
+            fails.append("%s at frame 0 and frame %d differ" % (name, N))
+        leave0 = float(fn(1) - fn(0))
+        leaveN = float(fn(N + 1) - fn(N))
+        if abs(leave0 - leaveN) > 1e-4:
+            fails.append("%s speed does not repeat (%.6f, %.6f)" % (name, leave0, leaveN))
+    return fails
+
+
+if __name__ == "__main__":
+    import sys
+    bad = check()
+    for line in bad:
+        print("FAIL", line)
+    print("fill %.3f  lattice %.1f  crank %.2f" % (fill(0), lat(0), crank(0)))
+    sys.exit(1 if bad else 0)

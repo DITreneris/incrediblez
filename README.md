@@ -48,6 +48,6 @@ pip install -r requirements.txt
 python3 tools/loop_gate.py --help
 ```
 
-`fonts/Cinzel.ttf` is Cinzel, © 2020 The Cinzel Project Authors, SIL Open Font License 1.1 ([`fonts/Cinzel-OFL.txt`](fonts/Cinzel-OFL.txt)). Rigs that resolve the font from `__file__` find it there. *Echo Chamber*, *Sweet Tooth*, *Full Disclosure* and *Self-Made Man* still call `ImageFont.truetype("Cinzel.ttf")`, so that name has to be on the working directory's font path when those scripts run. A copy of the same file stays in animator for *Every Night at Midnight*.
+`fonts/Cinzel.ttf` is Cinzel, © 2020 The Cinzel Project Authors, SIL Open Font License 1.1 ([`fonts/Cinzel-OFL.txt`](fonts/Cinzel-OFL.txt)). *Echo Chamber*, *Sweet Tooth*, *Full Disclosure* and *Self-Made Man* load that file from the repo root. Importing a plate script does not change the working directory. A copy of the same file stays in animator for *Every Night at Midnight*.
 
 OpenCV (`cv2`) is imported by the gate and by several rigs. If `python3 tools/loop_gate.py --help` fails on `import cv2`, install `opencv-python` from `requirements.txt`. This README does not install it for you.

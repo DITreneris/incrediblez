@@ -3,7 +3,8 @@
 Look picked 1 Dec: sharpen B as master, applied by zone (A = 0 %, C = 100 %):
 small man 75, bowl and mechanism 65, glass 60, big face 40, clothes 35, wall 10.
 One static zone map for the whole film; cut-outs carry their own strength."""
-import sys, numpy as np, cv2
+import os, sys, numpy as np, cv2
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "fonts", "Cinzel.ttf")
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 OUT=sys.argv[1]; P=sys.argv[2:]
 F=[np.asarray(Image.open(p).convert("RGB"),np.float32) for p in P]
@@ -67,7 +68,7 @@ np.save(OUT+"/plate.npy",pl.astype(np.uint8))
 CROP=(90,0,810,1280)
 rng=np.random.default_rng(7); g=rng.normal(0,1,(1920,1080)).astype(np.float32)
 g=cv2.GaussianBlur(g*18,(0,0),0.7)
-c1=ImageFont.truetype("Cinzel.ttf",40); c2=ImageFont.truetype("Cinzel.ttf",86); c3=ImageFont.truetype("Cinzel.ttf",22)
+c1=ImageFont.truetype(FONT,40); c2=ImageFont.truetype(FONT,86); c3=ImageFont.truetype(FONT,22)
 for f in (c1,c2,c3):
     try: f.set_variation_by_name("Bold")
     except Exception: pass

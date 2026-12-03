@@ -192,9 +192,28 @@ def pose(f):
                 jolt=jolt(f), light=light(f), fingers=1.3 * float(P1[(f - 3) % N]), red_vib=float(thread_vib(f)),
                 tassel=float(TASSEL[f]), bell_dx=dx, flash=fl)
 
+def check():
+    fails = []
+    if N % BEAT:
+        fails.append("%d frames is not a whole number of %d-frame beats" % (N, BEAT))
+    again, _ = clapper(LAPS + 2)
+    err = float(np.abs(again - CLAP).max())
+    if err > 1e-3:
+        fails.append("the clapper is not periodic (max %.4f deg)" % err)
+    a, b = pose(0), pose(N)
+    if a.keys() != b.keys() or any(a[k] != b[k] for k in a):
+        fails.append("pose at frame 0 and frame %d differ" % N)
+    return fails
+
+
 if __name__ == '__main__':
+    import sys
+    bad = check()
     print('strikes', STRIKES, 'slam', SLAM)
     a2, _ = clapper(LAPS + 2); print('clapper periodic', round(float(np.abs(a2 - CLAP).max()), 3))
     for name, arr in (('P0', P0), ('P2', P2), ('THUMB', THUMB), ('LEVER', LEVER), ('CLAP', CLAP), ('TASSEL', TASSEL)):
         st = np.abs(np.diff(np.r_[arr, arr[0]]))
         print(name, 'join', round(abs(arr[0] - arr[-1]), 3), 'max step', round(float(st.max()), 3), 'at', int(st.argmax()))
+    for line in bad:
+        print('FAIL', line)
+    sys.exit(1 if bad else 0)

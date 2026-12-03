@@ -91,8 +91,34 @@ def crossings(angle):
     return _cross(deg, angle)
 
 
+def check():
+    """Five turns close, and the step that leaves frame 0 is the step that leaves frame N.
+
+    The step that arrives at the seam is a different sample: the crank is slowing and
+    speeding up on purpose. Periodicity is leave(N) == leave(0), not arrive == leave.
+    """
+    fails = []
+    if N % TURN:
+        fails.append("%d frames is not a whole number of %d-frame turns" % (N, TURN))
+    spun = deg(N) - deg(0)
+    if abs(spun - 360.0 * TURNS) > 1e-3:
+        fails.append("the crank closes %.4f deg, not %d" % (spun, 360 * TURNS))
+    leave0 = deg(1) - deg(0)
+    leaveN = deg(N + 1) - deg(N)
+    if abs(leave0 - leaveN) > 1e-3:
+        fails.append("crank speed does not repeat (%.4f leaving 0, %.4f leaving %d)" % (leave0, leaveN, N))
+    if not all(deg(c + 1) > deg(c) for c in range(N) if not (JAM_IN - 1 < c < JAM_OUT)):
+        fails.append("the crank runs backwards outside the jam")
+    return fails
+
+
 if __name__ == "__main__":
+    import sys
+    bad = check()
     print("closed (148 deg) at frames:", [round(t, 1) for t in crossings(148)])
     print("released (236 deg) at frames:", [round(t, 1) for t in crossings(236)])
-    print("speed at 0: %.2f  at the seam: %.2f deg/frame" % (deg(1) - deg(0), deg(225) - deg(224)))
+    print("speed leaving 0: %.2f  leaving the seam: %.2f deg/frame" % (deg(1) - deg(0), deg(N + 1) - deg(N)))
     print("monotone outside the jam:", all(deg(c + 1) > deg(c) for c in range(N) if not (JAM_IN - 1 < c < JAM_OUT)))
+    for line in bad:
+        print("FAIL", line)
+    sys.exit(1 if bad else 0)

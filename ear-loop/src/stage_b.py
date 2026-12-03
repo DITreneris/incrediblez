@@ -9,6 +9,7 @@ HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from PIL import Image, ImageDraw, ImageFilter
 import plate_title_lib as PT
 import rig2, timeline as T
+from timeline import LVL, AMP, STALL, bu, free, pan, clap, swell, flush
 args=sys.argv[1:]; OUT=args[0]; lo,hi=0,T.N
 if "--from" in args: i=args.index("--from"); lo=int(args[i+1]); hi=int(args[i+3])
 H,W=rig2.H,rig2.W; N=T.N; BAR=T.BAR
@@ -17,43 +18,7 @@ PBOX=(150,1965,448,2017)
 for name in ("UNDER","PL","M"):
     setattr(rig2,name,PT.maker_plate(getattr(rig2,name),box=PBOX,text="PROMPTANATOMY.APP"))
 rig2.BM=PT.maker_plate(rig2.BM,box=PBOX,text="PROMPTANATOMY.APP")
-# ---- v4 clock (grill, 1 Dec): the echo builds. LVL[b] is the loudness of the strike that opens bar b; the loudest is
-# frame 0, released by the stall in the last bar. The rope only kicks the bell: it swings out on a slack rope, falls
-# back, lands on the taut rope (a tug on the pan: beats 1.5 and 2.5), and bounces lower. One strike per bar.
-LVL=[1.0,0.45,0.60,0.75,0.88]; AMP=12.0; STALL=4
-PANK=[(0,-0.7),(7,0.0),(14,0.0),(26,0.0),(30,2.4),(35,2.6),(39,-2.0),(42,-1.4)]
-PANS=[(0,-0.7),(7,0.0),(14,0.0),(26,0.0),(30,2.4),(35,2.7),(40,2.8),(42.6,-2.3),(44.2,-1.5)]
-def bu(c): c=c%N; return int(c//BAR), c%BAR                  # works for half frames (60 fps)
-def free(c):
-    b,u=bu(c); L=LVL[b]; nx=LVL[(b+1)%5]
-    if u<7.5: return AMP*L*np.cos(np.pi*u/15)
-    if u<22.5: return AMP*L*0.45*np.cos(np.pi*(u-15)/15)
-    if u<37.5: return AMP*L*0.20*np.cos(np.pi*(u-30)/15)
-    if b==STALL: return 0.0 if u<40.5 else AMP*nx*np.sin(np.pi/2*(u-40.5)/4.5)
-    return AMP*nx*np.cos(np.pi*(u-45)/15)
-def tug(t,k): return k*np.exp(-t/4.0)*np.sin(np.pi*t/5.0) if t>=0 else 0.0
-def pan(c):
-    b,u=bu(c); base=T.cyc(PANS if b==STALL else PANK,u)
-    hold=0.12*np.sin(u*2.6)*float(np.clip((u-30)/3.0,0,1)*np.clip((40-u)/1.5,0,1)) if b==STALL else 0.0   # the held breath trembles
-    return base+0.9*LVL[b]*(tug(u-7.5,1.0)+tug(u-22.5,0.5))+hold
-def clap(c):
-    """the clapper against the bell: thrown back by the kick, reaches the wall (+10) on the downbeat, then rings down"""
-    b,u=bu(c); k0=40.5 if b==STALL else 37.5
-    ring=10*0.8*LVL[b]**0.5*np.cos(2*np.pi*u/16)*np.exp(-u/13.0) if u>0 else 10.0
-    if u<k0-1.5: return float(ring)
-    s=np.clip((u-k0)/(45-k0),0,1); thrown=-6*np.sin(np.pi*s)*(1-s)+10*s**3
-    w=np.clip((u-(k0-1.5))/1.5,0,1); return float(ring*(1-w)+thrown*w)
-def swell(c):
-    b,u=bu(c); L=LVL[b]
-    return 0.030*L*((u/2.0) if u<2 else np.exp(-(u-2)/7.0))+0.008*L*np.exp(-((u-11)/3.0)**2)
-def flush(c):
-    """the ear reddens as each ring arrives, more every bar; it holds red through the stall and lets go after frame 0"""
-    b,u=bu(c); f=0.0
-    if u>=21: f+=0.55*LVL[b]*min((u-21)/3.0,1)*np.exp(-max(u-24,0)/14.0)
-    else: f+=0.55*LVL[(b-1)%5]*np.exp(-(u+21)/14.0)*(0 if b==0 else 1)
-    if b==STALL: f=max(f,1.7*float(np.clip((u-26)/8.0,0,1)))
-    if b==0: f=max(f,1.7*float(np.exp(-u/3.5)))
-    return f
+# The clock (loudness, pan, free swing, clapper, swell, flush) lives in timeline.py.
 TH=np.array([rig2.bell_angle(pan(c))+free(c) for c in range(N)]); CL=np.array([clap(c) for c in range(N)])
 # ---- ear and eardrum
 M=rig2.M; yy,xx=np.mgrid[0:H,0:W].astype(np.float32)

@@ -38,6 +38,15 @@ import tempfile
 import cv2
 import numpy as np
 
+
+def frame_rate(rate) -> float:
+    """ffprobe prints r_frame_rate as a fraction. Split it; do not eval it."""
+    text = str(rate)
+    if "/" in text:
+        num, den = text.split("/", 1)
+        return float(num) / float(den)
+    return float(text)
+
 SMALL = 266  # the repo's seam metric works on 266x266
 
 
@@ -146,7 +155,7 @@ def run(path: str, bpm=None, beats=3, bars=None, box=None, quiet=False) -> dict:
     res: dict = {"file": os.path.basename(path)}
     fails: list[str] = []
     p = probe(path)
-    fps = eval(p["r_frame_rate"]) if "/" in str(p["r_frame_rate"]) else float(p["r_frame_rate"])
+    fps = frame_rate(p["r_frame_rate"])
     fs = frames(path)
     n = len(fs)
     if n < 4:
@@ -309,7 +318,7 @@ def validate(path: str, bpm=None, beats=3, bars=None, box=None) -> int:
     base = run(path, bpm, beats, bars, box, quiet=True)
     print("the film itself: %s" % ("PASS" if not base["fails"] else "FAIL %s" % base["fails"]))
     p = probe(path)
-    fps = eval(p["r_frame_rate"])
+    fps = frame_rate(p["r_frame_rate"])
     n = int(p.get("nb_read_frames") or 0)
     bad = 0
     with tempfile.TemporaryDirectory() as td:

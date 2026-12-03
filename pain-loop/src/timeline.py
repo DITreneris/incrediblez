@@ -254,7 +254,28 @@ def drop(c):
     return None
 
 
+def check():
+    fails = []
+    spun = turns(N) - turns(0)
+    if abs(spun - TURNS) > 1e-3:
+        fails.append("the wheel closes %.4f turns, not %d" % (spun, TURNS))
+    leave0 = turns(1) - turns(0)
+    leaveN = turns(N + 1) - turns(N)
+    if abs(leave0 - leaveN) > 1e-3:
+        fails.append("wheel speed does not repeat (%.5f, %.5f)" % (leave0, leaveN))
+    for name, fn in (("knife", knife), ("finger", finger), ("striker", striker), ("bell", bell), ("brain", brain)):
+        if abs(float(fn(0) - fn(N))) > 1e-3:
+            fails.append("%s at frame 0 and frame %d differ" % (name, N))
+        step0 = float(fn(1) - fn(0))
+        stepN = float(fn(N + 1) - fn(N))
+        if abs(step0 - stepN) > 1e-3:
+            fails.append("%s speed does not repeat" % name)
+    return fails
+
+
 if __name__ == "__main__":
+    import sys
+    bad = check()
     X = crossings()
     print("start %.3f turns; far point at frames %s" % (U0, ", ".join("%.1f" % x for x in X)))
     print("third stroke: rope taut %.1f, twitch %.1f, clear %.1f" % (MARKS["taut3"], MARKS["flick"], MARKS["clear3"]))
@@ -266,3 +287,6 @@ if __name__ == "__main__":
     if "-v" in sys.argv:
         for c in range(N):
             print("%3d  u %.3f  pull %.2f  knife %5.2f  finger %5.2f  striker %6.2f  bell %5.2f  brain %.2f  %s" % (c, turns(c) % 1, pull(c), knife(c), finger(c), striker(c), bell(c), brain(c), drop(c)))
+    for line in bad:
+        print("FAIL", line)
+    sys.exit(1 if bad else 0)

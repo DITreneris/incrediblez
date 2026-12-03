@@ -11,7 +11,7 @@ sound, frame 0) and the loop gates in `uptimez/src/of_cut.py` and `tools/stage5_
 
 - Before building or re-timing any looping film, GIF or vertical video.
 - Before "fixing a seam": §1 says what to measure, and most seam complaints are §0 or §3, not §1.
-- If a lesson in [`lessons.md`](lessons.md) is newer than this page, the lesson wins.
+- If a lesson in [`lessons.md`](https://github.com/DITreneris/animator/blob/main/docs/lessons.md) is newer than this page, the lesson wins.
 
 Run the gate on every render: `python3 tools/loop_gate.py FILM.mp4 [--subject x0,y0,x1,y1] [--bpm …]`.
 
@@ -419,7 +419,7 @@ manufacturer of every machine in the series**, so the name is part of the appara
 
 ## Where this was learned
 
-[`lessons.md`](lessons.md) §252 (*Every Night at Midnight*), §240 (*Office Noir 2*, the raven),
+[`lessons.md`](https://github.com/DITreneris/animator/blob/main/docs/lessons.md) §252 (*Every Night at Midnight*), §240 (*Office Noir 2*, the raven),
 §244 and the v54–v58 entries (*The Offer*, the match cut), lessons 74, 113, 143, 183 and 195
 (Hoodyz and *Daddy's Home*), §274 (the tiger-dragon emblem), §275 (*The Heart That Operates
 Itself*), §276 (*SELF-MADE MAN*), §277 (*blackout*), §278 (*ECHO CHAMBER*), §279 (*FULL DISCLOSURE*), §280 (*ECHO CHAMBER* at 60 fps), §281 (*FULL DISCLOSURE* final polish), §282 (*SWEET TOOTH*), lesson 271 (*Secret Santa* v6), the "Openings and loops" section at the top, and the gates in `uptimez/src/of_cut.py`

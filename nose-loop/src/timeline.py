@@ -175,8 +175,24 @@ def airflow(c, h=0.5):
     return (fill(c - h) - fill(c + h)) / (2 * h)
 
 
+def check():
+    fails = []
+    spun = turns(N) - turns(0)
+    if abs(spun - 3.0) > 1e-4:
+        fails.append("the rotor closes %.4f turns, not 3" % spun)
+    leave0 = turns(1) - turns(0)
+    leaveN = turns(N + 1) - turns(N)
+    if abs(leave0 - leaveN) > 1e-4:
+        fails.append("rotor speed does not repeat (%.5f, %.5f)" % (leave0, leaveN))
+    for name, fn in (("psi", psi), ("fill", fill), ("lung", lung)):
+        if abs(float(fn(0) - fn(N))) > 1e-3:
+            fails.append("%s at frame 0 and frame %d differ" % (name, N))
+    return fails
+
+
 if __name__ == "__main__":
     import sys
+    bad = check()
     print("rod %.1f px, crank %.1f px, crank at %.1f deg with the fan open" % (L_ROD, R_CRANK, A0))
     for c in (0, 224.999):
         print("frame %7.3f  turns %.4f  psi %.2f  spread %.3f  fill %.3f" % (c, turns(c) % 3, psi(c), spread(c), fill(c)))
@@ -185,3 +201,6 @@ if __name__ == "__main__":
     if "-v" in sys.argv:
         for c in range(N):
             print("%3d  turns %.3f  psi %6.2f  spread %.3f  fill %.3f  air %+.3f  held %.2f" % (c, turns(c), psi(c), spread(c), fill(c), airflow(c), held(c)))
+    for line in bad:
+        print("FAIL", line)
+    sys.exit(1 if bad else 0)

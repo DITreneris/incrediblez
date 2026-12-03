@@ -1,7 +1,7 @@
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 import os
-os.chdir(os.path.dirname(os.path.abspath(__file__))+'/..')
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "fonts", "Cinzel.ttf")
 def maker_plate(img,box=(435,908,605,952),text="PROMPT ANATOMY",glow=0.0):
     """One asset for every frame. glow=1 draws the same plate lit by the boiler: only the light differs."""
     S=4; x0,y0,x1,y1=box; w,h=(x1-x0)*S,(y1-y0)*S; r=np.random.default_rng(31)
@@ -23,7 +23,7 @@ def maker_plate(img,box=(435,908,605,952),text="PROMPT ANATOMY",glow=0.0):
     for cx in (8*S,w-8*S):                                                             # two screws, slotted
         cy=h//2; d.ellipse((cx-3*S,cy-3*S,cx+3*S,cy+3*S),fill=(84,64,32),outline=(30,20,8)); d.ellipse((cx-2.2*S,cy-2.5*S,cx+1.0*S,cy+0.4*S),fill=(168,140,86))
         d.line([(cx-2.2*S,cy+1.2*S),(cx+2.2*S,cy-1.2*S)],fill=(30,20,8),width=max(1,S//2))
-    f=ImageFont.truetype("Cinzel.ttf",int(10.8*S))
+    f=ImageFont.truetype(FONT,int(10.8*S))
     try: f.set_variation_by_name("Bold")
     except Exception: pass
     TR=1.17; adv=lambda ch: d.textlength('N',font=f)*0.95 if ch==' ' else d.textlength(ch,font=f)*TR
@@ -45,7 +45,7 @@ def maker_plate(img,box=(435,908,605,952),text="PROMPT ANATOMY",glow=0.0):
     return out
 
 def font(size,w="Bold"):
-    f=ImageFont.truetype("Cinzel.ttf",size)
+    f=ImageFont.truetype(FONT,size)
     try: f.set_variation_by_name(w)
     except Exception: pass
     return f

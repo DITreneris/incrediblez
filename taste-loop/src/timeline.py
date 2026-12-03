@@ -107,3 +107,27 @@ def spoon_ang(c):
     return v
 def spoon_in_bowl(c): c=wrap(c); return 100<=c<126
 def spring(c): return 0.85*lick(c)
+
+
+def check():
+    fails = []
+    if N % BAR or N % BEAT:
+        fails.append("%d frames is not a whole number of bars and beats" % N)
+    for name in ("lick", "lever", "crown_drop", "press", "spoon_ang", "glow", "swell"):
+        fn = globals()[name]
+        if abs(float(fn(0) - fn(N))) > 1e-6:
+            fails.append("%s at frame 0 and frame %d differ" % (name, N))
+        leave0 = float(fn(1) - fn(0))
+        leaveN = float(fn(N + 1) - fn(N))
+        if abs(leave0 - leaveN) > 1e-6:
+            fails.append("%s speed does not repeat" % name)
+    return fails
+
+
+if __name__ == "__main__":
+    import sys
+    bad = check()
+    for line in bad:
+        print("FAIL", line)
+    print("crown %.3f  spoon %.3f  lick %.3f" % (crown_drop(0), spoon_ang(0), lick(0)))
+    sys.exit(1 if bad else 0)

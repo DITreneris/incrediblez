@@ -141,8 +141,15 @@ def pose(alpha=0.0, clap=0.0, press=None, free=0.0, swell=0.0, shiver=0.0):
     # bones: J2 rides on the pan; J1 from two circles (malleus about the eardrum pin, incus to J2)
     j2=tp(MP,J2); e0=E0+0.5*(j2-J2)                  # the eardrum gives half the stirrup's travel (it is pressed in, then springs back)
     l1=np.hypot(*(J1-E0)); l2=np.hypot(*(J1-J2)); d=np.hypot(*(j2-e0))
-    a=(l1*l1-l2*l2+d*d)/(2*d); h=np.sqrt(max(l1*l1-a*a,0)); base=e0+a*(j2-e0)/d; perp=np.array([-(j2-e0)[1],(j2-e0)[0]])/d
+    if d < 1.0:
+        raise RuntimeError("ear linkage: eardrum and stirrup coincide (pan %.2f deg)" % alpha)
+    a=(l1*l1-l2*l2+d*d)/(2*d); h2=l1*l1-a*a
+    if h2 < -1.0:
+        raise RuntimeError("ear linkage: the two circles miss by %.1f px (pan %.2f deg)" % ((-h2) ** 0.5, alpha))
+    h=np.sqrt(max(h2,0.0)); base=e0+a*(j2-e0)/d; perp=np.array([-(j2-e0)[1],(j2-e0)[0]])/d
     j1=min([base+h*perp,base-h*perp],key=lambda p:np.hypot(*(p-J1))); gap=abs(np.hypot(*(j2-j1))-l2)
+    if gap > 1.0:
+        raise RuntimeError("ear linkage: incus length is off by %.2f px (pan %.2f deg)" % (gap, alpha))
     M1=rigid(E0,J1,e0,j1); M2=rigid(J1,J2,j1,j1+(j2-j1)*l2/np.hypot(*(j2-j1)))
     img=over(img,warp(M,M2),warp(SPR['B2'],M2,cv2.INTER_LINEAR))
     img=over(img,warp(M,M1),warp(SPR['B1'],M1,cv2.INTER_LINEAR))
@@ -150,7 +157,10 @@ def pose(alpha=0.0, clap=0.0, press=None, free=0.0, swell=0.0, shiver=0.0):
     kp=tp(MP,KP); kl=tp(MC,KL); tl,tr=tangent(kp,"L"),tangent(kl,"R")
     a1=np.arctan2(*(tl-PUL)[::-1]); a2=a1+((np.arctan2(*(tr-PUL)[::-1])-a1)%(2*np.pi))
     arc=[PUL+PR_*np.array([np.cos(t),np.sin(t)]) for t in np.linspace(a1,a2,14)]
-    L,_=rope_len(kp,kl); slack=max(L0-L,0.0)
+    L,_=rope_len(kp,kl)
+    if L > L0 + 1.0:
+        raise RuntimeError("ear rope stretches by %.1f px (pan %.2f deg, bell %.2f deg)" % (L - L0, alpha, th))
+    slack=max(L0-L,0.0)
     seg=[tr+(kl-tr)*t for t in np.linspace(0,1,16)]
     if slack>0.5:                                         # spare rope hangs: straight down from the pulley, a loop below the knot
         target=np.hypot(*(kl-tr))+slack; ts=np.linspace(0,1,28)[:,None]

@@ -9,7 +9,8 @@ Everything that moves is a function of the frame clock c (0..224):
   he wakes             head and chest from the wake image, bar 4
   camera               1.5x, drifting 70 px down and back; 1.9x on the glass in bars 2-3
   v02                  the head dips on the swallow (c 20-30), steam from the mouth on the boom, light on the downbeats"""
-import sys, numpy as np, cv2
+import os, sys, numpy as np, cv2
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "fonts", "Cinzel.ttf")
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 args=sys.argv[1:]; lo,hi=0,225
 if "--from" in args: i=args.index("--from"); lo=int(args[i+1]); hi=int(args[i+3]); args=args[:i]
@@ -60,7 +61,7 @@ def maker_plate(img,box=(435,908,605,952),text="PROMPT ANATOMY",glow=0.0):
     for cx in (8*S,w-8*S):                                                             # two screws, slotted
         cy=h//2; d.ellipse((cx-3*S,cy-3*S,cx+3*S,cy+3*S),fill=(84,64,32),outline=(30,20,8)); d.ellipse((cx-2.2*S,cy-2.5*S,cx+1.0*S,cy+0.4*S),fill=(168,140,86))
         d.line([(cx-2.2*S,cy+1.2*S),(cx+2.2*S,cy-1.2*S)],fill=(30,20,8),width=max(1,S//2))
-    f=ImageFont.truetype("Cinzel.ttf",int(10.8*S))
+    f=ImageFont.truetype(FONT,int(10.8*S))
     try: f.set_variation_by_name("Bold")
     except Exception: pass
     TR=1.17; adv=lambda ch: d.textlength('N',font=f)*0.95 if ch==' ' else d.textlength(ch,font=f)*TR
@@ -218,7 +219,7 @@ T=np.asarray(t.filter(ImageFilter.GaussianBlur(24)),np.float32)/255
 rng=np.random.default_rng(7); G=cv2.GaussianBlur(rng.normal(0,1,(1920,1080)).astype(np.float32)*18,(0,0),0.7)
 # ---------- the title: one transparent layer, the same pixels on every frame (anatomical atlas plate)
 def font(size,w="Bold"):
-    f=ImageFont.truetype("Cinzel.ttf",size)
+    f=ImageFont.truetype(FONT,size)
     try: f.set_variation_by_name(w)
     except Exception: pass
     return f

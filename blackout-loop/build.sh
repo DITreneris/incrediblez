@@ -3,6 +3,7 @@
 # wheel_median.npy, wheel_dark.npy, disc_mask.npy, wheel_layers.npz.
 set -euo pipefail
 cd "$(dirname "$0")"
+python3 src/timeline.py             # 225 frames, 7.5 s, before any frame
 ALL=$(seq 0 224)
 python3 src/rig.py                          # build/out3: keys morphed, shutter rigged, spokes, flame, brain
 python3 src/fix_tube.py $ALL                # build/out3b: brain + tube locked to one drawing, brain beat
@@ -17,4 +18,4 @@ python3 src/encode.py A && python3 src/encode.py B
 # 60 fps: every stage again at half-frame moments, in memory (about 15 min on two cores)
 # seq 0 449 | xargs -P 2 -n 45 python3 src/frames.py build/out60 60 $START && python3 src/encode.py A 60 && python3 src/encode.py B 60
 cp build/rot/f073.png blackout_cover.png              # the push (4.03 s on the picture clock); the committed cover also has the film grain
-python3 ../tools/loop_gate.py build/blackout_1080_cello.mp4 || true
+python3 ../tools/loop_gate.py build/blackout_1080_cello.mp4 --bpm 120 --beats 3 --bars 5
