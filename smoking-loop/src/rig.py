@@ -13,7 +13,7 @@ ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, HERE)
 from timeline import N, state
 
-FONT = os.path.join(ROOT, "..", "fonts", "Cinzel.ttf")
+FONT = os.path.join(ROOT, "..", "..", "fonts", "Cinzel.ttf")
 SRC = lambda n: os.path.join(ROOT, "sources", n)
 V4 = os.path.join(ROOT, "build", "v4")              # video 4 frames, dumped by build.sh
 

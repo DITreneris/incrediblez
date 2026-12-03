@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import timeline as TL
 
 W, H, N = 1080, 1920, TL.N
-FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "fonts", "Cinzel.ttf")
+FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "fonts", "Cinzel.ttf")
 
 RING = (922.0, 800.0)             # the knife turns on its ring
 ATT = (911.0, 817.0)              # where the rope is tied to the ring
