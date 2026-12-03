@@ -1,0 +1,129 @@
+# NO SWEAT v03: frame(c) on the clock in timeline.py
+import sys, os, numpy as np, cv2
+from PIL import Image
+import rig as R, timeline as T, plate_title_lib as PT
+H,W=R.H,R.W; xx,yy=R.xx,R.yy; sm=R.sm
+hol=R.HOLES; nh=len(hol)
+I_OB=int(np.argmin(np.hypot(hol[:,0]-622,hol[:,1]-300)))              # the outlet right above the first stem
+cand=[i for i in range(nh) if hol[i,0]>760 and hol[i,1]>300 and not R.under_title(*hol[i,:2])]
+PAIR=min(((a,b) for a in cand for b in cand if a<b),key=lambda p: np.hypot(*(hol[p[0],:2]-hol[p[1],:2])))
+SX=np.array(R.STEMX,float); HG=np.array([min(3,R.GROUP[int(np.argmin(np.abs(SX-x)))]) for x in hol[:,0]])   # each outlet opens with the stems below it
+def path():
+    m=(hol[PAIR[0],:2]+hol[PAIR[1],:2])/2+np.array([0,30])
+    return np.array([m,[1000,620],[1015,900],[1002,1100],[968,1240],[930,1302],[820,1332],[700,1338],[600,1342]],np.float32)
+PATH=path(); seg=np.hypot(*np.diff(PATH,axis=0).T); CUM=np.r_[0,np.cumsum(seg)]
+def along(u):
+    s=u*CUM[-1]; i=min(np.searchsorted(CUM,s,side='right')-1,len(seg)-1); t=(s-CUM[i])/seg[i]
+    return PATH[i]*(1-t)+PATH[i+1]*t, PATH[i+1]-PATH[i]
+_rg=np.random.default_rng(11)
+D1=_rg.uniform(0,18,len(hol)); L1=_rg.uniform(9,27,len(hol)); D2=_rg.uniform(0,18,len(hol)); L2=_rg.uniform(9,27,len(hol))   # audit 04
+def g1(c,i,t0): return float(T.ss((c-t0-D1[i])/L1[i]))
+def stage2(c,i=0): return float(T.ss((c-104-D2[i])/L2[i]))     # grill 3: once out, each bead fills and sags, in its own time
+def bead_at(o,i,g,el=None,hk=1.0,c=0.0,k=1.0):
+    x,y,r=hol[i]; s2=stage2(c,i); rr=r*0.74*R.HSIZE[i]*g*(1+0.28*s2); e=(1.2+0.3*s2) if el is None else el
+    return R.pdrop(o,x+0.05*r,y+rr*0.8,rr,el=e,ang=100,hk=hk*1.25,k=k,bold=1.4) if rr>0.8 else o   # audit 01: its top sits in the opening
+# grill 2: three beads of the lowest row run to the window's lip, hang, and fall into the works
+LIP=lambda x: float(R.LIP[int(np.clip(x,0,W-1))])                 # the measured lip
+low=[i for i in range(len(hol)) if 280<hol[i,0]<760 and i not in PAIR and i!=I_OB and not R.under_title(*hol[i,:2])]
+DRIPS=sorted(low,key=lambda i: LIP(hol[i,0])-hol[i,1])[:3]        # the three closest to the lip, over the crew
+def drip(o,i,c,t0):
+    x,y,r=hol[i]; rr=r*0.8*R.HSIZE[i]*1.3; y0=y+0.35*r+rr*1.4; ly=LIP(x)-4
+    if c<t0: return o
+    if c<t0+8: u=T.ss((c-t0)/8); return R.pdrop(o,x,y0+(ly-y0)*u,rr*(1-0.15*u),el=1.6+0.4*u,ang=95)
+    if c<t0+11:
+        h_=3*(c-t0-8)+4*T.ss((c-t0-8)/3); o=R.neck(o,x,ly-2,x,ly+h_,rr*0.28)
+        return R.pdrop(o,x,ly+h_+rr*0.6,rr*0.85,el=1.6+0.25*(c-t0-8),ang=90,bold=1.8,hk=1.4)
+    if c<t0+16:
+        f=(c-t0-11); o=R.pdrop(o,x,ly-1-2*np.sin(f*1.6)*np.exp(-f/2),rr*0.4*(1-f/6),el=1.0,ang=90)    # what stays on the lip recoils
+        return R.pdrop(o,x,ly+18+9*f*f,rr*0.75,el=1.7+0.1*f,ang=90,bold=2.6,hk=1.8)   # falls into the works, accelerating
+    return o
+WIPER=sm(R.poly([(652,700),(985,700),(985,1100),(705,1100),(705,800),(652,790)]),4)[...,None]*R.FZ   # wide enough to take his whole shoulder, clear of the lever
+# ---- breathing: each man stretches up from his waist; feet, legs and hands on the rails stay
+BREATH=[('left',(225,815),(105,175),905),('op',(500,780),(150,200),890),('towel',(815,820),(115,200),930)]
+_BW=[]
+for who,(cx,cy),(rx,ry),yw in BREATH:
+    m=sm(((xx-cx)/rx)**2+((yy-cy)/ry)**2<1,14)*np.clip((yw-yy)/40,0,1)*np.clip((yy-(698+0.06*(xx-220)))/35,0,1)   # out at the waist, and below the valve nozzles
+    _BW.append((who,m.astype(np.float32),yw))
+def breathe(o,c):
+    dy=np.zeros((H,W),np.float32)
+    for who,m,yw in _BW:
+        a_=T.breath(c,who)
+        if a_>0: dy+=(yw-yy)*a_*m                                    # how far each pixel rises
+    if not dy.any(): return o
+    return cv2.remap(o.astype(np.float32),xx,(yy+dy).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+# air round the foreman's cap: in his upright poses the cap sits on the pipe behind him (a tangency in the painting);
+# a soft dark halo on the background round cap and head lets the cap read in front of the pipe
+_fig=np.zeros((H,W),np.uint8); cv2.ellipse(_fig,(445,647),(44,25),-8,0,360,1,-1); cv2.ellipse(_fig,(455,695),(36,48),0,0,360,1,-1)
+_ring=cv2.dilate(_fig,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)))
+CAPAIR=(sm(_ring,6)*(1-sm(_fig,1.5))*np.clip((735-yy)/30,0,1))[...,None]
+HEADM=sm(((xx-440)/58.0)**2+((yy-655)/66.0)**2<1,5)[...,None]; NECK=(452.,716.)
+def nod(o,deg):
+    if abs(deg)<0.05: return o
+    Mr=cv2.getRotationMatrix2D(NECK,deg,1.0); Mr[1,2]+=-0.4*deg
+    a=cv2.warpAffine(HEADM[...,0],Mr,(W,H))[...,None]
+    return o*(1-a)+cv2.warpAffine(o,Mr,(W,H),borderMode=cv2.BORDER_REFLECT)*a
+def trail(o,uu,fade):
+    tr=np.zeros((H,W),np.float32); n_=int(60*uu)+2
+    pts=np.array([along(v)[0] for v in np.linspace(0,uu,n_)],np.int32)
+    cv2.polylines(tr,[pts],False,1.0,5,cv2.LINE_AA); tr=sm(tr,1.6)*fade
+    if len(pts)>2: tr=tr*np.exp(-np.hypot(xx-pts[-1][0],yy-pts[-1][1])/45)
+    spec=np.clip(sm(np.random.default_rng(9).normal(0,1,(H,W)),1.5)*1.8,0,1)
+    return o*(1-0.10*tr[...,None])+np.array([255,246,232],np.float32)*(tr*(0.25+0.45*spec))[...,None]
+def frame(c):
+    c=c%T.N
+    o=R.beam(R.M.copy(),T.beam_k(c),2*np.pi*16*c/T.N)     # the heat shimmers in the sun; o=R.heat(o,T.heat(c))
+    o=R.glow(o,T.glow(c)); o=R.piston(o,T.piston(c))
+    o=R.valves(o,[T.stem_lift(c,i,g) for i,g in enumerate(R.GROUP)])
+    o=R.foreman(o,T.pose(c))
+    if T.pose(c)==1 and 66<=c<106:                       # the towel comes down over two frames, not one
+        k_=1.0 if c<104 else (0.66 if c<105 else 0.33); o=o*(1-WIPER*k_)+R.KEYS[9]*WIPER*k_
+    o=breathe(o,c)
+    if T.pose(c) in (1,'r4'): o=o*(1-0.5*CAPAIR)
+    o=nod(o,T.nod(c))
+    ts=T.towel_sweat(c)
+    if ts>0:                                             # the man who runs the cooling sweats himself
+        fx,fy=(782,738) if (T.pose(c)==9 or 66<=c<104) else (752,733)
+        o=R.pdrop(o,fx,fy+3*ts,4.5*ts,el=1.3,ang=95)
+    ret=T.retract(c)
+    g=T.grow(c,T.T_OB[0]) if c>=T.T_OB[0] else 0.0
+    if g>0: o=bead_at(o,I_OB,min(1.5,g*1.5),hk=1.0,c=c,k=ret)
+    m0,m1=T.T_MERGE
+    for i in range(nh):
+        if i==I_OB or R.under_title(*hol[i,:2]): continue
+        if i in DRIPS and c>=160: o=drip(o,i,c,160+4*DRIPS.index(i)); continue
+        gi=g1(c,i,T.group_start(HG[i]))
+        if i in PAIR:
+            gi=T.grow(c,T.group_start(HG[i]))
+            if c>=m1: continue
+            if c>=m0:
+                u=T.ss((c-m0)/(m1-m0)); mid=(hol[PAIR[0],:2]+hol[PAIR[1],:2])/2
+                x,y,r=hol[i]; px,py=hol[i,:2]*(1-u)+mid*u; rr=r*0.95*gi
+                o=R.pdrop(o,px,py+0.35*r+rr*1.1,rr,el=1.25,ang=100); continue
+        if gi>0: o=bead_at(o,i,gi,c=c,k=ret)          # grill 2: the rest dry where they sit
+    if m1<=c<T.T_RUN[0]:
+        mid=(hol[PAIR[0],:2]+hol[PAIR[1],:2])/2; u=T.ss((c-m1)/4); o=R.pdrop(o,mid[0],mid[1]+22+8*u,17+3*u,el=1.4+0.4*u,ang=95)
+    u=T.run(c)
+    if u is not None: o=trail(o,u,1.0)
+    elif 159<=c<183:
+        o=trail(o,1.0,1-(c-159)/24)
+        for uk in (0.12,0.27,0.42,0.57,0.70,0.86):
+            q,_=along(uk); o=R.pdrop(o,q[0]+3,q[1],4.5,el=1.2,ang=95,k=max(0,1-(c-159)/20))
+    if u is not None:
+        p,d=along(u); ang=np.degrees(np.arctan2(d[1],d[0])); hang=c>=155
+        catch=T.win(c,144,146,148,150); sp=0.0 if hang else (1.0 if c<145 else 0.6)   # stretched while it runs
+        for uk in (0.12,0.27,0.42,0.57,0.70,0.86):      # grill 4: it leaves droplets behind and shrinks
+            if u>uk+0.03:
+                q,_=along(uk); o=R.pdrop(o,q[0]+3,q[1],4.5,el=1.2,ang=95,k=1.0 if c<159 else max(0,1-(c-159)/20))
+        sz=1-0.3*u; before=o.copy()
+        o=R.pdrop(o,p[0],p[1]+(5 if hang else 0),((19+7*catch) if not hang else 17)*sz,bold=1.9,
+                 el=(1.25+0.5*sp-0.45*catch) if not hang else 1.3,ang=ang if not hang else 90,hk=1.3)
+        o=o*(1-R.BROWHAIR)+before*R.BROWHAIR            # audit 09: the hairs lie over it
+    st,sq=T.eye_state(c)
+    if st=='half': o=R.half(o)
+    elif st=='shut': o=R.eye(o,1.0); o=R.squeeze(o,sq)
+    o=PT.maker_plate(o,box=(80,1150,262,1180),text="PROMPTANATOMY.APP")   # the maker's plate on the platform's beam
+    return np.clip(R.title(o),0,255)
+if __name__=='__main__':
+    out=sys.argv[1]; fps=float(sys.argv[2]); os.makedirs(out,exist_ok=True)
+    for k in [int(x) for x in sys.argv[3:]]:
+        Image.fromarray(frame(k*30.0/fps).astype(np.uint8)).save(f'{out}/f{k:03d}.png')
