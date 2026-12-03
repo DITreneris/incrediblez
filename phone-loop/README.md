@@ -118,8 +118,9 @@ frame is older than the code). Board: `strip_overview_v1.jpg` (every third frame
 Audit on the frames at 266 px: join 0.291 against median 0.127, p80 0.259, worst 0.746 (at 199, the swallow):
 the join is inside the film's own steps. Near-still frames (step < 0.15): 146 of 225 before this pass, 133
 after (bars 36 / 37 / 20 / 29 / 11). Fixed in this pass: the receiver now swings on its hook at the landing
-(it was in the clock and not drawn); the giant face's gaze follows the action (salesman on the cord, the door,
-the rug, the hat across his face, top-hat, the horn), a periodic smoothed target, with the roll on top; top-hat
+(it was in the clock and not drawn); [CORRECTION 3 Dec: the gaze-follow change written here did not apply
+(the text replacement missed and was not checked), so v01 strips and v02 have only the roll and the glance at
+the fall; superseded by the painted eye poses, below]; top-hat
 dips under the landing hat. What keeps the share high: the action is small in the frame (the parlour is about
 130 px wide on a phone); the whole-frame step does not move much when a 30 px figure does.
 
@@ -153,3 +154,27 @@ Gate on `cold_call_v02_1080.mp4` (225 frames, bt709, 30 fps):
   another frame).
 
 Not checked: nobody has heard the sound (measured only), or seen the film with sound; cold viewers on mute.
+
+## v03: the eyes and the hat (3 Dec, grill)
+
+| Decision | Pick | What changed |
+|---|---|---|
+| Eye-roll | painted (Gemini roll_2) | the cut-iris roll left a rebuilt white: flat, and one eye blank at 72-84 |
+| More eyes | one more: down-right (Gemini down_2) | where he watches the hat and top-hat, the cut irises left the same flat white |
+| Hat on (156-194) | the painting's own figure | bare_2 with a drawn hat sat high, mouth always open |
+
+The eyes are now three painted poses switched in one frame (a saccade), only the eye zones used, toned to the
+skin around them: left (the painting) 0-69 and 86-141 and 208-224, up (roll) 70-85, down-right 142-207. The
+roll comes 6 frames after the leaflet lands. No cut-out irises remain.
+
+The hat: its cut carried a sliver of forehead (a ghost face flew with it at 200-202): trimmed to the hat's
+own dark pixels. Going down the bell it is drawn inside the mouth's rim only (it was drawn over the horn's
+outside at 202-203). It tips about the front of its brim, the back lifting, his face clear. On landing (156) he
+is the painting's figure in his own hat; the figure did not draw at all on frames with no lean or dip (156):
+the drawing returned early, fixed. The wall behind him was rebuilt with texture borrowed 260 px higher, which
+put the stairs' edges and the cravat's folds into the horn when he leans: now each row runs evenly from the
+colour left of the hole to the colour right of it, with fine grain.
+
+Gate on `cold_call_v03_1080.mp4`: PASS without `--subject` (L1 0.87 against worst 1.03), `--validate` 5/5;
+-13.7 LUFS, -4.8 dBFS. Frames pulled from the file match their PNGs in the changed areas. Near-still 126 of 225.
+Boards: `strip_eyes_v3.jpg`, `strip_hat_v3.jpg`.

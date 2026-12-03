@@ -68,7 +68,6 @@ def horn(img,k):
 def lean(img,src,amt,lift=0.0):
     """top-hat leaning into the horn: his body shears left about his feet. src: the picture he is taken from
     (drawn before the horn swelled, so his own pixels are not scaled)."""
-    if amt<1e-3 and lift<1e-3: return img
     w=np.clip((1470-yy)/330.0,0,1)**1.15
     reg=cv2.GaussianBlur(cv2.dilate(MAN,np.ones((1,1),np.uint8)).astype(np.float32),(0,0),1)
     dx=-amt*w; dy=-lift*np.clip((1480-yy)/40,0,1)
@@ -80,13 +79,25 @@ def lean(img,src,amt,lift=0.0):
 
 _BEH=None
 def _behind(img):
+    """the picture without top-hat: each row of the hole runs evenly from the colour at its left edge to the
+    colour at its right edge (a few rows averaged), softened up and down, with fine grain. No borrowed
+    texture: borrowed rows brought the stairs' edges and the cravat's folds into the horn."""
     global _BEH
     if _BEH is None:
-        m=cv2.dilate(MAN,np.ones((7,7),np.uint8))
-        _BEH=cv2.inpaint(P.astype(np.uint8),m*255,15,cv2.INPAINT_TELEA).astype(np.float32)
-        # put the painted texture back over the smooth fill: grain from the wall right of him, shifted
-        det=P-cv2.GaussianBlur(P,(0,0),6); det=np.roll(det,-260,axis=0)*0.6
-        _BEH=_BEH+det*0.8*m[...,None]
+        m=cv2.dilate(MAN,np.ones((9,9),np.uint8)).astype(bool)
+        src=cv2.GaussianBlur(P,(0,0),2.0); out=P.copy()
+        ys,xs=np.where(m)
+        for y in range(ys.min(),ys.max()+1):
+            row=np.where(m[y])[0]
+            if len(row)==0: continue
+            # spans of the hole in this row
+            cuts=np.where(np.diff(row)>1)[0]; starts=np.r_[row[0],row[cuts+1]]; ends=np.r_[row[cuts],row[-1]]
+            for a,b in zip(starts,ends):
+                l=src[max(y-2,0):y+3,max(a-4,0)].mean(0); r=src[max(y-2,0):y+3,min(b+4,W-1)].mean(0)
+                t=np.linspace(0,1,b-a+1)[:,None]; out[y,a:b+1]=l*(1-t)+r*t
+        out=np.where(m[...,None],cv2.GaussianBlur(out,(0,0),3.0),out)
+        rng=np.random.default_rng(5); gr=cv2.GaussianBlur(rng.normal(0,1,(H,W)).astype(np.float32),(0,0),0.8)*4.0
+        _BEH=np.where(m[...,None],out+gr[...,None],P)
     return _BEH
 
 # ---------------- the salesman in the parlour, lit by the room

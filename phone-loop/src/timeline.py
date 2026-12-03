@@ -118,18 +118,22 @@ def page(c):
     c = wrap(c); return ss((c - 206) / 12) if 206 <= c < 218 else 0.0   # his verdict, after the gulp; a new page is the same picture
 
 
+EYE_SWITCH = [(0, 0), (70, 1), (86, 0), (142, 2), (208, 0)]     # painted poses: 0 left (the painting), 1 up (the roll), 2 down-right
+EYE_IRIS = {0: (0.0, 0.0), 1: (10.0, -20.0), 2: (40.0, 12.0)}    # where the irises sit in each pose, against the painting
+
+
+def eye_pose(c):
+    """which painted eyes, switched in one frame as eyes move (a saccade). The roll waits for the leaflet;
+    down-right watches the hat come home and top-hat at the horn; back left as the salesman is fired."""
+    c = wrap(c); k = 0
+    for t, p in EYE_SWITCH:
+        if c >= t: k = p
+    return k
+
+
 def eyes(c):
-    """iris offset (dx, dy) from the painting, which looks hard left. The roll goes up and across (60 px)."""
-    c = wrap(c)
-    if 22 <= c < 34:                                 # a glance up toward the door
-        k = np.sin(np.pi * (c - 22) / 12); return (-4 * k, -9 * k)
-    if 68 <= c < 92:                                 # a beat after the leaflet lands: up (iris still showing), across, back
-        u = (c - 68) / 24
-        up = np.sin(np.pi * min(u / 0.45, 1) / 2) * (1 - ss((u - 0.55) / 0.45))
-        return (40 * np.sin(np.pi * u) ** 0.9, -22 * up)
-    if 104 <= c < T_LAND:                            # down to the glass before he sticks there, then follow him down
-        k = ss((c - 104) / 6) * (1 - ss((c - 124) / 8)); return (-8 * k, 16 * k)
-    return (0.0, 0.0)
+    """the irises' offset from the painting (for the checks: travel, the wait, frame 0)."""
+    return EYE_IRIS[eye_pose(c)]
 
 
 def handset(c):
@@ -143,7 +147,7 @@ def handset(c):
     return 0.0
 
 
-EARPIECE = (262.0, 1352.0); HAT_HOME = (765.0, 1162.0)
+EARPIECE = (262.0, 1352.0); HAT_HOME = (761.0, 1165.0)   # the painting's own hat on his head
 T_COUGH = 136.0; T_HATLAND = 156.0; T_SWALLOW0 = 194.0; T_SWALLOW1 = 205.0; T_SWAP = 200.0
 
 
@@ -199,7 +203,7 @@ def gulp(c):
     return 1.0
 
 
-CHANNELS = [("lump", lump), ("upside_down", upside_down), ("hero", hero), ("brochures", brochures), ("page", page),
+CHANNELS = [("lump", lump), ("eye_pose", eye_pose), ("upside_down", upside_down), ("hero", hero), ("brochures", brochures), ("page", page),
             ("eye_x", lambda c: eyes(c)[0]), ("eye_y", lambda c: eyes(c)[1]), ("handset", handset),
             ("lean", lean), ("hop", hop), ("gulp", gulp), ("hat_on", hat_on), ("hat_swallow", hat_swallow)]
 

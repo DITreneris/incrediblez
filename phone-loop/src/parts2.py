@@ -176,3 +176,46 @@ def receiver(img,px):
     M=cv2.getRotationMatrix2D((float(RPIV[0]),float(RPIV[1])),ang,1.0)
     s=cv2.warpAffine(P,M,(W,H)); a=cv2.warpAffine(cv2.GaussianBlur(RMASK.astype(np.float32),(0,0),0.7),M,(W,H))[...,None]
     return out*(1-a)+s*a
+
+# ---------------- the giant's eyes: three painted poses, switched in one frame (a saccade)
+# 0 left (the painting), 1 up (Gemini roll_2), 2 down-right (Gemini down_2); only the eye zones are used
+EYEZ=np.zeros((H,W),np.float32)
+cv2.ellipse(EYEZ,(645,661),(68,34),-6,0,360,1,-1); cv2.ellipse(EYEZ,(808,650),(58,31),-4,0,360,1,-1)
+EYEZ=cv2.GaussianBlur(EYEZ,(0,0),6)
+def _pose(name):
+    E=np.load(f'build/{name}_reg.npy')
+    ring=(cv2.GaussianBlur(EYEZ,(0,0),12)>0.05)&(EYEZ<0.2)
+    g=P[ring].mean(0)/E[ring].mean(0)                       # tone to the painting's skin around the eyes
+    return E*g
+EPOSE=[P,_pose('roll_2'),_pose('down_2')]
+def eye_pose(img,k):
+    if k==0: return img
+    return img*(1-EYEZ[...,None])+EPOSE[k]*EYEZ[...,None]
+
+# ---------------- the hat: trimmed to the hat (its cut carried a sliver of forehead), and the mouth of the bell
+HMASK=(HMASK&(cv2.GaussianBlur(P,(0,0),1.0).mean(2)<92)).astype(np.uint8)
+HMASK=cv2.morphologyEx(HMASK,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))
+n_,lab_,st_,_=cv2.connectedComponentsWithStats(HMASK); HMASK=(lab_==1+np.argmax(st_[1:,4])).astype(np.uint8)
+ys,xs=np.where(HMASK>0); HB=(xs.min(),ys.min(),xs.max()+1,ys.max()+1)
+HSPR=HAT[HB[1]:HB[3],HB[0]:HB[2]]; HA=cv2.GaussianBlur(HMASK.astype(np.float32),(0,0),0.7)[HB[1]:HB[3],HB[0]:HB[2]]
+HAT_C=np.array([(HB[0]+HB[2])/2,(HB[1]+HB[3])/2])
+MOUTH=np.zeros((H,W),np.float32); cv2.ellipse(MOUTH,(735,1153),(72,170),0,0,360,1,-1)   # inside the rim only
+def mouth(k):
+    """the bell's opening, swollen with the horn (k)"""
+    M=np.float32([[k,0,Q.PIVOT[0]*(1-k)],[0,k,Q.PIVOT[1]*(1-k)]])
+    return cv2.GaussianBlur(cv2.warpAffine(MOUTH,M,(W,H)),(0,0),2)
+
+# ---------------- the painting's top-hat, with his hat lifting off (the swallow's first frames)
+HEAD_UNDER=P[1194:1204,778:796].reshape(-1,3).mean(0)*0.7     # under a lifted brim: his own hair (below the brim at the back), in shadow
+def tophat_tipped(img,src,lean_px,hop_px,tip):
+    """the painting's figure without its hat, a little grey hair where the hat sat; the hat drawn by the caller."""
+    clean=Q.no_man(img)
+    w=np.clip((1470-yy)/330.0,0,1)**1.15
+    mx=(xx+lean_px*w).astype(np.float32); my=(yy+hop_px*np.clip((1480-yy)/40,0,1)).astype(np.float32)
+    body=(Q.MAN&(1-cv2.dilate(HMASK,np.ones((3,3),np.uint8)))).astype(np.float32)
+    hair=np.zeros((H,W),np.float32); cv2.ellipse(hair,(int(HAT_C[0]+10),int(HB[3]-6)),(22,8),0,180,360,1,-1)   # the crown, at the back
+    hair=cv2.GaussianBlur(hair*np.clip(tip*3,0,1),(0,0),2)
+    s=src.copy(); s=s*(1-hair[...,None])+HEAD_UNDER*hair[...,None]
+    a=np.maximum(body,hair)
+    fig=cv2.remap(s,mx,my,cv2.INTER_LINEAR); fa=cv2.GaussianBlur(cv2.remap(a,mx,my,cv2.INTER_LINEAR),(0,0),0.8)[...,None]
+    return clean*(1-fa)+fig*fa

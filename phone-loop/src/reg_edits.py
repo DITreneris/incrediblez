@@ -8,6 +8,7 @@ ZONES={'wall':(960,1500,1080,1560),'face':(560,620,860,860),'parlour':(380,240,9
 HEAD=(700,1120,820,1230)          # his hat and head in picture 1
 out=[]
 for f in sorted(glob.glob(sys.argv[1] if len(sys.argv)>1 else 'sources/hat_edits/bare_*.jpg')):
+    ext=os.path.splitext(f)[1]
     E=np.asarray(Image.open(f).convert('RGB')).astype(np.float32); h,w=E.shape[:2]
     E0=cv2.resize(E,(W,int(round(h*W/w))),interpolation=cv2.INTER_AREA)
     # pad/crop to master height centred, then ECC affine at quarter size
@@ -23,5 +24,5 @@ for f in sorted(glob.glob(sys.argv[1] if len(sys.argv)>1 else 'sources/hat_edits
     R=R*(num/den)
     d={k:float(np.abs(M[y0:y1,x0:x1]-R[y0:y1,x0:x1]).mean()) for k,(x0,y0,x1,y1) in ZONES.items()}
     x0,y0,x1,y1=HEAD; dh=float(np.abs(M[y0:y1,x0:x1]-R[y0:y1,x0:x1]).mean())
-    n=os.path.basename(f)[:-4]; np.save(f'build/{n}_reg.npy',R.astype(np.float32))
+    n=os.path.splitext(os.path.basename(f))[0]; np.save(f'build/{n}_reg.npy',R.astype(np.float32))
     print(n,(w,h),'scale %.3f'%np.sqrt(abs(np.linalg.det(Wm[:,:2]))),'zones',{k:round(v,1) for k,v in d.items()},'head %.1f'%dh)
