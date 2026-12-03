@@ -24,6 +24,7 @@ jobs:
           python smoking-loop/src/timeline.py
           python hand-loop/src/timeline.py
           python taste-loop/src/timeline.py
+          python phone-loop/src/timeline.py
           python confessional-loop/src/timeline.py
           python blackout-loop/src/timeline.py
           python lullaby-loop/src/timeline.py
