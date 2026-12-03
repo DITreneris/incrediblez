@@ -19,7 +19,7 @@ Most frames are drawn from code and most sounds are synthesized. Posted cuts sta
 | [`hand-loop/`](hand-loop/) | **Snooze** | — | WIP |
 | [`taste-loop/`](taste-loop/) | **Sweet Tooth** | 7.5 s | Source |
 | [`tiger-dragon-loop/`](tiger-dragon-loop/) | **Tiger & Dragon** | 6 s | Source |
-| [`walk-loop/`](walk-loop/) | **Walk** | — | Plan only |
+| [`walk-loop/`](walk-loop/) | **Autopilot** | 7.5 s | WIP (v02 test) |
 | [`smoking-loop/`](smoking-loop/) | **Last One.** | 7.5 s | Source |
 
 ## Where to look

@@ -8,8 +8,8 @@ walking off the side of the picture is not a loop.
 import sys
 
 N = 225
-BELT = 4.0
-SLAT = 60.0          # 4 px * 225 frames = 900, and 900 / 60 = 15, so the slat closes
+BELT = 2500.0 / 225  # the build: 250 px of stance in 0.6 of a cycle, six cycles a loop (timeline.py)
+SLAT = 2500.0 / 6    # the belt texture repeats once a cycle, so the slat closes six times
 LIMIT = 8.0
 
 
@@ -19,7 +19,7 @@ def scroll(n=N, belt=BELT, slat=SLAT):
 
 
 def open_foot():
-    """One foot at belt speed that never comes back. 225 frames move it 900 px."""
+    """One foot at belt speed that never comes back. 225 frames move it 2500 px."""
     return [500.0 - BELT * c for c in range(N)]
 
 
