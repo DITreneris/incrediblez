@@ -113,3 +113,44 @@ def door_leaves(img,f,c):
         s2=cv2.resize(spr,(max(2,int(spr.shape[1]*t)),spr.shape[0])); a2=cv2.resize(a,(s2.shape[1],s2.shape[0]))
         out,_=L.paste(out,s2,a2,x,y,0.85,ang+8*np.sin(c*0.7+k),shade=0.85)
     return out
+
+# ---------------- the fall (Gemini fall_2): upside down in the glass, arms flung out; only what is inside the
+# glass is used. His briefcase and bowler (outside the glass in the edit) fall in after him, a beat late.
+FALL_POLY=[(48,648),(150,648),(150,700),(136,760),(140,800),(142,840),(136,880),(115,892),(60,892),(24,872),(20,830),(38,790),(48,740),(44,700)]
+CASE_POLY=[(140,872),(150,866),(196,866),(208,880),(206,932),(150,938),(138,926)]
+BOWL_POLY=[(168,700),(190,688),(210,700),(212,730),(196,742),(172,736)]
+FCACHE='build/fall.npz'
+if os.path.exists(FCACHE) and os.path.getmtime(FCACHE)>os.path.getmtime(__file__):
+    Z=np.load(FCACHE); FALLI=Z['FALLI']; FMASK=Z['FMASK']; CMASK=Z['CMASK']; BMASK2=Z['BMASK2']
+else:
+    F=np.load('build/fall_2_reg.npy')
+    FMASK=(_grab(F,FALL_POLY)&(L.GL>0)).astype(np.uint8)
+    # trim the edit's own glass: keep what differs from its glass tone, plus a firm core (as the rider's halo)
+    gl=F[(L.GL>0)&(FMASK==0)].mean(0) if ((L.GL>0)&(FMASK==0)).sum()>50 else F[L.GL>0].mean(0)
+    dif=np.abs(cv2.GaussianBlur(F,(0,0),1.2)-gl).sum(2)
+    core=cv2.erode(FMASK,np.ones((9,9),np.uint8))
+    FMASK=(FMASK&((dif>55)|(core>0))).astype(np.uint8)
+    FMASK=cv2.morphologyEx(FMASK,cv2.MORPH_OPEN,np.ones((3,3),np.uint8))
+    CMASK=_grab(F,CASE_POLY,5); BMASK2=_grab(F,BOWL_POLY,5)
+    # tone to picture 1's rider (the same man, the same glass light)
+    g=(L.P[L.RID>0.5].mean(0)/F[FMASK>0].mean(0)); FALLI=F*g
+    np.savez_compressed(FCACHE,FALLI=FALLI.astype(np.float32),FMASK=FMASK,CMASK=CMASK,BMASK2=BMASK2)
+def _spr(m,img):
+    ys,xs=np.where(m>0); b=(xs.min(),ys.min(),xs.max()+1,ys.max()+1)
+    return img[b[1]:b[3],b[0]:b[2]].copy(),cv2.GaussianBlur(m.astype(np.float32),(0,0),0.7)[b[1]:b[3],b[0]:b[2]],np.array([(b[0]+b[2])/2,(b[1]+b[3])/2])
+FSPR,FA,FHOME=_spr(FMASK,FALLI); CSPR,CA,_=_spr(CMASK,FALLI); BSPR,BA,_=_spr(BMASK2,FALLI)
+AXIS=(L.WAX1-L.WAX0)/np.linalg.norm(L.WAX1-L.WAX0)
+def window_fall(img,s,s_jam,props):
+    """the glass with him upside down: s along the cord (s_jam = the edit's own place); props = (case, bowler),
+    each None or (x, y, angle) in master pixels, drawn inside the glass only."""
+    out=img*(1-L.GL[...,None])+L.EMPTY*L.GL[...,None]
+    off=(s-s_jam)/(L.S_WIN1-L.S_WIN0)*np.linalg.norm(L.WAX1-L.WAX0)
+    c=FHOME+AXIS*off
+    lay=np.zeros_like(out); al=np.zeros(out.shape[:2],np.float32)
+    lay,al=L.paste(lay,FSPR,FA,c[0],c[1],1.0)
+    for spr,a,p,sc in ((CSPR,CA,props[0],0.62),(BSPR,BA,props[1],0.75)):
+        if p is None: continue
+        l2,a2=L.paste(np.zeros_like(out),spr,a,p[0]+AXIS[0]*off,p[1]+AXIS[1]*off,sc,p[2])
+        lay=lay*(1-a2[...,None])+l2*a2[...,None]; al=np.maximum(al,a2)
+    al=al*cv2.GaussianBlur(L.GL,(0,0),1.0)
+    return out*(1-al[...,None])+lay*al[...,None]

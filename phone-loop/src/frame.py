@@ -10,10 +10,18 @@ def frame(c):
     inwin=L.S_WIN0-40<s<L.S_WIN1+40
     up=T.upside_down(c)
     u=L.U_HOME+(s-T.S_HOME)/WINW
-    if up and T.T_JAM0<=T.wrap(c)<T.T_JAM1:                    # stuck: squashed a little, the briefcase slumps a beat later
-        k=(T.wrap(c)-T.T_JAM0)
-        u+=0.012*np.exp(-max(k-3,0)/3)*np.sin(np.pi*min(k/3,1))
-    img=L.window(img,u,show=inwin,ang=180*up)
+    if up:                                                       # falling: the fall_2 pose; his case and bowler a beat behind
+        cw=T.wrap(c)
+        def drop(t0,t1,y0,y1,x,a0,a1):
+            if cw<t0: return None
+            k=np.clip((cw-t0)/(t1-t0),0,1); y=y0+(y1-y0)*k*k
+            if k>=1: y=y1-5*abs(np.sin(np.pi*(cw-t1)/3))*np.exp(-(cw-t1)/2.5)   # a small bounce on landing
+            return (x,y,a0+(a1-a0)*k)
+        case=drop(T.T_JAM0+2,T.T_JAM0+6,660,838,100,40,-20)            # onto his face
+        bowl=drop(T.T_JAM0+4,T.T_JAM0+8,660,812,52,0,200)
+        img=R.window_fall(img,s,T.S_JAM,(case,bowl)) if inwin else L.window(img,u,show=False)
+    else:
+        img=L.window(img,u,show=inwin)
     if 0<s<T.PLEN and not inwin: img=L.lump(img,s,1.0)
     img=L.door(img,T.door(c))
     px=T.parlour_x(c)

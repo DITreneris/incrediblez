@@ -99,3 +99,12 @@ differences 5-10) and re-posed him (chin level, head 15-20 px lower), so only hi
 the bareheaded figure with the hat drawn on it while he has it. The hat goes into the bell at 194-205 and
 comes back out of the earpiece at 136-156, arcing over the giant's lit face (over the dark wall it vanished).
 Frame 0 has him bareheaded.
+
+## The fall pose (3 Dec, Gemini fall_2)
+
+Four edits of picture 1 for him falling upside down. fall_1, fall_3 and fall_4 put him outside the glass, in
+front of an intact capsule (3 and 4 also about twice the capsule's size): rejected. fall_2 keeps him inside:
+legs up, arms flung out, the trolley flipped above him. Only what is inside the glass is used, trimmed against
+the edit's own glass tone; its briefcase and bowler, which float outside the glass in the edit, fall in after
+him a beat late (the review's "luggage settles"): the case lands on his face, then the bowler. Strip:
+`board/strip_jam_v3.jpg`.

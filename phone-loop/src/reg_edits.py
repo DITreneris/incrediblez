@@ -7,7 +7,7 @@ g0=cv2.cvtColor(M.astype(np.uint8),cv2.COLOR_RGB2GRAY).astype(np.float32)
 ZONES={'wall':(960,1500,1080,1560),'face':(560,620,860,860),'parlour':(380,240,900,540),'phone':(240,1100,460,1600),'horn':(450,980,700,1300),'window':(10,640,150,920),'table':(0,1560,1080,1720)}
 HEAD=(700,1120,820,1230)          # his hat and head in picture 1
 out=[]
-for f in sorted(glob.glob('sources/hat_edits/bare_*.jpg')):
+for f in sorted(glob.glob(sys.argv[1] if len(sys.argv)>1 else 'sources/hat_edits/bare_*.jpg')):
     E=np.asarray(Image.open(f).convert('RGB')).astype(np.float32); h,w=E.shape[:2]
     E0=cv2.resize(E,(W,int(round(h*W/w))),interpolation=cv2.INTER_AREA)
     # pad/crop to master height centred, then ECC affine at quarter size
