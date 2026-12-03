@@ -34,3 +34,26 @@ crank, the level in the tube, ripples, drips) as cut-outs on the clock. Sixteen 
    drain upward instead of vanishing.
 3. What starts the flood (the float lever in the dome).
 4. Title and plate (idiom: WATERWORKS).
+
+## Grill (3 Dec)
+
+| Decision | Pick |
+|---|---|
+| The joke | A cup in, a flood out: the cavalier tops up the basin with one mugful; pump, tube, float, shutters; the deadpan noble floods. His perforated mug dribbles all the time. |
+| Refill | The flood's splash arcs into his mug: the water goes all the way round, nothing is undone |
+| Frame 0 | The flood at full gush (the gush starts a few frames before the seam). Bar 1 flood + splash into the mug; 2 subsides; 3 the dribbling wait; 4 the pour; 5 pump, tube, float, the shutters lift |
+| His face | One sniff after the flood (Gemini sniff_2, nose, nostrils, upper lip and moustache only) |
+| Title | WATERWORKS |
+
+New pictures: only the sniff. sniff_2 picked over 1 and 3 (theirs is a curled moustache, nothing in the nostrils).
+
+## Stills v1 (3 Dec)
+
+Registered against what does not move (wall, velvet, ruff), the frames sit within 1 px; the 5 px "drift"
+measured first was the moving parts pulling the fit. The static zones still boil (wall about 1, velvet 2.3),
+so the plate is one frame (14, calm), not a median; each moving part comes from the frame that has it, inside
+its zone, by its difference to the plate, brightness matched. Frame 0 = frame 14 with frame 8's shutters,
+water, basin, float lever and tube. Board: `board/stills_v1.jpg`.
+
+Open: the title's place (the candidate, two lines on the wall left of the dome, touches the dome's glass and is
+small on a phone), the maker's plate, the sound.
