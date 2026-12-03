@@ -22,6 +22,7 @@ FEAT=7                                                  # the stem under the fir
 def stem_lift(c,i,group):
     up=0.0
     if i==FEAT: up=max(up,11*win(c,46,49,170,180))
+    if group>3: return up
     t0=80+5*group; up=max(up,9*win(c,t0,t0+3,162,176))
     return up
 def nod(c): return -8*win(c,73,78,84,92)

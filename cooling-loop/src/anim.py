@@ -7,7 +7,7 @@ hol=R.HOLES; nh=len(hol)
 I_OB=int(np.argmin(np.hypot(hol[:,0]-622,hol[:,1]-300)))              # the outlet right above the first stem
 cand=[i for i in range(nh) if hol[i,0]>760 and hol[i,1]>300 and not R.under_title(*hol[i,:2])]
 PAIR=min(((a,b) for a in cand for b in cand if a<b),key=lambda p: np.hypot(*(hol[p[0],:2]-hol[p[1],:2])))
-SX=np.array(R.STEMX,float); HG=np.array([R.GROUP[int(np.argmin(np.abs(SX-x)))] for x in hol[:,0]])   # each outlet opens with the stems below it
+SX=np.array(R.STEMX,float); HG=np.array([min(3,R.GROUP[int(np.argmin(np.abs(SX-x)))]) for x in hol[:,0]])   # each outlet opens with the stems below it
 def path():
     m=(hol[PAIR[0],:2]+hol[PAIR[1],:2])/2+np.array([0,30])
     return np.array([m,[1000,620],[1015,900],[1002,1100],[968,1240],[930,1302],[820,1332],[700,1338],[600,1342]],np.float32)
@@ -23,7 +23,7 @@ def bead_at(o,i,g,el=None,hk=1.0,c=0.0,k=1.0):
     x,y,r=hol[i]; s2=stage2(c,i); rr=r*0.74*R.HSIZE[i]*g*(1+0.28*s2); e=(1.2+0.3*s2) if el is None else el
     return R.pdrop(o,x+0.05*r,y+rr*0.8,rr,el=e,ang=100,hk=hk*1.25,k=k,bold=1.4) if rr>0.8 else o   # audit 01: its top sits in the opening
 # grill 2: three beads of the lowest row run to the window's lip, hang, and fall into the works
-LIP=lambda x: 455+(x-200)*0.15
+LIP=lambda x: float(R.LIP[int(np.clip(x,0,W-1))])                 # the measured lip
 low=[i for i in range(len(hol)) if 280<hol[i,0]<760 and i not in PAIR and i!=I_OB and not R.under_title(*hol[i,:2])]
 DRIPS=sorted(low,key=lambda i: LIP(hol[i,0])-hol[i,1])[:3]        # the three closest to the lip, over the crew
 def drip(o,i,c,t0):
@@ -37,7 +37,7 @@ def drip(o,i,c,t0):
         f=(c-t0-11); o=R.pdrop(o,x,ly-1-2*np.sin(f*1.6)*np.exp(-f/2),rr*0.4*(1-f/6),el=1.0,ang=90)    # what stays on the lip recoils
         return R.pdrop(o,x,ly+18+9*f*f,rr*0.75,el=1.7+0.1*f,ang=90,bold=2.6,hk=1.8)   # falls into the works, accelerating
     return o
-WIPER=sm(R.poly([(690,700),(985,700),(985,1100),(690,1100)]),5)[...,None]*R.FZ
+WIPER=sm(R.poly([(652,700),(985,700),(985,1100),(705,1100),(705,800),(652,790)]),4)[...,None]*R.FZ   # wide enough to take his whole shoulder, clear of the lever
 HEADM=sm(((xx-440)/58.0)**2+((yy-655)/66.0)**2<1,5)[...,None]; NECK=(452.,716.)
 def nod(o,deg):
     if abs(deg)<0.05: return o

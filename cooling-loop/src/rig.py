@@ -1,3 +1,4 @@
+import os
 # NO SWEAT rig: plate = Cooling_01; the foreman from key frames; one valve stem; drops drawn in code; eye B.
 import numpy as np, cv2
 from PIL import Image, ImageDraw
@@ -112,8 +113,9 @@ def piston(o,dy):
 STEMX=[225,285,345,405,465,520,573,622,668,712,752,790,826,858,890,918,943]
 def _top(x): return 462+(x-220)*0.2
 def _bot(x): return 600+(x-220)*0.11
-LIPM=sm(yy>455+(xx-200)*0.15+4,1.5)[...,None]          # the window's upper lip: stems slide up behind it
-GROUP=[0 if x<380 else 1 if x<600 else 2 if x<770 else 3 for x in STEMX]
+LIP=np.load('src/lip.npy') if os.path.exists('src/lip.npy') else np.load('lip.npy')   # the window's top edge, measured per column (lip.py)
+LIPM=sm(yy>LIP[np.clip(xx.astype(int),0,W-1)]+4,1.5)[...,None]          # the stems slide up behind it
+GROUP=[0 if x<380 else 1 if x<600 else 2 if x<770 else 3 if x<890 else 99 for x in STEMX]   # the last two sit in the window's rounded corner: they stay
 STEMM=[]
 for x in STEMX:
     w=22-0.012*(x-220); STEMM.append(sm(poly([(x-w,_top(x)-14),(x+w,_top(x)-14),(x+w,_bot(x)+16),(x-w,_bot(x)+16)]),1.2))
