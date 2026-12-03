@@ -40,6 +40,9 @@ TITLE_TOP = 1600.0     # COLD CALL's box starts below this on the table front (7
 T_LAUNCH = 205.0; T_ARRIVE = 20.0; T_EJECT = 100.0; T_JAM0 = 112.0; T_JAM1 = 124.0; T_LAND = 132.0
 S_JAM = 792.0         # where he sticks upside down: his face clear of the lower collar, the wheels under the top cap
 UP = (T_ARRIVE - T_LAUNCH) % N                       # 40 frames of flight
+from scipy.interpolate import PchipInterpolator
+_TS = (-T_LAUNCH) % N                                   # where the seam falls in the flight (20)
+_UPCURVE = PchipInterpolator([0, _TS - 7, _TS, _TS + 7, UP], [0, 668.0, S_HOME, 880.0, PLEN])   # glass: 656-908
 _P = np.log(1 - S_HOME / PLEN) / np.log(1 - ((-T_LAUNCH) % N) / UP)   # the seam crosses the painting's spot
 
 
@@ -55,8 +58,8 @@ def lump(c):
     """arclength of the salesman along the cord (0 in the phone, PLEN at the door)."""
     c = wrap(c)
     t = (c - T_LAUNCH) % N
-    if t <= UP:                                         # fired up: fast out of the phone, slowing at the door
-        return PLEN * (1 - (1 - t / UP) ** _P)
+    if t <= UP:                                         # fired up: fast out of the phone, a crawl through the wide glass
+        return float(_UPCURVE(t))                       # (frame 0 in the middle of it), then on to the door
     if c < T_EJECT:
         return PLEN
     if c < T_JAM0:                                      # dropped: gravity, into the window
@@ -227,6 +230,10 @@ def check():
     if not (T_LAND < T_COUGH): bad.append("the earpiece coughs before the salesman has landed")
     # no hit on frame 0: the launch and the shout land before the seam (§8)
     if not (180 <= T_LAUNCH <= N - 10): bad.append("the launch is not inside the last bar, before the seam")
+    # the seam is a crawl: he is in the glass, fully, for the frames around the join, slowly
+    for c in (N - 6, N - 1, 0, 6):
+        if not (668 <= lump(c) <= 880): bad.append("frame %d: the salesman is not inside the glass at the seam" % c)
+    if abs(lump(0) - lump(N - 1)) > 20: bad.append("he crosses the window at %.0f px a frame at the seam" % abs(lump(0) - lump(N - 1)))
     # the first joke by 0:01: the door is at least two thirds open by frame 30
     if door(30) < 60: bad.append("the door is not open by 1.0 s (%.0f deg at frame 30)" % door(30))
     # nothing moves under the title: the hat's arc stays above the table front

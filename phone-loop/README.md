@@ -122,3 +122,34 @@ after (bars 36 / 37 / 20 / 29 / 11). Fixed in this pass: the receiver now swings
 the rug, the hat across his face, top-hat, the horn), a periodic smoothed target, with the roll on top; top-hat
 dips under the landing hat. What keeps the share high: the action is small in the frame (the parlour is about
 130 px wide on a phone); the whole-frame step does not move much when a 30 px figure does.
+
+## Sound and v02 preview (3 Dec)
+
+`src/music.py` (instruments from Sweet Tooth): the parlour's music box in D and the fire, ducked to a quarter
+while the salesman is inside (22-100); the racket then: the telephone bell on beats 30-90, doorbell ding-dong
+at 22, the door's whirr, leaflets, the "pap" on the newspaper, a bassoon sigh under the eye-roll; the fall
+whistle, the jam, the case (woodblock) and bowler (tink), the clunk and the receiver's rattle, the cough, the
+hat's whistle up and down and its "pomp", the ring and the muted "wah" of the shout, the gulp, a page. Three
+cycles, the middle kept, limiter over all three; GAIN 6.0, LIM 0.55: -13.7 LUFS, -4.8 dBFS after AAC; wrap
+step 0.0043 in the WAV.
+
+The seam made a crawl: at frame 0 he crossed the window at 30 px a frame, so the thumbnail was never seen in
+motion. He now slows in the wide glass (13-16 px a frame, 14 frames in the window) and shoots on to the door;
+still arrives at 20. Clock self-check: inside the glass at 219, 224, 0 and 6; under 20 px a frame at the seam.
+
+Gate on `cold_call_v02_1080.mp4` (225 frames, bt709, 30 fps):
+
+- L1 join 0.88 against worst step 0.96 (p80 0.50); L3, L4, L5, L6 pass; `--validate` 5 of 5 caught.
+- L2 with `--subject 0,640,160,920` (the window) FAILS at x1.30 height, and is not called a pass. The same
+  measure between neighbouring frames inside the flight reads x1.42 (1->2) and x0.62 (5->6): the figure is
+  about 20 px in the gate's 266 px frame, inside glass, and the threshold takes a different piece of him
+  each frame. Without `--subject` the film passes.
+- The gate was changed (`tools/loop_gate.py` L5): the planted fade walked through on this film, because its
+  last 0.3 s is its loudest (the launch whoosh into the seam) and a faded tail still sat -16 dB under the
+  film average (threshold -18). L5 now also fails a tail more than 10 dB under both the second before it
+  and the 0.3 s after the seam (the film: -4.6 / -1.7; the planted fade: -17.5 / -16.0). Not re-run on the
+  other films: their renders are local.
+- Frames pulled from the encoded file match their PNGs in the changed areas (2.3-3.0 against 9.6-24 for
+  another frame).
+
+Not checked: nobody has heard the sound (measured only), or seen the film with sound; cold viewers on mute.

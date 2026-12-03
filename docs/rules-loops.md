@@ -160,6 +160,15 @@ A rule is a gate, and a gate that cannot fail is not a check.
 - The judgement the gate cannot make: show the seam close-up and one full-size still, then two or three
   cold viewers on mute, before any full render.
 
+- **A fade check against the film average misses a loud ending.** *Cold Call* ends on its loudest stretch (the
+  launch into the seam); a planted 1 s fade still left the last 0.3 s at -16 dB against the film, inside the -18
+  threshold. L5 now also compares the tail with the second before it and with the 0.3 s after the seam: a fade
+  drops against both (-17.5 / -16.0); the film did not (-4.6 / -1.7).
+- **L2 on a small figure is the threshold, not the join.** A 20 px figure in glass read x1.30 at the join and
+  x1.42 / x0.62 between neighbouring frames. Run the measure on pairs inside the film before believing it.
+- **A thumbnail the viewer never sees in motion.** Frame 0 was the painting (him in the window), but at the seam
+  he crossed it at 30 px a frame. Slow the subject through the frame-0 pose (a crawl through the wide glass) so
+  the loop passes through the thumbnail, not past it.
 - **L2 on a film whose join is a hit.** The gate compares the moving figure on the last frame and on
   frame 0; when frame 0 is a strike (flash, shake) it reads a size change. Move the join to another
   strike of the same film and run it again: if that fails as hard or harder, L2 is measuring the strike.
