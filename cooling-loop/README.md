@@ -38,9 +38,8 @@ then every outlet on the scalp, and one drop runs all the way down into his eye.
 - **Breathing:** each man rises from his waist (below the valve nozzles, so the machinery stays still), on his own
   rhythm with whole breaths per loop: calm one a bar, the foreman panting after the push (2.5 %), the towel man a
   little faster; all three hold their breath while the eye is shut and let it go when it opens.
-- **Air round the cap:** in the foreman's upright poses his cap sits on the pipe behind him (a tangency in the
-  painting); a soft dark halo on the background round cap and head lets it read in front. The towel comes down over
-  two frames.
+- **The cap and the pipe:** in the foreman's upright poses his cap touches the pipe behind him, as in the painting. A
+  dark halo round the cap was tried and read as an aureole, so it was taken out. The towel comes down over two frames.
 - The maker's plate (PROMPTANATOMY.APP) is on the platform's riveted beam under the window.
 
 ## Sound

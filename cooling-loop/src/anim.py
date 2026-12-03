@@ -78,7 +78,7 @@ def frame(c):
     if T.pose(c)==1 and 66<=c<106:                       # the towel comes down over two frames, not one
         k_=1.0 if c<104 else (0.66 if c<105 else 0.33); o=o*(1-WIPER*k_)+R.KEYS[9]*WIPER*k_
     o=breathe(o,c)
-    if T.pose(c) in (1,'r4'): o=o*(1-0.5*CAPAIR)
+    # (a dark halo round the cap was tried here and read as an aureole: removed)
     o=nod(o,T.nod(c))
     ts=T.towel_sweat(c)
     if ts>0:                                             # the man who runs the cooling sweats himself
