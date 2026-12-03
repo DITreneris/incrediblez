@@ -108,3 +108,17 @@ legs up, arms flung out, the trolley flipped above him. Only what is inside the 
 the edit's own glass tone; its briefcase and bowler, which float outside the glass in the edit, fall in after
 him a beat late (the review's "luggage settles"): the case lands on his face, then the bowler. Strip:
 `board/strip_jam_v3.jpg`.
+
+## Motion strips v1 (3 Dec)
+
+All 225 frames rendered once (`src/render.py`, three workers; `src/audit.py` checks the count and that no
+frame is older than the code). Board: `strip_overview_v1.jpg` (every third frame, one bar a row),
+`strip_parlour_v1.jpg`, `strip_tophat_v1.jpg`, `strip_eyes_v1.jpg`, `strip_jam_v3.jpg`.
+
+Audit on the frames at 266 px: join 0.291 against median 0.127, p80 0.259, worst 0.746 (at 199, the swallow):
+the join is inside the film's own steps. Near-still frames (step < 0.15): 146 of 225 before this pass, 133
+after (bars 36 / 37 / 20 / 29 / 11). Fixed in this pass: the receiver now swings on its hook at the landing
+(it was in the clock and not drawn); the giant face's gaze follows the action (salesman on the cord, the door,
+the rug, the hat across his face, top-hat, the horn), a periodic smoothed target, with the roll on top; top-hat
+dips under the landing hat. What keeps the share high: the action is small in the frame (the parlour is about
+130 px wide on a phone); the whole-frame step does not move much when a 30 px figure does.

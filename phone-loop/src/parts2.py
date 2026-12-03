@@ -154,3 +154,25 @@ def window_fall(img,s,s_jam,props):
         lay=lay*(1-a2[...,None])+l2*a2[...,None]; al=np.maximum(al,a2)
     al=al*cv2.GaussianBlur(L.GL,(0,0),1.0)
     return out*(1-al[...,None])+lay*al[...,None]
+
+# ---------------- the hanging receiver swings on its hook when the salesman lands in the phone
+RECV_POLY=[(238,1125),(310,1120),(318,1160),(300,1175),(302,1270),(340,1290),(345,1340),(325,1372),(220,1372),(198,1340),(200,1295),(245,1272),(250,1175),(236,1160)]
+RPIV=np.array([275.,1128.])
+RCACHE='build/recv.npz'
+if os.path.exists(RCACHE) and os.path.getmtime(RCACHE)>os.path.getmtime(__file__):
+    Z=np.load(RCACHE); RMASK=Z['RMASK']; RCLEAN=Z['RCLEAN']
+else:
+    RMASK=_grab(P,RECV_POLY,5)
+    m=cv2.dilate(RMASK,np.ones((9,9),np.uint8))
+    RCLEAN=cv2.inpaint(P.astype(np.uint8),m*255,13,cv2.INPAINT_TELEA).astype(np.float32)
+    det=P-cv2.GaussianBlur(P,(0,0),5); RCLEAN=RCLEAN+np.roll(det,-170,axis=1)*0.7*cv2.GaussianBlur(m.astype(np.float32),(0,0),3)[...,None]
+    np.savez_compressed(RCACHE,RMASK=RMASK,RCLEAN=RCLEAN.astype(np.float32))
+def receiver(img,px):
+    """px: swing at the earpiece cup (about 200 px below the hook)."""
+    if abs(px)<0.05: return img
+    ang=np.degrees(px/200.0)
+    m=cv2.GaussianBlur(cv2.dilate(RMASK,np.ones((7,7),np.uint8)).astype(np.float32),(0,0),1.5)[...,None]
+    out=img*(1-m)+RCLEAN*m
+    M=cv2.getRotationMatrix2D((float(RPIV[0]),float(RPIV[1])),ang,1.0)
+    s=cv2.warpAffine(P,M,(W,H)); a=cv2.warpAffine(cv2.GaussianBlur(RMASK.astype(np.float32),(0,0),0.7),M,(W,H))[...,None]
+    return out*(1-a)+s*a

@@ -134,7 +134,7 @@ def handset(c):
     c = wrap(c)
     if T_LAND <= c < T_LAND + 16:
         u = c - T_LAND
-        return 40 * abs(np.sin(np.pi * u / 8)) * np.exp(-max(u - 4, 0) / 6)    # the first bounce to full height
+        return 40 * np.sin(np.pi * u / 6) * np.exp(-max(u - 3, 0) / 5)    # the receiver swings on its hook (px at the cup)
     if 192 <= c < 206:
         return 3 * np.sin(2 * np.pi * (c - 192) / 2.5) * np.sin(np.pi * (c - 192) / 14)
     return 0.0
@@ -180,7 +180,11 @@ def lean(c):
 
 
 def hop(c):
-    c = wrap(c); return 12 * np.sin(np.pi * (c - 194) / 12) if 194 <= c < 206 else 0.0
+    """up (+) or down (-) in px: a tiptoe hop at the shout; a dip under the landing hat."""
+    c = wrap(c)
+    if 194 <= c < 206: return 12 * np.sin(np.pi * (c - 194) / 12)
+    if T_HATLAND <= c < T_HATLAND + 12: u = c - T_HATLAND; return -9 * np.sin(np.pi * u / 6) * np.exp(-u / 4)
+    return 0.0
 
 
 def gulp(c):
@@ -208,7 +212,8 @@ def check():
     if abs(lump(0) - S_HOME) > 0.5: bad.append("frame 0: the salesman is not where the painting has him (%.1f)" % lump(0))
     for name, fn in CHANNELS[1:]:
         rest = 1.0 if name == "gulp" else 0.0
-        if abs(float(fn(0)) - rest) > 1e-6: bad.append("frame 0: %s is %.3f, not the painting" % (name, fn(0)))
+        tol = 1.0 if name.startswith("eye") else 1e-6          # the gaze is smoothed: on the window within a pixel
+        if abs(float(fn(0)) - rest) > tol: bad.append("frame 0: %s is %.3f, not the painting" % (name, fn(0)))
     if door(0) != 0: bad.append("frame 0: the door is not shut")
     # nothing is left behind: every state he changes is back by the last frame
     for name, fn in [("hero", hero), ("brochures", brochures), ("page", page), ("lean", lean), ("hat_on", hat_on)]:
@@ -239,7 +244,7 @@ def check():
     ex = [eyes(c)[0] for c in np.arange(0, N, 0.5)]; ey = [eyes(c)[1] for c in np.arange(0, N, 0.5)]
     parts = [("salesman along the cord", PLEN), ("salesman into the parlour", RUG_X - DOOR_X),
              ("door leaf (53 px, edge-on and back)", 53.0), ("eye roll", float(np.hypot(max(ex) - min(ex), max(ey) - min(ey)))),
-             ("handset jump", max(handset(c) for c in np.arange(0, N, 0.25))), ("top-hat lean", LEAN_PX + 12),
+             ("handset swing", max(abs(handset(c)) for c in np.arange(0, N, 0.25))), ("top-hat lean", LEAN_PX + 12),
              ("horn gulp", 330 * 0.14), ("hat flight", float(np.hypot(HAT_HOME[0] - EARPIECE[0], HAT_HOME[1] - EARPIECE[1]))),
              ("hero leaflet", 270.0)]
     lines, small = feed_report(parts, 1080)

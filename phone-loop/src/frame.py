@@ -35,7 +35,7 @@ def frame(c):
     img=R.page(img,T.page(c))
     dx,dy=T.eyes(c); img=Q.eyes(img,dx,dy)
     # the horn and top-hat
-    g=T.gulp(c); lp=T.LEAN_PX*T.lean(c); hp=max(T.hop(c),0)
+    g=T.gulp(c); lp=T.LEAN_PX*T.lean(c); hp=T.hop(c)
     hat=None
     if T.hat_on(c): hat=R.hat_on_head(lp,hp)
     sw=T.hat_swallow(c)
@@ -45,6 +45,7 @@ def frame(c):
         else:
             v=sw-1; tx,ty=560.0,1150.0                               # into the bell: smaller, darker, gone at the throat
             hat=(hx+(tx-hx)*v,hy+(ty-hy)*v,ha+28+60*v)
+    img=R.receiver(img,T.handset(c))
     fly=T.hat_fly(c)
     img=Q.horn(Q.no_man(img),g) if g!=1.0 else img
     if sw>1:                                                        # the hat inside the bell, under the figure
