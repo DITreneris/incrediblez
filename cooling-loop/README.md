@@ -42,7 +42,12 @@ then every outlet on the scalp, and one drop runs all the way down into his eye.
 `src/sound.py`, on the picture's clock, written over three cycles with the middle kept: the lever creaks, the piston
 thumps, one valve clicks, the lever twangs back, the bank clicks in four groups, pressure hisses, beads plip, a wet tick
 at the brow, a comic sting on the lashes, the machine stops dead during the squeeze, drips plink on the works. A hum
-with whole cycles per 7.5 s. −15.0 LUFS, true peak −2.6 dBFS after AAC.
+with whole cycles per 7.5 s.
+
+Under it, about 6 dB down, a spring tune for flute and pizzicato in 3/4: calm in F for two bars ("no sweat"), a
+semitone higher in each of bars 3 and 4 while the sweat rises, broken off on the lashes mid-note, silent while the
+eye is squeezed, and a three-note pickup in bar 5 that leads back into frame 0. −15.0 LUFS, true peak −3.1 dBFS
+after AAC.
 
 ## Checks
 

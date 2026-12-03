@@ -68,26 +68,59 @@ def events():
     ev.append((s(114),plip(0.18,700)))                                 # two beads merge
     ev.append((s(146),wet(0.30)))                                      # caught under the brow
     ev.append((s(155),plip(0.20,1700)))                                # it touches the lashes
-    ev.append((s(158),sting(0.55)))                                    # and the eye shuts
-    for k,fr in enumerate((176,180,184)): ev.append((s(fr),plink(0.22-0.04*k,2100+260*k)))   # drips land on the works
+    ev.append((s(158),sting(0.55),1))                                  # and the eye shuts (not ducked)
+    for k,fr in enumerate((176,180,184)): ev.append((s(fr),plink(0.22-0.04*k,2100+260*k),1))   # drips land on the works (not ducked)
+    return ev
+# ---- the tune (grill: flute and pizzicato, quiet; it climbs a semitone a bar in the flood and breaks off at the lashes)
+MUSIC_GAIN=0.5                                        # about 6 dB under the effects
+def hz(n): return 440*2**((n-69)/12)
+def flute(note,dur,amp):
+    t=T(dur+0.25); f=hz(note)*(1+0.004*np.sin(2*np.pi*5.2*t)*np.clip((t-0.12)/0.2,0,1))
+    ph=2*np.pi*np.cumsum(f)/SR; y=np.sin(ph)+0.22*np.sin(2*ph)+0.07*np.sin(3*ph)
+    br=bp(rng.normal(0,1,len(t)),1500,6000)*0.05
+    e=np.clip(t/0.045,0,1)*np.clip((dur+0.06-t)/0.12,0,1)
+    return amp*(y+br)*e
+def pizz(note,amp):
+    f=hz(note); p=max(2,int(SR/f)); n=int(0.9*SR)
+    x=np.zeros(n); x[:p]=rng.uniform(-1,1,p)
+    for i in range(p,n): x[i]=0.497*(x[i-p]+x[i-p+1]) if i-p+1<n else x[i]
+    return amp*lp(x,3000)*np.exp(-np.arange(n)/SR/0.35)
+def music():
+    b=0.5; ev=[]                                      # one beat = 0.5 s = 15 frames; five bars of 3/4
+    mel=[(0,69,1),(1,72,1),(2,77,1),                  # bar 1 (F): A C F
+         (3,76,1),(4,74,.5),(4.5,72,.5),(5,69,1),     # bar 2: E D-C A
+         (6,70,1),(7,73,1),(8,78,1),                  # bar 3: the flood, a semitone up
+         (9,71,1),(10,74,1)]                          # bar 4: up again; it breaks off at 5.27 s on the D
+    mel+=[(13,64,.5),(13.5,65,.5),(14,67,1)]          # bar 5: a pickup E F G back into the A of frame 0
+    for beat,n,d in mel: ev.append((beat*b,flute(n,d*b,0.30)))
+    bass=[(0,41),(3,36),(6,42),(9,43),(14,36)]        # F, C, F#, G; a C to lead back in
+    chords=[(1,(57,60)),(2,(57,60)),(4,(58,64)),(5,(58,64)),(7,(58,61)),(8,(58,61)),(10,(59,62))]
+    for beat,n in bass: ev.append((beat*b,pizz(n,0.55)))
+    for beat,ns in chords:
+        for n in ns: ev.append((beat*b,pizz(n,0.22)))
     return ev
 def lufs_tp(path):
     r=subprocess.run(["ffmpeg","-v","info","-i",path,"-af","ebur128=peak=true","-f","null","-"],capture_output=True,text=True).stderr[-2500:]
     return float(re.findall(r"I:\s*(-?\d+\.\d+)\s*LUFS",r)[-1]), float(re.findall(r"Peak:\s*(-?\d+\.\d+)\s*dBFS",r)[-1])
 def build():
-    buf=np.zeros(3*L); EV=events()
+    mus=np.zeros(3*L); buf=np.zeros(3*L); keep=np.zeros(3*L); EV=events(); MU=music()
     for cyc in range(3):
-        for t0,snd in EV:
-            i=int(round((cyc*DUR+t0)*SR)); n=min(len(snd),len(buf)-i); buf[i:i+n]+=snd[:n]
+        for e in EV:
+            t0,snd=e[0],e[1]; dst=keep if len(e)>2 else buf
+            i=int(round((cyc*DUR+t0)*SR)); n=min(len(snd),len(dst)-i); dst[i:i+n]+=snd[:n]
+        for t0,snd in MU:
+            i=int(round((cyc*DUR+t0)*SR)); n=min(len(snd),len(buf)-i); mus[i:i+n]+=snd[:n]
     t=np.arange(L)/SR; fr=t*FPS
     hum=0
     for cyc,a in ((450,0.45),(675,0.25),(900,0.15),(1350,0.06)):        # 60, 90, 120, 180 Hz: whole cycles per 7.5 s
         hum=hum+a*np.sin(2*np.pi*(cyc/DUR)*t+cyc)
     heat=0.6+0.4*np.clip(fr/46,0,1)*(1-np.clip((fr-60)/60,0,1))
-    stop=np.clip((fr-158)/0.6,0,1)*(1-np.clip((fr-170)/14,0,1))          # the machine stops dead while the eye is squeezed
+    stop=np.clip((fr-157.9)/0.45,0,1)*(1-np.clip((fr-170)/14,0,1))       # the machine stops dead while the eye is squeezed (15 ms)
     hum=0.22*hum*heat*(1-stop)
-    buf=buf*np.tile(1-0.85*stop,3)                                       # and so does everything but the sting's tail
-    mono=buf+np.tile(hum,3)
+    buf=buf*np.tile(1-0.85*stop,3)                                       # and so do the works' own sounds
+    cut=1-np.clip((fr-157.9)/0.45,0,1)*(1-np.clip((fr-190)/3,0,1))      # the tune breaks off on the lashes, comes back after
+    mus=mus*np.tile(cut,3)
+    mono=buf+keep+np.tile(hum,3)+MUSIC_GAIN*mus
     it=T(1.2); ir=rng.normal(0,1,len(it))*np.exp(-it/0.30); ir[0]=0; ir/=np.abs(ir).sum()/4
     n2=len(mono)+len(ir); wet_=np.fft.irfft(np.fft.rfft(mono,n2)*np.fft.rfft(ir,n2))[:len(mono)]
     mono=lp(mono+0.25*wet_,15000)
