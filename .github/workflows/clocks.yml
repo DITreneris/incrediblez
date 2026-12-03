@@ -29,6 +29,7 @@ jobs:
           python lullaby-loop/src/timeline.py
           python shakespeare-loop/src/timeline.py
           python tiger-dragon-loop/src/timeline.py
+          python walk-loop/src/timeline.py
           python walk-loop/src/gait.py
           python cooling-loop/src/timeline.py
           python tools/seam.py
