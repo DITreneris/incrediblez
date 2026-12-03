@@ -58,3 +58,20 @@ if __name__=='__main__':
     if eye_state(N-1)[0]!='open' or pose(N-1)!=pose(0): fails.append('eye or pose')
     for f in fails: print('FAIL',f)
     print('NO SWEAT clock v03: %d frames'%N); sys.exit(1 if fails else 0)
+
+# ---- breathing (grill: each his own rhythm, on the story; all hold their breath while the eye is shut)
+def _rate(c,who):
+    if 159<=c<186: return 0.0                                      # the drop is on the lashes: nobody breathes
+    if who=='op':  return 1/45 + (1/15-1/45)*win(c,62,68,105,113)   # calm a bar a breath; panting after the push
+    if who=='left': return 1/45
+    return 1/36                                                    # the towel man: the hottest
+_bc=np.arange(0,N+0.5,0.5)
+def _phase_table(who):
+    r=np.array([_rate(c,who) for c in _bc]); P=np.concatenate([[0],np.cumsum((r[1:]+r[:-1])/2*0.5)])
+    K=max(1,round(P[-1])); return P*K/P[-1]                        # whole breaths per loop, so it closes
+_PH={w:_phase_table(w) for w in ('op','left','towel')}
+def breath(c,who):
+    """chest rise as a fraction of the torso's height (0 = exhaled)"""
+    ph=float(np.interp(c%N,_bc,_PH[who])); amp=0.012
+    if who=='op': amp=0.012+0.013*win(c,62,68,105,113)
+    return amp*0.5*(1-np.cos(2*np.pi*ph))

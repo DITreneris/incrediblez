@@ -35,6 +35,9 @@ then every outlet on the scalp, and one drop runs all the way down into his eye.
   are laid back over it. Drips hang from the lip on a neck, fall, and leave a little recoil behind.
 - **Eye:** Gemini edit B of cool_01, only the eye area, its painted bead removed; a half-shut frame in code; a squeeze
   that raises the lower lid.
+- **Breathing:** each man rises from his waist (below the valve nozzles, so the machinery stays still), on his own
+  rhythm with whole breaths per loop: calm one a bar, the foreman panting after the push (2.5 %), the towel man a
+  little faster; all three hold their breath while the eye is shut and let it go when it opens.
 - The maker's plate (PROMPTANATOMY.APP) is on the platform's riveted beam under the window.
 
 ## Sound

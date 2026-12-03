@@ -38,6 +38,19 @@ def drip(o,i,c,t0):
         return R.pdrop(o,x,ly+18+9*f*f,rr*0.75,el=1.7+0.1*f,ang=90,bold=2.6,hk=1.8)   # falls into the works, accelerating
     return o
 WIPER=sm(R.poly([(652,700),(985,700),(985,1100),(705,1100),(705,800),(652,790)]),4)[...,None]*R.FZ   # wide enough to take his whole shoulder, clear of the lever
+# ---- breathing: each man stretches up from his waist; feet, legs and hands on the rails stay
+BREATH=[('left',(225,815),(105,175),905),('op',(500,780),(150,200),890),('towel',(815,820),(115,200),930)]
+_BW=[]
+for who,(cx,cy),(rx,ry),yw in BREATH:
+    m=sm(((xx-cx)/rx)**2+((yy-cy)/ry)**2<1,14)*np.clip((yw-yy)/40,0,1)*np.clip((yy-(698+0.06*(xx-220)))/35,0,1)   # out at the waist, and below the valve nozzles
+    _BW.append((who,m.astype(np.float32),yw))
+def breathe(o,c):
+    dy=np.zeros((H,W),np.float32)
+    for who,m,yw in _BW:
+        a_=T.breath(c,who)
+        if a_>0: dy+=(yw-yy)*a_*m                                    # how far each pixel rises
+    if not dy.any(): return o
+    return cv2.remap(o.astype(np.float32),xx,(yy+dy).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
 HEADM=sm(((xx-440)/58.0)**2+((yy-655)/66.0)**2<1,5)[...,None]; NECK=(452.,716.)
 def nod(o,deg):
     if abs(deg)<0.05: return o
@@ -58,6 +71,7 @@ def frame(c):
     o=R.valves(o,[T.stem_lift(c,i,g) for i,g in enumerate(R.GROUP)])
     o=R.foreman(o,T.pose(c))
     if T.pose(c)==1 and 66<=c<104: o=o*(1-WIPER)+R.KEYS[9]*WIPER
+    o=breathe(o,c)
     o=nod(o,T.nod(c))
     ts=T.towel_sweat(c)
     if ts>0:                                             # the man who runs the cooling sweats himself
