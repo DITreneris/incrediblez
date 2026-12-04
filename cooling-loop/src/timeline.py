@@ -26,7 +26,31 @@ def stem_lift(c,i,group):
     t0=80+5*group; up=max(up,9*win(c,t0,t0+3,162,176))
     return up
 def nod(c): return -8*win(c,73,78,84,92)
-T_OB=(52,66); GROW=10
+T_OB=(44,54); GROW=10                                  # u=0.2 on frame 46: the bead clears the paint floor as the lever lands
+BEAD_MIN=0.8                                           # pdrop discards anything this small or smaller
+HSIZE_LO=0.55                                          # smallest stem scale (rig)
+OB_R=18.5                                              # the outlet above the first stem
+def bead_r(g,r,hsize,s2=0.0):
+    """Radius a bead asks to be painted at. The 1.5 on the first bead is applied by the caller."""
+    return r*0.74*hsize*g*(1.0+0.28*s2)
+def first_bead_g(c):
+    g=grow(c,T_OB[0])
+    return 0.0 if g<=0 else min(1.5,g*1.5)
+STEMX=[225,285,345,405,465,520,573,622,668,712,752,790,826,858,890,918,943]
+def stem_group(x):
+    """The lip turns down at column 905. The last two stems sit in that corner and stay."""
+    return 0 if x<380 else 1 if x<600 else 2 if x<770 else 3 if x<905 else 99
+FALL_F=5
+def drip_y(c,t0,ly):
+    """y of a lip drip after it lets go. Frame t0+16 is the arrival; every later frame sits on that same y."""
+    if c<t0+11: return None
+    f=min(c-(t0+11),FALL_F)
+    return ly+18+9*f*f
+EYE_OPEN=175
+def tune_cut(fr):
+    """0 through the shut eye. The three-frame return ends on EYE_OPEN, so that frame is already open."""
+    back=EYE_OPEN-3
+    return 1-np.clip((fr-157.9)/0.45,0,1)*(1-np.clip((fr-back)/3,0,1))
 def group_start(g): return 83+5*g
 def grow(c,t0): u=(c-t0)/GROW; return 0.0 if u<=0 else float(min(1.0,ss(u)*(1+0.12*np.sin(np.pi*np.clip(u,0,1)))))
 def retract(c): return 1.0-ss((c-162)/20)          # grill 2: they dry where they sit (fade), no pulling back
@@ -44,24 +68,12 @@ def eye_state(c):
     if c<161: return 'shut',0
     if c<169: return 'shut',ss((c-161)/2)*(1-ss((c-166)/3))          # squeeze 161-168: the lower lid rises
     if c<172: return 'shut',0
-    if c<175: return 'half',0
+    if c<EYE_OPEN: return 'half',0
     return 'open',0
 def towel_sweat(c): return ss((c-60)/20)*(1-ss((c-176)/20))
-if __name__=='__main__':
-    import sys
-    fails=[]
-    for name,fn in (('beam',beam_k),('glow',glow),('heat',heat),('nod',nod),('piston',piston),('towel',towel_sweat)):
-        a=float(fn(0)); b=float(fn(N-1e-6))
-        if abs(a-b)>0.03: fails.append('%s: frame 0 %.3f, last %.3f'%(name,a,b))
-    for i in range(17):
-        if stem_lift(N-1,i,0)>0.05: fails.append('stem %d still up at the end'%i)
-    if eye_state(N-1)[0]!='open' or pose(N-1)!=pose(0): fails.append('eye or pose')
-    for f in fails: print('FAIL',f)
-    print('NO SWEAT clock v03: %d frames'%N); sys.exit(1 if fails else 0)
-
 # ---- breathing (grill: each his own rhythm, on the story; all hold their breath while the eye is shut)
 def _rate(c,who):
-    if 159<=c<186: return 0.0                                      # the drop is on the lashes: nobody breathes
+    if 159<=c<EYE_OPEN: return 0.0                                 # shut from 159; breathing starts again on EYE_OPEN
     if who=='op':  return 1/45 + (1/15-1/45)*win(c,62,68,105,113)   # calm a bar a breath; panting after the push
     if who=='left': return 1/45
     return 1/36                                                    # the towel man: the hottest
@@ -71,7 +83,36 @@ def _phase_table(who):
     K=max(1,round(P[-1])); return P*K/P[-1]                        # whole breaths per loop, so it closes
 _PH={w:_phase_table(w) for w in ('op','left','towel')}
 def breath(c,who):
-    """chest rise as a fraction of the torso's height (0 = exhaled)"""
+    """chest rise as a fraction of the torso's height (0 = exhaled). 1.2 % calm, 2.5 % while he pants."""
     ph=float(np.interp(c%N,_bc,_PH[who])); amp=0.012
     if who=='op': amp=0.012+0.013*win(c,62,68,105,113)
     return amp*0.5*(1-np.cos(2*np.pi*ph))
+if __name__=='__main__':
+    import sys
+    fails=[]
+    clocks=(('beam',beam_k),('glow',glow),('heat',heat),('nod',nod),('piston',piston),('towel',towel_sweat))
+    clocks+=tuple(('breath_'+w,(lambda w: (lambda c: breath(c,w)))(w)) for w in ('op','left','towel'))
+    for name,fn in clocks:
+        v=np.array([float(fn(c)) for c in range(N)])
+        wrap=abs(float(v[0]-v[-1])); worst=float(np.abs(np.diff(v)).max()) if N>1 else 0.0
+        if wrap>max(0.03,worst): fails.append('%s: seam step %.3f, busiest step %.3f'%(name,wrap,worst))
+    for g in (0,1,2,3,99):
+        for i in range(17):
+            if stem_lift(N-1,i,g)>0.05: fails.append('stem %d group %s still up at the end'%(i,g))
+    if eye_state(N-1)[0]!='open' or pose(N-1)!=pose(0): fails.append('eye or pose')
+    if any(_rate(c,'op')==0 for c in range(EYE_OPEN,EYE_OPEN+11)): fails.append('breath still held after the eye opens')
+    if any(_rate(c,'op')>0 for c in range(159,EYE_OPEN)): fails.append('breath during the shut eye')
+    if bead_r(first_bead_g(46),OB_R,HSIZE_LO)<=BEAD_MIN: fails.append('bead still empty on the lever frame')
+    if 160+11+FALL_F!=176: fails.append('first plink is not the arrival frame')
+    i890=STEMX.index(890)
+    if stem_group(890)!=3 or stem_lift(100,i890,stem_group(890))<8: fails.append('stem 890 stays down')
+    if stem_group(918)!=99 or stem_group(943)!=99: fails.append('corner stems should stay')
+    if stem_lift(100,STEMX.index(918),stem_group(918))>0.05: fails.append('a corner stem lifts')
+    t0=160; hit=t0+11+FALL_F
+    if drip_y(hit+1,t0,500)!=drip_y(hit,t0,500): fails.append('drip sits off the y it arrived on')
+    if abs(drip_y(hit,t0,500)-drip_y(hit-1,t0,500))>81.01: fails.append('drip jump larger than the last fall step')
+    if tune_cut(EYE_OPEN)<0.999: fails.append('tune still down on the frame the eye opens')
+    if tune_cut(EYE_OPEN-3)>0.001: fails.append('tune returns before the eye starts to open')
+    if tune_cut(160)>0.001: fails.append('tune plays through the shut eye')
+    for f in fails: print('FAIL',f)
+    print('NO SWEAT clock v03: %d frames'%N); sys.exit(1 if fails else 0)

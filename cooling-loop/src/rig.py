@@ -3,6 +3,7 @@ import os
 import numpy as np, cv2
 from PIL import Image, ImageDraw
 import plate_title_lib as PT
+import timeline as clock
 L=lambda n: np.asarray(Image.open(f'sources/cool_{n:02d}.png').convert('RGB')).astype(np.float32)
 M=L(1); H,W=M.shape[:2]
 M=np.load('build/dome_fill.npy')[...,:3].astype(np.float32)          # the porthole taken out (dome.py): four reviewers read it as a drop
@@ -110,12 +111,12 @@ def piston(o,dy):
     if abs(dy)<0.05: return o
     Mt=np.float32([[1,0,0],[0,1,-dy]]); return o*(1-cv2.warpAffine(PISTZ[...,0],Mt,(W,H))[...,None])+cv2.warpAffine(M,Mt,(W,H))*cv2.warpAffine(PISTZ[...,0],Mt,(W,H))[...,None]
 # ---- the valve bank: stems (cone to collar) in four groups, left to right
-STEMX=[225,285,345,405,465,520,573,622,668,712,752,790,826,858,890,918,943]
+STEMX=clock.STEMX
 def _top(x): return 462+(x-220)*0.2
 def _bot(x): return 600+(x-220)*0.11
 LIP=np.load('src/lip.npy') if os.path.exists('src/lip.npy') else np.load('lip.npy')   # the window's top edge, measured per column (lip.py)
 LIPM=sm(yy>LIP[np.clip(xx.astype(int),0,W-1)]+4,1.5)[...,None]          # the stems slide up behind it
-GROUP=[0 if x<380 else 1 if x<600 else 2 if x<770 else 3 if x<890 else 99 for x in STEMX]   # the last two sit in the window's rounded corner: they stay
+GROUP=[clock.stem_group(x) for x in STEMX]
 STEMM=[]
 for x in STEMX:
     w=22-0.012*(x-220); STEMM.append(sm(poly([(x-w,_top(x)-14),(x+w,_top(x)-14),(x+w,_bot(x)+16),(x-w,_bot(x)+16)]),1.2))
@@ -135,7 +136,7 @@ def squeeze(o,k):
 # ---- a painted drop (grill 4, A): see-through, skin-coloured, a light crescent along its lower edge,
 #      one soft white point near the top, a thin dark edge only on the shadow side; no lens
 def pdrop(o,cx,cy,r,el=1.0,ang=90.0,k=1.0,hk=1.0,bold=1.0):
-    if r<0.8 or k<=0: return o
+    if r<=clock.BEAD_MIN or k<=0: return o
     R_=int(r*el*1.6+8); x0,x1=int(cx-R_),int(cx+R_); y0,y1=int(cy-R_),int(cy+R_)
     if x0<0 or y0<0 or x1>W or y1>H: return o
     py,px=np.mgrid[y0:y1,x0:x1].astype(np.float32)
