@@ -5,6 +5,7 @@ appear, a wet tick when the drop catches under the brow, a sharp comic hit when 
 stops dead while the eye is squeezed, the drips plink on the works, the hum comes back.
 Written over three cycles with the middle kept, so the tails cross the seam; events made once."""
 import os, re, subprocess, wave, numpy as np
+import timeline as clock
 from scipy.signal import lfilter, butter, resample_poly
 from scipy.ndimage import maximum_filter1d
 SR=48000; FPS=30; N=225; DUR=N/FPS; L=int(DUR*SR)
@@ -58,7 +59,7 @@ def events():
     ev.append((s(41),creak(0.34,0.17)))                                # the push under strain
     ev.append((s(46)-0.01,thud(0.95,52.))); ev.append((s(46),clank(0.45,260)))   # the lever lands, the piston jumps
     ev.append((s(48),tick(0.34,2300)))                                 # one valve opens
-    ev.append((s(60),plip(0.22,1250)))                                 # one obedient bead
+    ev.append((s(50),plip(0.22,1250)))                                 # the bead swelling above it
     ev.append((s(66),twang(0.30))); ev.append((s(66),tick(0.22,1600))) # the lever springs back
     for g in range(4):                                                 # the bank clicks open, left to right
         for j in range(4): ev.append((s(80+5*g)+0.012*j,tick(0.20-0.03*j,2000+180*g+90*j)))
@@ -67,8 +68,7 @@ def events():
     for t0 in np.sort(r.uniform(s(84),s(128),26)): ev.append((t0,plip(r.uniform(0.05,0.11),r.uniform(1100,2300))))
     ev.append((s(114),plip(0.18,700)))                                 # two beads merge
     ev.append((s(146),wet(0.30)))                                      # caught under the brow
-    ev.append((s(155),plip(0.20,1700)))                                # it touches the lashes
-    ev.append((s(158),sting(0.55),1))                                  # and the eye shuts (not ducked)
+    ev.append((s(155),sting(0.55),1))                                  # the comic hit on the lashes (not ducked)
     for k,fr in enumerate((176,180,184)): ev.append((s(fr),plink(0.22-0.04*k,2100+260*k),1))   # drips land on the works (not ducked)
     return ev
 # ---- the tune (grill: flute and pizzicato, quiet; it climbs a semitone a bar in the flood and breaks off at the lashes)
@@ -118,7 +118,7 @@ def build():
     stop=np.clip((fr-157.9)/0.45,0,1)*(1-np.clip((fr-170)/14,0,1))       # the machine stops dead while the eye is squeezed (15 ms)
     hum=0.22*hum*heat*(1-stop)
     buf=buf*np.tile(1-0.85*stop,3)                                       # and so do the works' own sounds
-    cut=1-np.clip((fr-157.9)/0.45,0,1)*(1-np.clip((fr-190)/3,0,1))      # the tune breaks off on the lashes, comes back after
+    cut=clock.tune_cut(fr)                                               # shut through the squeeze; open on the frame the eye opens
     mus=mus*np.tile(cut,3)
     mono=buf+keep+np.tile(hum,3)+MUSIC_GAIN*mus
     it=T(1.2); ir=rng.normal(0,1,len(it))*np.exp(-it/0.30); ir[0]=0; ir/=np.abs(ir).sum()/4
