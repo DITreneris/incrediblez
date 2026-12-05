@@ -11,13 +11,19 @@ def frame(c):
     img=L.jar(img,T.jar(c))
     img=L.bell(img,T.bell(c),T.hammer(c))
     img=L.face(img,T.face(c))
-    sp=T.spider(c)
-    if T.thread(c)>0 and (not sp or sp[0]!='hang'): img=L.silk(img,T.X0,-5,1100,T.thread(c))   # after landing: down to its back, behind it
-    if sp:
-        if sp[0]=='walk': img=L.sprite(img,L.WALK[sp[1]],sp[2],L.FOOT_Y(sp[2]))
-        elif sp[0]=='fly': img=L.sprite(img,L.WALK[6],sp[1],L.FOOT_Y(T.X1)+sp[2],deg=sp[3])
-        else:
-            S=L.HANG; h=(S['foot'][1]-S['top'][1])*L.SPS; ytop=sp[2]-h
-            img=L.silk(img,sp[1]+(S['top'][0]-S['foot'][0])*L.SPS,-5,ytop+4,sp[3]); img=L.sprite(img,S,sp[1],sp[2])
+    sp=T.spider(c); fy=L.FOOT_Y
+    if sp and sp[0]!='fly': img=L.shadow(img,sp[1],fy(sp[1]),T.shadow(c))
+    if sp and sp[0]=='walk':
+        if T.silk(c)>0: img=L.silk(img,sp[2],-5,L.attach(L.WALK[6],sp[2],fy(sp[2]))[1]+6,T.silk(c))   # thinning after landing, behind it
+        img=L.sprite(img,L.WALK[sp[1]],sp[2],fy(sp[2]))
+    elif sp and sp[0]=='fly':
+        x0,t=sp[1],sp[2]; x=x0+560*t**1.15; y=fy(x0)-90*np.sin(np.pi*min(1,t)*0.7)
+        img=L.sprite(img,L.WALK[6],x,y,deg=-800*t)
+    elif sp and sp[0]=='hang':
+        x,y,deg=sp[1],sp[2],sp[3]; ax,ay=L.attach(L.HANG,x,y,deg)
+        img=L.silk(img,ax,-5,ay+3,1.0); img=L.sprite(img,L.HANG,x,y,deg=deg)
+    elif sp and sp[0]=='touch':
+        x=sp[1]; y=fy(x)+sp[2]; ax,ay=L.attach(L.LAND,x,y)
+        img=L.silk(img,ax,-5,ay+3,1.0); img=L.sprite(img,L.LAND,x,y)
     img=L.puff(img,T.blast(c))
     return L.finish(img)

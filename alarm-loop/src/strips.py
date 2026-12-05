@@ -11,5 +11,5 @@ def sheet(frames,cols,crop,w,name):
     Image.fromarray(np.vstack([np.hstack(t[i:i+cols]) for i in range(0,len(t),cols)])).save('build/'+name,quality=86)
 which=sys.argv[1] if len(sys.argv)>1 else 'all'
 if which in('all','loop'): sheet(range(0,225,3),15,(0,240,1080,1680),150,'strip_loop.jpg')
-if which in('all','blast'): sheet(range(144,170),13,(60,380,1080,1260),190,'strip_blast.jpg')
-if which in('all','land'): sheet(list(range(196,225))+[0,1,2,3,4,5],12,(560,380,1080,1260),150,'strip_land.jpg')
+if which in('all','blast'): sheet(range(130,156),13,(60,380,1080,1260),190,'strip_blast.jpg')
+if which in('all','land'): sheet(list(range(196,225))+[0,1,2,3,4,5],12,(760,960,1030,1200),150,'strip_land.jpg')

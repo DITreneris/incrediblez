@@ -35,7 +35,8 @@ Z_EYES=zone([(395,345),(640,345),(640,440),(395,440)],7)
 def _edit(name,z):
     E=np.load(f'build/{name}_reg.npy'); ring=(cv2.GaussianBlur(z,(0,0),12)>0.03)&(z<0.2)
     return E*(PLATE[ring].mean(0)/E[ring].mean(0))
-FACES={'right':(_edit('eyes_right_2',Z_EYES),Z_EYES),'up':(_edit('eyes_up_1',Z_EYES),Z_EYES),'relief':(_edit('relief_1',Z_FACE),Z_FACE)}
+FACES={'right':(_edit('eyes_right_2',Z_EYES),Z_EYES),'up':(_edit('eyes_up_1',Z_EYES),Z_EYES),'relief':(_edit('relief_1',Z_FACE),Z_FACE),
+       'oneeye':(_edit('oneeye_1',Z_FACE),Z_FACE)}
 def face(img,which):
     if which=='terror': return img
     src,z=FACES[which]; return put(img,src,z)
@@ -124,6 +125,15 @@ WALK={i:_sprite(f'finger_{i}',_zw,top_cap=True) for i in (6,4,5)}
 _c6=WALK[6]['rgb'][WALK[6]['a']>0.6].mean(0)
 _zh=rect(830,930,1010,1145,1)
 _h=_sprite('hangS_2',_zh); _ch=_h['rgb'][_h['a']>0.6].mean(0); _h['rgb']=_h['rgb']*(_c6/_ch); HANG=_h   # toned to the walker
+_l=_sprite('land_1',rect(820,940,1010,1162,1)); _cl=_l['rgb'][_l['a']>0.6].mean(0); _l['rgb']=_l['rgb']*(_c6/_cl); LAND=_l
+def attach(S,x,y,deg=0.0,scale=SPS):
+    """Where the silk meets the spider (its topmost point), once drawn with its feet at (x,y)."""
+    ax,ay=S['foot']; A=cv2.getRotationMatrix2D((ax,ay),deg,scale); A[:,2]+=(x-ax,y-ay)
+    tx,ty=S['top']; return A[0,0]*tx+A[0,1]*ty+A[0,2], A[1,0]*tx+A[1,1]*ty+A[1,2]
+def shadow(img,x,y,alpha):
+    if alpha<=0: return img
+    a=np.exp(-(((xx-x)/34)**2+((yy-y-2)/5)**2))*0.32*alpha*(yy>y-2)
+    return img*(1-a[...,None])+img*0.55*a[...,None]
 def sprite(img,S,x,y,anchor='foot',deg=0.0,scale=SPS,alpha=1.0):
     ax,ay=S[anchor]; A=cv2.getRotationMatrix2D((ax,ay),deg,scale); A[:,2]+=(x-ax,y-ay)
     r=cv2.warpAffine(S['rgb'],A,(W,H),flags=cv2.INTER_AREA if scale<1 else cv2.INTER_CUBIC)
@@ -178,29 +188,15 @@ def heart(img,s):
     m=cv2.warpAffine(HEART_M,A,(W,H))*ARCH
     return put(img,h,m)
 
-# ---- guards: each one's figure, cut from its pose against an inpainted background, sinks behind its battlement
-G_BOX=[(328,846,452,967),(448,896,604,1012),(584,846,708,967)]     # above each battlement's top
-def _gbg(src):
-    m=np.zeros((H,W),np.uint8)
-    for x0,y0,x1,y1 in G_BOX: m[y0:y1,x0:x1]=1
-    return cv2.inpaint(src.clip(0,255).astype(np.uint8),m,9,cv2.INPAINT_TELEA).astype(np.float32)
-G_BG=_gbg(PLATE)
-def _figure(S,box):
-    """The guard alone: where its pose differs strongly from the inpainted box, the largest piece, holes filled."""
-    x0,y0,x1,y1=box; d=np.abs(S-G_BG).mean(2)[y0:y1,x0:x1]
-    m=(d>26).astype(np.uint8); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))
-    n,lab,st,_=cv2.connectedComponentsWithStats(m,8); m=(lab==1+st[1:,4].argmax()).astype(np.uint8)
-    cn,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE); m=np.zeros_like(m); cv2.drawContours(m,cn,-1,1,-1)
-    out=np.zeros((H,W),np.float32); out[y0:y1,x0:x1]=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.0); return out
-FIG={(k,p):_figure({'stand':PLATE,'lunge':F[7]}[p],b) for k,b in enumerate(G_BOX) for p in ('stand','lunge')}
+# ---- guards: three painted poses per guard, switched in one frame: standing (frame 14), lunging (frame 7),
+# hiding behind the battlement (hide_2, an edit of frame 14). Each guard has its own zone, so the heart is never swapped.
+Z_HIDE=[rect(330,846,452,984,4),rect(446,896,604,1026,4),rect(582,846,710,984,4)]
+_H2=np.load('build/hide_2_reg.npy'); _ring=(cv2.GaussianBlur(sum(Z_HIDE),(0,0),10)>0.03)&(sum(Z_HIDE)<0.2)
+HIDE=_H2*(PLATE[_ring].mean(0)/_H2[_ring].mean(0))
 def guards(img,state):
-    for k,((pose,d),(x0,y0,x1,y1)) in enumerate(zip(state,G_BOX)):
-        S={'stand':PLATE,'lunge':F[7]}[pose]
-        if pose=='lunge': img=put(img,F[7],Z_GUARD[k])
-        if d<0.5: continue
-        fg=FIG[(k,pose)]; box=np.zeros((H,W),np.float32); box[y0:y1,x0:x1]=1
-        img=put(img,G_BG,cv2.GaussianBlur(cv2.dilate((fg>0.1).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(0,0),1.2))  # only where it stood
-        A=np.float32([[1,0,0],[0,1,d]]); img=put(img,cv2.warpAffine(S,A,(W,H)),cv2.warpAffine(fg,A,(W,H))*box)   # clipped by the battlement
+    for k,p in enumerate(state):
+        if p=='lunge': img=put(img,F[7],Z_GUARD[k])
+        elif p=='hide': img=put(img,HIDE,Z_HIDE[k])
     return img
 
 # ---- flags: the streaming ones painted in frames 5 and 7
@@ -216,7 +212,8 @@ def puff(img,t):
         for k in range(3):
             tk=t*1.25-0.18*k
             if not 0<tk<1: continue
-            r=22+85*tk; cx,cy=mx+dx*190*tk**0.8,my+dy*190*tk**0.8
-            a=np.exp(-(((xx-cx)**2+(yy-cy)**2)/(2*r*r)))*0.75*(1-tk)**1.1
+            r=18+70*tk; L_=190*tk**0.8; cx,cy=mx+dx*L_,my+dy*L_
+            u=(xx-cx)*dx+(yy-cy)*dy; v=-(xx-cx)*dy+(yy-cy)*dx                 # along and across the horn's axis
+            a=np.exp(-(u**2/(2*(1.9*r)**2)+v**2/(2*(0.6*r)**2)))*0.75*(1-tk)**1.1
             out=out*(1-a[...,None])+np.array([246,232,200],np.float32)*a[...,None]
     return out

@@ -68,3 +68,18 @@ Open: title, whether the spider is blown off or walks back, face edits (all 16 f
 - Faces: terror, right 150-171, relief 172-201, up 202-215.
 - Guards: lunge 45-49, stand at 180. Ducking is OFF: a cut and inpaint behind each guard showed a smear. Needs a painted 'hiding' pose.
 - Fixed on the way: the swollen heart dragged the pipes (now cut by its red); a second spear tip stuck up into the heart (the lunge zone now covers the standing spear); the walkers carried the edits' finger edge and a streak of robe (cut above the finger, capped above the body); hanging spider stopped 20 px above the finger.
+
+## Review 2 (outside audit of motion v1), measured
+
+Held: frames 0-148 too quiet (phone-size motion 0.16 / 0.29 per 3 frames against 1.32 in the blast); the 213 -> 214 swap of a top-view hanging spider for a side-view standing one; descent with no sway or turn; round glow for the horns; heart beat 3.5 %; the one-eye gag; three escalating surges; contact shadow.
+Already done: the viewer sees the spider before he does; silk gone and frame 0 = frame 225 (max difference 0.0).
+Rejected: spider +15-25 % (already +47 % on the painted one); a 5-6 s cut (house format 225); the spider retreating upward (closed in the grill: blown off).
+
+## Motion v2
+
+- Three surges (steps at 4, 45, 90), each answered bigger: step 1 two dings, the guards snap to arms 14-18, one gasp of the bellows, flags, heart twice a beat; step 2 bell every beat, bellows; step 3 guards hide one by one (`hide_2`, painted; `hide_1`/`hide_3` drew the guards twice as big), heart three times a beat and swelling, jar empties by 133.
+- Slam and blast at 135 (was 150); puffs stretched along each horn's axis.
+- Relief 157-188, one eye open 189-197 (`oneeye_1`; `oneeye_2` turned the eye blue), both eyes up 198-209, terror from 210.
+- Descent 160-206 with a damped pendulum (13 px, 6 degrees), silk fixed to the spider's top; touch-down 207-211 in `land_1` (same size as the hanging spider; `land_2` 1.4x, `land_3` 1.2x and lighter); standing at 212; contact shadow.
+- Heart beat 6 %.
+- Still quiet by the numbers: whole-frame motion 0-45 is 0.05 a frame, because the guards' snap and the bell are small areas; v1 scored higher there only because the spider's legs cycled all the time.

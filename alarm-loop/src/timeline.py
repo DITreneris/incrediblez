@@ -1,114 +1,129 @@
-"""HOLD THE FORT: everything as a function of the frame clock c (0..225, fractional for 60 fps).
+"""HOLD THE FORT v2: everything as a function of the frame clock c (0..225, fractional for 60 fps).
 225 frames = five bars of 3/4 at 120 BPM, 15 frames a beat.
 
-0      frame 0: terror, the spider on the fingertip, the fort calm, the jar full
-12     first hammer on the bell (never on frame 0); then every beat to 147
-0-148  the spider walks in along the finger (four painted poses, one-frame switches)
-45-49  the guards snap to lunge, one after another; bellows pump on every beat; flags stream
-60-148 courage runs out: the jar drains on the beats, the heart swells
-105,120,135  the guards duck behind the battlements, right, left, centre
-150    the bellows slam, the horns blast, the spider is blown off to the right (gone by 165)
-150-171 his eyes follow it; 172-201 relief, eyes closed; the fort stands down from 180
-182-213 a new spider lowers on its thread; 202-215 he looks up at it
-214    it lands on the fingertip; 216 terror again; the jar has refilled. Frame 225 = frame 0.
+Three surges, each the spider's step and the fort's bigger answer (the review: escalate, don't wait):
+0      frame 0: terror, the spider standing on the fingertip, the fort calm, the jar full
+4-16   step 1  -> 12, 20 two dings; 14-18 the guards snap to arms; the heart beats twice as fast
+45-57  step 2  -> the bell rings every beat; the bellows pump; flags stream
+90-102 step 3  -> 105, 110, 115 the guards hide one by one; the heart beats three times a beat; the jar drains to empty
+135    the bellows slam, the horns blast along their axes, the spider is blown off right (gone by 150)
+135-156 his eyes follow it; 157-188 relief, eyes closed, the fort winds down, the guards come back up
+160-206 a new spider lowers on its silk, swaying (the viewer sees it before he does)
+189-197 one eye opens; 198-209 both eyes up at it
+207-211 it touches down (front legs on the fingertip, body tilted); 212 standing; silk thins by 220
+210    terror again. Frame 225 = frame 0.
 """
 import numpy as np
 N=225; BEAT=15
-HITS=list(range(12,150,BEAT))          # 12, 27, ... 147
-SLAM=150; GONE=165; DOWN=180; DROP0=182; LAND=214
+SLAM=135; GONE=150; DROP0=160; TOUCH=207; STAND=212
+HITS=[12,20]+list(range(52,135,BEAT))          # 12, 20, then 52, 67, ... 127
+STEPS=[(4,16,905,882),(45,57,882,850),(90,102,850,812)]   # the spider's three steps: frames and feet x
 
 def ease(t): t=min(1,max(0,t)); return t*t*(3-2*t)
 def ramp(c,a,b): return ease((c-a)/(b-a))
 
 def bell(c):
-    """Bell swing in degrees: each hammer hit kicks it, harder as the alarm grows; it dies out after the slam."""
     a=0.0
     for k,h in enumerate(HITS):
         if c>=h: t=c-h; a+=(3+4*k/len(HITS))*np.exp(-t/11)*np.sin(2*np.pi*t/BEAT)
     return a
 
 def hammer(c):
-    """0..1: the hammer ball swung in against the bell (1 at a hit)."""
     d=min([c-h for h in HITS if c>=h]+[99]); return float(np.exp(-d/2.2)) if d<8 else 0.0
 
 def pump(c):
-    """Bellows squeeze 0..1: on every beat from 45, slammed shut at 150, released by 185."""
-    if c<45: return 0.0
-    if c<SLAM: t=(c-45)%BEAT; return 0.55*np.sin(np.pi*min(1,t/9))**2
-    if c<SLAM+2: return 0.55+0.45*(c-SLAM)/2
-    if c<166: return 1.0
-    return 1-ramp(c,166,185)
+    """Bellows squeeze 0..1: on every beat from 52 (twice a beat after the third step), slammed at 135, released by 170."""
+    if 12<=c<27: return 0.45*np.sin(np.pi*min(1,(c-12)/9))**2      # one gasp of the bellows on the first step
+    if c<52: return 0.0
+    if c<SLAM:
+        per=BEAT if c<97 else BEAT/2; t=((c-52)%per)/per
+        return (0.45 if per==BEAT else 0.6)*np.sin(np.pi*min(1,t/0.6))**2
+    if c<SLAM+2: return 0.6+0.4*(c-SLAM)/2
+    if c<150: return 1.0
+    return 1-ramp(c,150,170)
 
+def heart_rate(c):
+    if 12<=c<90: return BEAT/2
+    if 90<=c<157: return BEAT/3
+    return BEAT
 def heart(c):
-    """Heart scale: a beat (one a beat, two a beat in the alarm) on top of a swell as courage runs out."""
-    swell=0.13*ramp(c,60,148)*(1-ramp(c,168,195))
-    per=BEAT if (c<45 or c>=190) else BEAT/2
-    t=(c%per)/per; beat=0.035*np.exp(-t*9)
-    return 1+swell+beat
+    """Scale: a beat on top of a swell. Once a beat at rest, twice after step 1, three times after step 3."""
+    swell=0.12*ramp(c,90,133)*(1-ramp(c,157,185))
+    per=heart_rate(c); t=(c%per)/per
+    return 1+swell+0.06*np.exp(-t*8)
 
 def jar(c):
-    """Amber level 1..0: full; drained on the beats 60-148; refills as he relaxes 180-212."""
-    if c<60: return 1.0
-    if c<=148:
-        k=(c-60)/((148-60)/6); i=np.floor(k); return 1-(i+ease((k-i)/0.35))/6
-    if c<180: return 0.0
-    return ramp(c,180,212)
+    """Amber 1..0: drains in five steps 97-133 (after step 3), refills as he relaxes 165-205."""
+    if c<97: return 1.0
+    if c<=133:
+        k=(c-97)/(36/5); i=np.floor(k); return max(0.0,1-(i+ease((k-i)/0.35))/5)
+    if c<165: return 0.0
+    return ramp(c,165,205)
 
 def guards(c):
-    """Per guard (left, centre, right): pose and how far it has ducked (px)."""
+    """Per guard (left, centre, right): 'stand', 'lunge' or 'hide'."""
     out=[]
-    for snap,duck in ((47,120),(45,135),(49,105)):
-        pose='lunge' if snap<=c<DOWN else 'stand'
-        d=0.0   # ducking waits for a painted 'hiding' pose: a cut and inpaint shows a smear (strips v1)
-        out.append((pose,d))
+    for snap,hide,back in ((16,110,178),(14,105,175),(18,115,181)):   # snap to arms on the first step
+        if hide<=c<back: out.append('hide')
+        elif snap<=c<hide: out.append('lunge')
+        else: out.append('stand')
     return out
 
 def flags(c):
-    """'still', or which painted streaming flag (frames 5 and 7 alternate every four frames)."""
-    if 45<=c<170: return 7 if int(c//4)%2==0 else 5
+    if 12<=c<32 or 52<=c<160: return 7 if int(c//4)%2==0 else 5
     return 'still'
 
 def blast(c):
-    """0..1 time through the horns' blast (150-168), or None."""
-    return (c-SLAM)/18 if SLAM<=c<SLAM+18 else None
+    return (c-SLAM)/16 if SLAM<=c<SLAM+16 else None
 
-POSES=[6,4,5]                           # the walking spider's painted poses (finger_3 crosses the robe and cannot be cut)
-X0,X1=905,800                           # feet's mid-point at frame 0 and at the slam
+POSES=[6,4,5]
+X0=905
+def walk_x(c):
+    x=X0
+    for a,b,x0,x1 in STEPS:
+        if c>=b: x=x1
+        elif c>=a: return x0+(x1-x0)*ease((c-a)/(b-a)),True,a
+    return x,False,0
 def spider(c):
-    """('walk', pose, x) | ('fly', x, y, deg) | ('hang', x, y_top, thread) | None"""
+    """('walk', pose, x) | ('fly', x0, t) | ('hang', x, feet_y, deg) | ('touch', x, settle) | None"""
     if c<SLAM:
-        x=X0-(X0-X1)*(c/SLAM)**1.15
-        moving=c>=3
-        pose=POSES[int(c//3)%3] if moving else POSES[0]
+        x,moving,a=walk_x(c)
+        pose=POSES[int((c-a)//3)%3] if moving else POSES[0]
         return ('walk',pose,x)
-    if c<GONE+3:
-        t=(c-SLAM)/(GONE-SLAM); x=X1+520*t**1.2; y=-60*np.sin(np.pi*min(1,t)*0.8)
-        return ('fly',x,y,-760*t)
-    if DROP0<=c<LAND:
-        t=(c-DROP0)/(LAND-DROP0); y=-200+(1149+200)*(1-(1-t)**2.2)   # the spider's lowest feet; slows as it nears the finger
-        y-=5*np.sin(np.pi*ramp(c,LAND-7,LAND))                         # a little bounce on the silk just before it lets go
-        return ('hang',X0,y,1.0)
-    if c>=LAND: return ('walk',POSES[0],X0)
+    if c<GONE+2: return ('fly',walk_x(SLAM)[0],(c-SLAM)/(GONE-SLAM))
+    if DROP0<=c<TOUCH:
+        t=(c-DROP0)/(TOUCH-DROP0); y=-180+(1150+180)*(1-(1-t)**2.0)     # feet; slows near the finger
+        dmp=np.exp(-(c-DROP0)/26); ph=2*np.pi*(c-DROP0)/26
+        x=X0+13*np.sin(ph)*dmp; deg=-6*np.sin(ph+0.6)*dmp                   # a damped pendulum on the silk
+        return ('hang',x,y,deg)
+    if TOUCH<=c<STAND: return ('touch',X0,2*ramp(c,TOUCH,STAND))           # front feet down, the body settles 2 px
+    if c>=STAND: return ('walk',POSES[0],X0)
     return None
 
-def thread(c):
-    """The silk's alpha after landing: it thins out by frame 222."""
-    if DROP0<=c<LAND: return 1.0
-    if LAND<=c<222: return 1-ramp(c,LAND,222)
+def silk(c):
+    if DROP0<=c<STAND: return 1.0
+    if STAND<=c<220: return 1-ramp(c,STAND,220)
     return 0.0
 
+def shadow(c):
+    """Contact shadow under the spider's feet: full while it stands; fades in as the hanging one nears."""
+    sp=spider(c)
+    if not sp or sp[0]=='fly': return 0.0
+    if sp[0]=='hang': return ramp(c,TOUCH-6,TOUCH)
+    return 1.0
+
 def face(c):
-    if SLAM<=c<172: return 'right'
-    if 172<=c<202: return 'relief'
-    if 202<=c<216: return 'up'
+    if SLAM<=c<157: return 'right'
+    if 157<=c<189: return 'relief'
+    if 189<=c<198: return 'oneeye'
+    if 198<=c<210: return 'up'
     return 'terror'
 
 def check():
-    # the seam: every channel at 225 equals 0
-    for f in (bell,pump,heart,jar):
-        assert abs(f(N-1e-6)-f(0))<0.02 or f in (heart,), f.__name__
-    assert spider(0)==('walk',6,X0) and spider(224)==('walk',6,X0)
-    assert face(0)==face(224)=='terror' and thread(224)==0 and jar(224)>0.999 and abs(bell(224))<0.05
-    assert all(h>0 for h in HITS)
-    print('timeline ok: hits',HITS[0],'...',HITS[-1],'| bell at 224 %.3f | jar 148 %.2f 212 %.2f'%(bell(224),jar(148),jar(212)))
+    assert abs(bell(N-1e-6)-bell(0))<0.02 and pump(224)==0 and jar(224)>0.999
+    assert abs(heart(225-1e-6)-heart(0))<0.07          # the beat restarts on the bar line, as at every beat
+    assert spider(0)==('walk',6,X0) and spider(224)==('walk',6,X0) and silk(224)==0 and face(0)==face(224)=='terror'
+    assert guards(0)==guards(224)==['stand']*3 and flags(0)==flags(224)=='still'
+    assert min(HITS)>0 and spider(TOUCH-1)[2]>1140
+    print('timeline v2 ok: steps at',[s[0] for s in STEPS],'| slam',SLAM,'| drop',DROP0,'touch',TOUCH,'stand',STAND,'| bell 224 %.3f'%bell(224))
 if __name__=='__main__': check()
