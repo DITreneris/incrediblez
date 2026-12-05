@@ -1,5 +1,5 @@
 """NO SWEAT: register the Gemini edits to the master frames and build the closed eye.
-Reads sources/cool_01.png .. cool_16.png and edits/ (eye_b.jpg; mid_4.jpg: halfway 05->09; rec_2.jpg, rec_4.jpg: 09->01),
+Reads sources/cool_01.png .. cool_16.png and edits/ (eye_b.jpg; mid_4.jpg: halfway 05->09; rec_2.jpg, rec_4.jpg: 09->01; dust_2.png: the foreman dusts off his hands),
 writes edits/*_reg.npy and check/closed_b.png. Affine ECC with the moving parts masked out of the fit."""
 import os, numpy as np, cv2
 from PIL import Image
@@ -20,7 +20,7 @@ ring=((cv2.GaussianBlur(zone[...,0],(0,0),30)>0.02)&(zone[...,0]<0.5)).astype(np
 lo=lambda I: cv2.GaussianBlur(I*ring,(0,0),40)/(cv2.GaussianBlur(ring[...,0],(0,0),40)[...,None]+1e-4)
 C=M1*(1-zone)+E*(lo(M1)+1)/(lo(E)+1)*zone
 Image.fromarray(np.clip(C,0,255).astype(np.uint8)).save('check/closed_b.png')
-for name,ref,face_only in (('mid_4',5,False),('rec_2',9,True),('rec_4',9,True)):
+for name,ref,face_only in (('mid_4',5,False),('rec_2',9,True),('rec_4',9,True),('dust_2',1,True)):
     M=L(ref); m=np.ones((H,W),np.uint8); m[560:1110,:990]=0
     if face_only: m[:560]=0                                                     # one of them redrew the scalp with beads
-    R,cc=reg(f'edits/{name}.jpg',M,m); np.save(f'edits/{name}_reg.npy',R.astype(np.uint8)); print(name,round(cc,3))
+    import glob; R,cc=reg(glob.glob(f'edits/{name}.*')[0],M,m); np.save(f'edits/{name}_reg.npy',R.astype(np.uint8)); print(name,round(cc,3))

@@ -23,7 +23,11 @@ KEYS={k:L(k)*(M[700:1100,:985].mean((0,1))/L(k)[700:1100,:985].mean((0,1))) for 
 _m=np.load('edits/mid_4_reg.npy').astype(np.float32); KEYS['m']=_m*(M[700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini: halfway 05 -> 09, the push under strain
 for _n in (2,4):
     _m=np.load(f'edits/rec_{_n}_reg.npy').astype(np.float32); KEYS[f'r{_n}']=_m*(M[700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini: 09 -> 01, the lever springing back   # frames differ <1 % in level
-def foreman(o,k): return o*(1-FZ)+KEYS[k]*FZ
+_m=np.load('edits/dust_2_reg.npy').astype(np.float32); KEYS['d']=_m*(M[700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini: job done, he dusts off his hands
+FOREZ=sm(poly([(425,575),(650,575),(690,760),(640,960),(560,1100),(400,1100),(415,760)]),5)[...,None]   # the foreman alone
+def foreman(o,k):
+    if k=='d': return o*(1-FZ)+KEYS[1]*FZ*(1-FOREZ)+KEYS['d']*FZ*FOREZ          # only he changes; the others keep pose 01
+    return o*(1-FZ)+KEYS[k]*FZ
 # ---- the valve stem above the lever: lifts as the lever reaches its stop
 STEM=sm(poly([(596,495),(626,495),(626,640),(596,640)]),1.2)[...,None]
 def stem(o,lift):

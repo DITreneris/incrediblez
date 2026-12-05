@@ -12,7 +12,7 @@ then every outlet on the scalp, and one drop runs all the way down into his eye.
 | 0–1.5 s | the sun warms the scalp; the red cylinder's glow builds (the alarm) |
 | 1.1–1.5 s | the foreman takes the knob and pushes against the lever (a Gemini in-between) |
 | 1.53 s | the lever lands: the piston jumps, one valve stem lifts, one bead swells right above it |
-| 2.2–2.4 s | he lets go, the lever springs back (two Gemini in-betweens), he nods: job done |
+| 2.2–2.9 s | he lets go, the lever springs back (two Gemini in-betweens), and he dusts off his hands: job done (a Gemini edit) |
 | 2.67–3.2 s | the valve bank opens in four groups, left to right; beads appear above each group, each in its own time |
 | 3.5–4.2 s | every bead fills and sags; two merge into one drop |
 | 3.9–5.2 s | it runs down past the window, catches under the brow (the hairs lie over it), slides along the brow leaving droplets, touches the lashes with the eye still open |
@@ -28,7 +28,7 @@ then every outlet on the scalp, and one drop runs all the way down into his eye.
 - **Crew:** whole drawings swapped on single frames, never blended: 01, 05 (grip), Gemini halfway 05→09 (the push),
   09 (thrown), two Gemini frames 09→01 (the recoil), 01. The towel man keeps wiping until the flood.
 - **Machine:** the cylinder's glow and piston, the valve stems (four groups, sliding up behind the window's lip),
-  the foreman's nod (a head turn about the neck), all on the clock in `timeline.py`.
+  all on the clock in `timeline.py`.
 - **Sweat** (grill and three audits): painted drops, not lenses: see-through, a light crescent at the lower rim, one
   soft highlight, a faint dark edge on the shadow side only, 1.08× magnification. Each grows out of its outlet with
   its own delay and duration, then fills and sags. The runner shrinks as it goes and leaves droplets; the brow's hairs
@@ -53,6 +53,13 @@ Under it, about 6 dB down, a spring tune for flute and pizzicato in 3/4: calm in
 semitone higher in each of bars 3 and 4 while the sweat rises, broken off on the lashes mid-note, silent while the
 eye is squeezed, and a three-note pickup in bar 5 that leads back into frame 0. −15.0 LUFS, true peak −3.1 dBFS
 after AAC.
+
+## Cold-viewer mute test (5 Dec)
+
+Two fresh viewers on frame sheets, no script: both read the forehead crew, the lever, the flood, the drop into the
+eye and the wince, and that it loops. Both missed the single obedient bead and felt the flood came a second after the
+lever, so the first bead is now larger and bolder and the first rows of beads read sooner. Both read the dusting as
+"let go and wait" rather than "job done"; left as is.
 
 ## Checks
 

@@ -16,7 +16,7 @@ def glow(c):     # builds to the push, cools, dips, and starts building again in
     base=0.25+0.75*ss(c/46)*(1-ss((c-60)/60))-0.2*win(c,150,175,176,224)
     return base+0.07*np.sin(2*np.pi*15*c/N)+0.04*np.sin(2*np.pi*23*c/N+1.0)
 def heat(c): return 0.35+0.65*ss(c/46)-0.65*ss((c-120)/70)+0.0*c        # hottest from the push until the sweat runs
-def pose(c): return 1 if c<33 else 5 if c<41 else 'm' if c<46 else 9 if c<66 else 'r2' if c<69 else 'r4' if c<72 else 1
+def pose(c): return 1 if c<33 else 5 if c<41 else 'm' if c<46 else 9 if c<66 else 'r2' if c<69 else 'r4' if c<72 else 'd' if c<87 else 1      # 72-86: job done, he dusts off his hands; the beads start at 83
 def piston(c): return 9*np.exp(-np.clip(c-46,0,None)/5)*np.sin(np.clip(c-46,0,None)*0.9+1.2) if c>=46 else 0.0
 FEAT=7                                                  # the stem under the first outlet (x 622)
 def stem_lift(c,i,group):
@@ -25,17 +25,18 @@ def stem_lift(c,i,group):
     if group>3: return up
     t0=80+5*group; up=max(up,9*win(c,t0,t0+3,162,176))
     return up
-def nod(c): return -8*win(c,73,78,84,92)
+def nod(c): return 0.0                                   # the nod did not read at phone size: the dusting replaces it
 T_OB=(44,54); GROW=10                                  # u=0.2 on frame 46: the bead clears the paint floor as the lever lands
 BEAD_MIN=0.8                                           # pdrop discards anything this small or smaller
 HSIZE_LO=0.55                                          # smallest stem scale (rig)
 OB_R=18.5                                              # the outlet above the first stem
+BEAD_K=0.92                                            # mute test: the flood read only from 3.5 s; beads read from the first row now
 def bead_r(g,r,hsize,s2=0.0):
     """Radius a bead asks to be painted at. The 1.5 on the first bead is applied by the caller."""
-    return r*0.74*hsize*g*(1.0+0.28*s2)
+    return r*BEAD_K*hsize*g*(1.0+0.22*s2)
 def first_bead_g(c):
     g=grow(c,T_OB[0])
-    return 0.0 if g<=0 else min(1.5,g*1.5)
+    return 0.0 if g<=0 else min(1.9,g*1.9)          # mute test: both viewers missed the single bead, so it is big
 STEMX=[225,285,345,405,465,520,573,622,668,712,752,790,826,858,890,918,943]
 def stem_group(x):
     """The lip turns down at column 905. The last two stems sit in that corner and stay."""
