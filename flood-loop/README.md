@@ -113,3 +113,18 @@ small on a phone), the maker's plate, the sound.
 - Calm-water ripples doubled (2 px floor).
 - Audit: join 0.90; near-still 129 of 225 (v1 153, v2 143); mean step per bar 0.77 / 0.17 / 0.11 / 0.16 / 0.31.
   Board `v3_bar3_phone.jpg`: the bail and the glance at 270 wide.
+
+## Polish grill + v4 (5 Dec)
+
+| Decision | Pick | What it changed |
+|---|---|---|
+| Frame count | 60 fps, 450 frames | `src/render.py 0 450 3 --half` -> build/frames60; review stays at 30 fps |
+| His stand/bend switches | One inbetween pose | Gemini mid_2 (from bail_2, half bent, feet as bail_2): 87-90 down, 128-131 up |
+| The machine | Float arm and crank in code | The plate's hub, arm and ball turned about the pivot (520, 232), 0 -> 13.5 deg (frame 8's arm, measured), a bounce off the stop at 204-216; behind it frame 8's view of the wall, inpainted where frame 8's own arm lies. The pump crank turns about its axle (1032, 1188): three whole turns 158-202, eased, so it stops where it started; its own place inpainted once |
+| Bar 2 | A blink after the sniff | eye_3 again at 86-89 |
+
+- Audit (30 fps): join 0.90, largest step 1.21 (219, the flood landing). Near-still 102 of 225 (v3 129), bars
+  0 / 29 / 39 / 27 / 7; mean step per bar 0.79 / 0.19 / 0.13 / 0.19 / 0.35. The stand/bend switch is now two steps of
+  1.04-1.16 instead of one 1.19 (the feet still move between the edits).
+- 60 fps: 450 frames, join 0.63, worst 1.15 (frame 261, half-bent -> pouring).
+- Boards: `v4_transitions_phone.jpg`, `v4_crank_60fps.jpg`, `v4_float_60fps.jpg`.

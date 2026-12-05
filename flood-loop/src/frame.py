@@ -58,7 +58,8 @@ def _alpha_img(F,z,thr=9.0,soft=10.0):
     d=cv2.GaussianBlur(np.abs(F-P).mean(2),(0,0),2.0)
     return F,np.clip((d-thr)/soft,0,1)*z
 BENT={T.SCOOP:_alpha_img(np.load('build/scoop_3_reg.npy'),BAILZ),
-      T.BAIL:_alpha_img(np.load('build/bail_2_reg.npy'),BAILZ)}
+      T.BAIL:_alpha_img(np.load('build/bail_2_reg.npy'),BAILZ),
+      T.MID:_alpha_img(np.load('build/mid_2_reg.npy'),BAILZ)}
 TUBEZ=L.zone([(900,600),(940,600),(940,990),(900,990)],1.5)
 # the noble's eyes: only the openings under the shutters (Gemini redrew the shutters themselves)
 EYEOPEN=np.clip(np.maximum(1.15-np.sqrt(((xx-428)/64)**2+((yy-697)/17)**2),1.15-np.sqrt(((xx-636)/58)**2+((yy-697)/17)**2))*4,0,1)
@@ -113,11 +114,38 @@ def slosh(img,c,a):
 BAIL_IN=(316,1228)                 # bail_2: the stream meets the water
 LIPSTREAM=np.clip(L.zone([(296,1146),(334,1146),(334,1232),(296,1232)],3)-np.clip(1.2-np.sqrt(((xx-270)/34)**2+((yy-1178)/36)**2),0,1)*3,0,1)
 
+def _disk(cx,cy,r): return ((xx-cx)**2+(yy-cy)**2<=r*r).astype(np.float32)
+def _poly(pts): m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[np.array(pts,np.int32)],1); return m.astype(np.float32)
+def _feather(m,s=1.2): return np.clip(cv2.GaussianBlur(m,(0,0),s),0,1)
+# the float arm: the plate's hub, arm and ball, turned about the pivot; behind it, frame 8's view of that place
+PIVOT=(520,232)
+ARM=_feather(np.maximum.reduce([_disk(520,232,31),_poly([(528,206),(742,254),(742,302),(528,262)]),
+                                _disk(781,278,53),_poly([(764,214),(800,214),(800,232),(764,232)])]))
+_f8=L.R[8]*(P[ARM>0.5].mean(0)/L.R[8][ARM>0.5].mean(0))
+_R=cv2.getRotationMatrix2D(PIVOT,-T.LEVER_DOWN,1.0)
+ARM8=cv2.warpAffine(ARM,_R,(W,H))                      # where frame 8's own arm and ball lie
+_both=((ARM>0.05)&(cv2.dilate(ARM8,np.ones((19,19),np.uint8))>0.05)).astype(np.uint8)*255
+_bg=P*(1-ARM[...,None])+_f8*ARM[...,None]              # frame 8 shows the wall behind the plate's arm...
+ARM_BG=cv2.inpaint(np.clip(_bg,0,255).astype(np.uint8),cv2.dilate(_both,np.ones((5,5),np.uint8)),9,cv2.INPAINT_TELEA).astype(np.float32)
+# ...except where its own arm lies: painted in from around
+CRANK_AX=(1032,1188)
+CRK=_feather(np.maximum.reduce([_disk(1032,1188,18),_poly([(1012,1096),(1042,1092),(1050,1186),(1016,1192)]),
+                                _disk(1027,1098,16),_poly([(1036,1088),(1062,1084),(1084,1090),(1086,1112),(1062,1118),(1036,1110)])]),1.0)
+_hole=(cv2.dilate((CRK>0.05).astype(np.uint8),np.ones((5,5),np.uint8))*255).astype(np.uint8)
+CRK_BG=cv2.inpaint(np.clip(P,0,255).astype(np.uint8),_hole,9,cv2.INPAINT_TELEA).astype(np.float32)
+def turned(img,base,m,bg,centre,deg):
+    """lay the part (base*m) turned by deg about centre over bg-filled img."""
+    if abs(deg)<1e-3: return img
+    img=img*(1-m[...,None])+bg*m[...,None]
+    R=cv2.getRotationMatrix2D(centre,-deg,1.0)
+    part=cv2.warpAffine(base,R,(W,H),flags=cv2.INTER_LINEAR); a=cv2.warpAffine(m,R,(W,H),flags=cv2.INTER_LINEAR)
+    return img*(1-a[...,None])+part*a[...,None]
+
 def frame(c):
     cw=T.wrap(c); img=P.copy()
     # the float lever, the pump, the tube
-    lv=T.lever(c)
-    if lv: img=comp(img,*LEV[5 if lv==1 else 8])
+    img=turned(img,P,ARM,ARM_BG,PIVOT,T.lever_angle(c))
+    img=turned(img,P,CRK,CRK_BG,CRANK_AX,T.crank_angle(c))
     pk=T.pump(c)
     if pk!=14: img=comp(img,*PUMPS[pk])
     lvl=T.tube(c)

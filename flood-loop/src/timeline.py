@@ -102,6 +102,26 @@ def lever(c):
     return 0
 
 
+LEVER_DOWN = 13.5              # deg: frame 8's arm measured against the plate's (pivot 520,232; balls 781,276 / 785,345)
+def lever_angle(c):
+    """the float arm, rotated in code about its pivot: drops as the dome fills (198-204), bounces off its stop,
+    stays down through the flood, rises as it drains (40-46)."""
+    c = wrap(c)
+    if 198 <= c < 204: return LEVER_DOWN * ss((c - 198) / 6)
+    if 204 <= c < 216: u = c - 204; return LEVER_DOWN + 3.0 * np.sin(np.pi * u / 4) * np.exp(-u / 3.5)
+    if c >= 216 or c < 40: return LEVER_DOWN
+    if 40 <= c < 46: return LEVER_DOWN * (1 - ss((c - 40) / 6))
+    return 0.0
+
+
+def crank_angle(c):
+    """the pump's crank, in degrees: three whole turns while it pumps (158-202), easing in and out, so it stops where it started."""
+    c = wrap(c)
+    if c < 158 or c >= 202: return 0.0
+    u = (c - 158) / 44
+    return 360 * 3 * ss(u)
+
+
 def tube(c):
     """the water's top in the glass tube (y): the pump fills it, the flood drains it."""
     c = wrap(c)
@@ -124,17 +144,18 @@ def pump(c):
     return 14
 
 
-SCOOP, BAIL = 101, 102         # pose codes for the two edits
-BAIL0, BAIL_UP, BAIL1 = 90, 105, 130   # he pushes the mug in on 90, lifts it on 105: it all runs back out by 130
+SCOOP, BAIL, MID = 101, 102, 103    # pose codes for the edits (MID: Gemini mid_2, half bent, from bail_2)
+BAIL0, BAIL_UP, BAIL1 = 90, 105, 128   # he pushes the mug in on 90, lifts it on 105: it all runs back out by 130
 
 
 def cavalier(c):
     """his painted pose: 14 holding the mug, 6 tipping it, 7/8 pouring; in bar 3 he bails:
     'scoop' (Gemini scoop_3, the mug pushed into the basin) and 'bail' (bail_2, it runs back out), three times."""
     c = wrap(c)
+    if BAIL0 - 3 <= c < BAIL0 or BAIL1 <= c < BAIL1 + 3: return MID     # he bends and straightens through it
     if BAIL0 <= c < BAIL1:
         return SCOOP if c < BAIL_UP else BAIL
-    if 130 <= c < 135 or 151 <= c < 156: return 6
+    if 131 <= c < 135 or 151 <= c < 156: return 6
     if 135 <= c < 151: return 7 if int((c - 135) // 3) % 2 == 0 else 8
     return 14
 
@@ -184,10 +205,10 @@ def tear_drops(c):
 def dribble(c):
     """his perforated mug dribbling: drops from its foot onto the basin's rim, every beat while he holds it full."""
     c = wrap(c); out = []
-    if 20 <= c < BAIL0 - 2 or c >= 160:
+    if 20 <= c < BAIL0 - 4 or c >= 160:
         for t0 in range(22, 225 + 22, 5):            # drops started before the seam finish after it
             t0 = t0 % N; u = ((c - t0) % N) / 6.0
-            if not (20 <= t0 < BAIL0 - 2 or t0 >= 160): continue
+            if not (20 <= t0 < BAIL0 - 4 or t0 >= 160): continue
             for j, dx in enumerate((-10, 2, 13)):           # three holes, a little out of step
                 uu = u - 0.25 * j
                 if 0 <= uu <= 1: out.append((MUG_FOOT[0] + dx, MUG_FOOT[1] + 46 * uu * uu, 4.5))
@@ -258,11 +279,12 @@ def gaze(c):
     """the noble watches the bail: he looks down as the mug comes up full (107), at it all running out, blinks
     once (121-124) and looks ahead again. One-frame switches, never a crossfade of two irises."""
     c = wrap(c)
+    if 86 <= c < 89: return BLINK               # after the sniff
     if 107 <= c < 121: return GLANCE
     if 121 <= c < 124: return BLINK
     return 0
 
-CHANNELS = [("slosh", slosh), ("gaze", gaze), ("bead", bead), ("basin", basin), ("gush", gush), ("thin", thin), ("splash8", lambda c: splash(c)[0]), ("splash9", lambda c: splash(c)[1]),
+CHANNELS = [("slosh", slosh), ("lever_angle", lever_angle), ("crank", lambda c: crank_angle(c) % 360), ("gaze", gaze), ("bead", bead), ("basin", basin), ("gush", gush), ("thin", thin), ("splash8", lambda c: splash(c)[0]), ("splash9", lambda c: splash(c)[1]),
             ("shutters", shutters), ("lever", lever), ("tube", tube), ("pump", pump), ("cavalier", cavalier),
             ("stagger", stagger), ("sniff", sniff)]
 
