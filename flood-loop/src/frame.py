@@ -1,0 +1,133 @@
+"""WATERWORKS: one frame of the loop, c in [0, 225) (fractional for 60 fps)."""
+import os, sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import numpy as np, cv2
+import look as L, timeline as T
+P=L.P; H,W=L.H,L.W; xx,yy=L.xx,L.yy
+
+def _alpha(k,z,thr=10.0,soft=10.0):
+    F=L.R[k]; g=P[z>0.5].mean(0)/F[z>0.5].mean(0); F=F*g
+    d=cv2.GaussianBlur(np.abs(F-P).mean(2),(0,0),2.0)
+    return F,np.clip((d-thr)/soft,0,1)*z
+# the gush: its shape found by its look (pale, unsaturated, bright), not by difference:
+# the generator redrew the face under the water, so a difference takes the whole cheek.
+def _water(k,z):
+    F=np.clip(L.R[k],0,255).astype(np.uint8); hsv=cv2.cvtColor(F,cv2.COLOR_RGB2HSV).astype(np.float32)
+    w=np.clip((95-hsv[...,1])/35,0,1)*np.clip((hsv[...,2]-110)/40,0,1)*z
+    env=np.clip((cv2.GaussianBlur(w,(0,0),7)-0.07)/0.1,0,1)
+    return w,cv2.GaussianBlur(env,(0,0),2)*z
+GUSH=[]
+for k in (7,8):
+    w,env=_water(k,L.Z_FALL); g=P[env>0.5].mean(0)/L.R[k][env>0.5].mean(0)
+    GUSH.append((L.R[k]*np.sqrt(g),env,w))
+GENV=np.maximum.reduce([e for _,e,_ in GUSH])
+GUSH=[(F,GENV,w) for F,_,w in GUSH]        # one shape for both: frame 7's stream has gaps
+# the front is a rounded tongue, not a cut: lower in the middle of each stream
+FRONT_DROP=np.minimum(((xx-T.TEAR_TIP[0][0]-8)/55)**2,((xx-T.TEAR_TIP[1][0]-8)/55)**2)*38
+_w8=GUSH[1][2]; HI=cv2.GaussianBlur(_w8,(0,0),0.8)   # the glints, which travel down the stream
+THIN=_alpha(9,L.Z_FALL,10,10)
+def _foam(k):
+    F=np.clip(L.R[k],0,255).astype(np.uint8); hsv=cv2.cvtColor(F,cv2.COLOR_RGB2HSV).astype(np.float32)
+    w=np.clip((80-hsv[...,1])/30,0,1)*np.clip((hsv[...,2]-120)/40,0,1)*L.Z_BASIN
+    a=np.clip(cv2.GaussianBlur(w,(0,0),2.5)*2.2,0,1)*L.Z_BASIN
+    g=P[L.Z_BASIN>0.5].mean(0)/L.R[k][L.Z_BASIN>0.5].mean(0)
+    return L.R[k]*np.sqrt(g),a
+SPL=[_foam(k) for k in (6,7,8)]; SET9=_alpha(9,L.Z_BASIN,8,10)
+EYES8=_alpha(8,L.Z_EYES,8,8)
+LEV={k:_alpha(k,L.Z_LEVER,8,8) for k in (5,8)}
+PUMPZ=L.zone([(860,1000),(1010,1000),(1010,1290),(860,1290)],4)
+PUMPS={k:_alpha(k,PUMPZ,8,8) for k in (3,6,13)}
+MANZ=L.zone([(50,880),(282,880),(282,1215),(50,1215)],5)
+MAN={k:_alpha(k,MANZ,8,10) for k in (6,7,8)}
+TUBEZ=L.zone([(900,600),(940,600),(940,990),(900,990)],1.5)
+GLASS8=L.R[8]*(P[TUBEZ>0.5].mean(0)/L.R[8][TUBEZ>0.5].mean(0))
+
+def comp(img,F,a,k=1.0):
+    a=(a*k)[...,None]; return img*(1-a)+F*a
+
+def flowing(tex,c,v=26.0):
+    """the water texture moved down by v px a frame inside the fall zone (wrapping in its span)."""
+    y0,y1=int(T.EYE_Y)-5,int(T.BASIN_Y)+10; span=y1-y0
+    v=round(v*T.N/span)*span/T.N            # a whole number of wraps per loop: no jump at the seam
+    sy=(yy-y0-v*c)%span+y0
+    return cv2.remap(tex,xx,sy.astype(np.float32),cv2.INTER_LINEAR)
+
+def water_drop(img,x,y,r):
+    """a bead of water: a dark rim, a bright core, a highlight up-left."""
+    d=np.sqrt(((xx-x)/r)**2+((yy-y)/(r*1.25))**2)
+    a=np.clip(1.4-d,0,1)[...,None]
+    body=np.array([175,182,185],np.float32)*(0.75+0.25*np.clip(1-d,0,1))[...,None]
+    img=img*(1-0.85*a)+body*0.85*a
+    h=np.exp(-(((xx-x+r*0.35)/(r*0.35))**2+((yy-y+r*0.45)/(r*0.35))**2))[...,None]
+    return img*(1-0.8*h)+255*0.8*h
+
+def ripple(img,x,y,age):
+    r=6+age*4.0; fade=max(0.0,1-age/12)
+    ring=np.exp(-((np.sqrt(((xx-x)/r)**2+((yy-y)/(r*0.28))**2)-1)*r/2.2)**2)*fade*0.45
+    return img*(1-ring[...,None])+np.array([225,225,220],np.float32)*ring[...,None]
+
+# the basin's water, an ellipse inside the copper rim
+BWATER=np.clip(1.15-np.sqrt(((xx-500)/298)**2+((yy-1238)/21)**2),0,1)
+BWATER=np.clip(BWATER*6,0,1)
+def slosh(img,c,a):
+    """rings out from the two places the water lands: a displacement field, 30 waves a loop."""
+    ph=2*np.pi*30*c/T.N; dx=np.zeros_like(xx); dy=np.zeros_like(yy)
+    for cx in (395,705):
+        r=np.sqrt(((xx-cx)/1.0)**2+((yy-1238)*7.0)**2)+1
+        w=np.sin(r/22.0-ph)*np.exp(-r/260)
+        dx+=a*w*(xx-cx)/r; dy+=a*0.35*w
+    m=BWATER[...,None]
+    moved=cv2.remap(img,(xx+dx).astype(np.float32),(yy+dy).astype(np.float32),cv2.INTER_LINEAR)
+    glint=np.clip(np.sin(np.sqrt(((xx-395))**2+((yy-1238)*7)**2)/22-ph)*np.sin(np.sqrt(((xx-705))**2+((yy-1238)*7)**2)/22-ph),0,1)**3
+    moved=moved+(255-moved)*(0.10*a/5*glint*BWATER)[...,None]
+    return img*(1-m)+moved*m
+
+def frame(c):
+    cw=T.wrap(c); img=P.copy()
+    # the float lever, the pump, the tube
+    lv=T.lever(c)
+    if lv: img=comp(img,*LEV[5 if lv==1 else 8])
+    pk=T.pump(c)
+    if pk!=14: img=comp(img,*PUMPS[pk])
+    lvl=T.tube(c)
+    if lvl<T.TUBE_EMPTY-1:
+        m=(cv2.GaussianBlur((yy>lvl).astype(np.float32),(0,0),1.2)*TUBEZ)[...,None]
+        img=img*(1-m)+GLASS8*m
+        men=(np.exp(-((yy-lvl)/1.6)**2)*TUBEZ)[...,None]*0.6
+        img=img*(1-men)+np.array([235,240,240],np.float32)*men
+    # the shutters and the sniff
+    sh=T.shutters(c)
+    if sh>0: img=comp(img,*EYES8,sh)
+    sn=T.sniff(c)
+    if sn>0: img=L.sniff(img,sn)
+    # the gush: flowing texture between the stream's top and its front
+    yt,yf=T.stream(c)
+    if yt==yt:
+        band=np.clip((yy-yt)/8+1,0,1)*np.clip((yf-FRONT_DROP-yy)/14+1,0,1)
+        k=int(cw/2.5)%2; w=(cw/2.5)%1.0
+        F0,env,_=GUSH[k]; F1,_,_=GUSH[1-k]
+        img=comp(img,F0*(1-w)+F1*w,env*band)
+        hi=flowing(HI,cw,24.0)*GENV*band
+        img=img+(255-img)*0.55*hi[...,None]
+    th=T.thin(c)
+    if th>0: img=comp(img,*THIN,th)
+    s8,s9=T.splash(c)
+    if s8>0:
+        k=int(cw/2.5)%3; w=(cw/2.5)%1.0
+        F=SPL[k][0]*(1-w)+SPL[(k+1)%3][0]*w; a=np.maximum(SPL[k][1],SPL[(k+1)%3][1])
+        img=comp(img,F,a,s8)
+    if s9>0: img=comp(img,*SET9,s9)
+    img=slosh(img,cw,T.slosh(c))
+    # tears on the beats, ripples
+    drops,rips=T.tear_drops(c)
+    for x,y,a in rips: img=ripple(img,x,y,a)
+    for x,y,r in drops: img=water_drop(img,x,y,r)
+    # the cavalier: pose, the stagger, the spray into his mug, the dribble from its holes
+    pose=T.cavalier(c)
+    if pose!=14: img=comp(img,*MAN[pose])
+    st=T.stagger(c)
+    if abs(st)>0.05:
+        m=MANZ[...,None]; moved=cv2.remap(img,xx,(yy-st*np.clip((1210-yy)/200,0,1)).astype(np.float32),cv2.INTER_LINEAR)
+        img=img*(1-m)+moved*m
+    for x,y,r in T.splash_drops(c): img=water_drop(img,x,y,r)
+    for x,y,r in T.dribble(c): img=water_drop(img,x,y,r)
+    return L.finish(img)

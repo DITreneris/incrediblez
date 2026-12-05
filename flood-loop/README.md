@@ -57,3 +57,24 @@ water, basin, float lever and tube. Board: `board/stills_v1.jpg`.
 
 Open: the title's place (the candidate, two lines on the wall left of the dome, touches the dome's glass and is
 small on a phone), the maker's plate, the sound.
+
+## Motion v1 (5 Dec)
+
+- `src/timeline.py`: the whole clock (gush, thin stream, splash, shutters, lever, tube, pump, cavalier poses,
+  stagger, spray into the mug, tears, dribble, sniff, slosh); its self-check runs in CI (`clocks.yml`).
+- `src/frame.py` composes every frame from the clock on plate 14. `src/render.py`, `src/audit.py` as in phone-loop.
+- The gush is cut by its look (pale, unsaturated, bright), not by its difference to the plate: the generator redrew
+  the face under the water, so a difference took the whole cheek (65 % of the fall zone, white blocks in the first try).
+  One shape (frames 7 and 8 together), the two textures alternating every 2.5 frames (90 steps a loop), glints of
+  frame 8 running down at a whole number of wraps a loop, a rounded front.
+- Basin foam the same way; the basin's surface rings out from the two landing points (30 waves a loop), big under
+  the gush, dying through bar 2, a swell after each tear. His mug dribbles from three holes every 5 frames.
+- Title: WATER / WORKS, 47 px, x 7-211, y 293-378: inside the 4:5 grid (y 285-1635), at least 18 px of plain wall
+  between the letters and the dome on every row. Plate PROMPTANATOMY.APP on the dome's copper ring (411, 542, 611, 565).
+  Largest change across all 225 frames in the title box (+12 px) and the plate box: 0.
+- Phone travel (270 wide): gush front 117.5, tear drop 95.8, spray 59.9, tube 56.2, float ball 12.7 (matched 50.8 px,
+  score 0.91), mug tipping 8.8 (matched at score 0.36 only: the weakest number here).
+- Audit: 225 frames, none stale; join 1.01 (largest step 1.22 at 219, the front landing), median 0.066.
+  **Near-still 153 of 225; bars 4 / 44 / 43 / 35 / 27.** Bars 2 and 3 (the subsiding and the dribbling wait) are
+  almost still at phone size: tears, drips and the slosh are small. Earlier films reached 63-100.
+- Boards: `v1_frame0_1080.png`, `v1_frame0_phone.jpg`, `strip_bar1..5_v1.jpg` (every 3rd frame).
