@@ -264,7 +264,8 @@ def band_of(c, who):
 
 
 def air(c):
-    """the gasp, seen: thin streaks of air drawn in through the lips (48-60): (x0, y0, x1, y1, alpha)."""
+    """NOT DRAWN since v01b (they read as a second baton). The gasp as thin streaks of air drawn in through the
+    lips (48-60): (x0, y0, x1, y1, alpha)."""
     c = wrap(c); out = []
     if not GASP0 <= c < CATCH: return out
     env = np.sin(np.pi * (c - GASP0) / (CATCH - GASP0)) ** 0.6
@@ -318,7 +319,6 @@ def check():
     if not notes(HIT + 1) or notes(HIT + 1)[-1][4] != 1 and not any(n[4] for n in notes(HIT + 1)): bad.append("no broken note at the hit")
     if band_of(GLARE0 + 1, "lute") != 2 or band_of(GLARE0 + 1, "viol") != 1 or band_of(16, "viol") != 2 or band_of(20, "viol") != 3 or band_of(GLARE1, "viol") != 0:
         bad.append("the viol player does not lag the lute player")
-    if air(30) or not air(54): bad.append("the air streaks are not on the gasp")
     if pose(CATCH + 1) == 1: bad.append("the catch has no dip")
     if operator(34) != 2 or operator(35) != 3 or operator(37) != 1: bad.append("the operator's impatient taps are missing")
     if eye(HIT) != EYE_WINCE or eye(0) != EYE_DOWN or eye(PULL - 1) != EYE_SIDE or eye(CATCH) != 0: bad.append("the eye's cues are off")

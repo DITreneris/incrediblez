@@ -161,3 +161,13 @@ the pause 34-46.
   the top of the brain (y 190-285) is cut by them. Not lowered as for WATERWORKS: the top of this picture is hair,
   not plain wall, so there is nothing to extend.
 - Not checked: the sound is measured, not heard; nobody has watched it with sound.
+
+## Render v02 (5 Dec): one baton
+
+Tomas saw two batons at 0:01-0:02 in v01. Frames pulled from the encoded file (1.7-1.9 s): the gasp's air streaks,
+pale lines of the baton's width and colour moving into the mouth beside the real one, read as a second baton flying
+in. They are out (`timeline.air` is kept, not drawn). Same sound. Lesson: an effect drawn as a pale line next to a
+pale stick is a second stick; a cause that needs showing wants another shape (or the sound).
+
+- `slip_v02_60_1080.mp4`, `slip_v02_1080.mp4` (+ `_x3`). Gate PASS on both: seam 1.02 / 1.01, -13.7 LUFS, peak
+  -4.8 dBFS; `--validate` PASS (5 of 5). Checked on frames pulled from the v02 file: one baton from 1.6 to 2.0 s.

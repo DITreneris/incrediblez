@@ -33,7 +33,7 @@ def frame(c):
     # the baton in the air: one crisp stick (three sub-samples read as three batons)
     x,y,a,on=T.flight(c)
     if on: img=L.stick(img,x,y,a)
-    for ax0,ay0,ax1,ay1,aa in T.air(c): img=L.air(img,ax0,ay0,ax1,ay1,aa)
+    # (the gasp's air streaks are out: pale lines the baton's size read as a second baton flying in)
     img=L.finish(img)
     for nx,ny,na,nt,nb,nk in T.notes(c): img=L.note(img,nx,ny,na,nt,nb,nk)
     return np.clip(img,0,255)
