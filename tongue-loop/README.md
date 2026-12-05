@@ -96,3 +96,12 @@ Left open on purpose: the singer's eye glancing down at his own mouth during the
   swing has died down, the eye turns to the viewer at 38, the lever comes at 44. Title box: no change above 1 level.
 - Phone travel: the tongue's first swing 27.4 px, the baton down onto the tongue 67.8 px.
 - Boards: `v3_frame0_1080.png`, `v3_bar1_phone.jpg`.
+
+## Motion v4 (5 Dec): the band's gesture
+
+- Three Gemini edits of glare_3 (registered with `src/reg_feat.py`); **gesture_3** taken: heads and hats as glare_3
+  (difference 4.7-7.5, repaint noise), the viol still upright, the bow pointing down-right at the tongue, the lute
+  player's hand thrown up. gesture_1 tilts the viol; in gesture_2 the bow lies level and points at the stand.
+  Copied to `build/gesture_reg.npy`; shown 15-30, one-frame switches on the beats (steps 1.10 and 1.13).
+- Audit: join 0.39, worst 1.78 (214). Near-still 20 of 225, bars 10 / 7 / 2 / 1 / 0; bar 1 mean step 0.27
+  (v3 0.23, v2 0.18). Title box: no change above 1 level. Board `v4_bar1_phone.jpg`.
