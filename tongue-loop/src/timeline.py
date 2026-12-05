@@ -1,0 +1,200 @@
+"""SLIP OF THE TONGUE clock: 225 frames = five bars of 3/4 at 120 BPM (45 a bar, 15 a beat). c may be fractional.
+
+A loop where nothing is undone: the baton goes round. The tongue conducts faster and deeper until its last stroke
+clips the lip (214); the baton flies out through the lips, tumbles and hangs in front of the face; the tongue falls
+limp out of the mouth; the band stops and glares. The operator by the brain pulls his lever (45), the bellows gasp
+(48-60), the breath draws the baton back through the lips, the tongue catches it (60) and conducts again.
+
+Bar 1 (0-44)    the baton in the air (out since 214), the tongue limp, the band glaring, the bellows barely moving.
+Bar 2 (45-89)   the lever (44-52), the gasp (48-60), the baton drawn back in (48-60), caught on 60; first strokes.
+Bar 3 (90-134)  conducting on the beat (lows on 75..135), the band playing.
+Bar 4 (135-179) twice as fast (lows every 7.5), deeper.
+Bar 5 (180-224) three to the beat (lows every 5 to 210), deeper still; the last stroke goes all the way: the lip, 214.
+
+Positions are master pixels (1080x1920, frame 1). Angles are degrees above the horizontal, the tip to the right.
+CI runs this without the source frames.
+"""
+import os
+import sys
+
+import numpy as np
+
+_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+if _ROOT not in sys.path:
+    sys.path.insert(0, _ROOT)
+from tools.seam import scalar_seam
+from tools.phone_travel import report as feed_report
+
+N = 225; BAR = 45; BEAT = 15
+HIT = 214.0                   # the last stroke reaches the lip: 11 frames before the seam, so frame 0 has the baton out
+PULL = 45.0                   # the operator's lever
+GASP0, CATCH = 48.0, 60.0     # the bellows' gasp; the tongue has the baton again on 60
+GLARE0, GLARE1 = 218.0, 66.0  # the band: frozen for 4 frames after the hit, glaring 218-66, playing from 66
+T_SUCK = (GASP0 - HIT) % N; T_END = (CATCH - HIT) % N        # flight time when the gasp starts; when it is caught
+
+# measured on the 16 frames (src/measure_baton in the README): the baton turns about the tongue's grip
+PIVOT = (685.0, 890.0); VISIBLE = 191.0; STUB = 65.0          # the grip; length above it; length through the curl
+TOP = 61.3; DEEP = 29.8                                        # frame 1; frame 7 (the tip at the lip, 851,805)
+POSE_ANGLE = {1: 61.3, 16: 61.1, 15: 58.9, 4: 57.8, 14: 54.9, 13: 49.6, 5: 46.5, 12: 43.9, 11: 38.3, 6: 34.7,
+              10: 33.7, 9: 30.6, 7: 29.8}
+LIP_GAP = (905.0, 800.0)      # between the lips, where the baton leaves and comes back
+HOVER = (1004.0, 945.0)       # where it hangs, upright, in front of the chin
+
+# the lows of the strokes (the ictus) and how deep each goes
+LOWS = ([(t, 49.6) for t in (75, 90, 105, 120)] + [(135 + 7.5 * k, 43.9) for k in range(6)]
+        + [(180 + 5.0 * k, 38.3) for k in range(7)] + [(HIT, DEEP)])
+
+
+def wrap(c): return float(c) % N
+
+
+def ss(x):
+    x = np.clip(x, 0, 1); return x * x * (3 - 2 * x)
+
+
+def held(c):
+    """1 while the tongue holds the baton (60 .. 214), else 0."""
+    c = wrap(c); return 1.0 if CATCH <= c <= HIT else 0.0
+
+
+def angle(c):
+    """the baton's angle while it is held: up between the lows, each low as deep as LOWS says."""
+    c = wrap(c)
+    if not held(c): return TOP
+    t0, d0 = CATCH + 7.5, TOP                    # it starts from the top, half a beat after the catch
+    if c <= t0: return TOP
+    for t1, d1 in LOWS:
+        if c <= t1:
+            u = (c - t0) / (t1 - t0)
+            if u < 0.5: return d0 + (TOP - d0) * ss(u * 2)
+            return TOP + (d1 - TOP) * ss(u * 2 - 1)
+        t0, d0 = t1, d1
+    return DEEP
+
+
+def pose(c):
+    """the source frame whose baton is nearest the clock's angle (the mouth zone comes from that frame)."""
+    a = angle(c); return min(POSE_ANGLE, key=lambda k: abs(POSE_ANGLE[k] - a))
+
+
+def limp(c):
+    """1 while the tongue hangs out with nothing to hold (215 .. 59)."""
+    return 0.0 if held(c) else 1.0
+
+
+def flight(c):
+    """the baton in the air: (x, y, angle, 1) of its middle, or (.., 0) while it is held.
+    t counts from the hit: 0-5 out through the lips like a dart, 5-30 tumbling out to the hover and slowing,
+    30-59 hanging upright with a sway, 59-71 turned base-first and drawn back in through the lips to the grip."""
+    c = wrap(c); t = (c - HIT) % N
+    if held(c): return (0.0, 0.0, 0.0, 0.0)
+    u0 = np.array([np.cos(np.radians(DEEP)), -np.sin(np.radians(DEEP))])
+    start = np.array(PIVOT) + (VISIBLE - STUB) / 2 * u0
+    u1 = np.array([np.cos(np.radians(TOP)), -np.sin(np.radians(TOP))])
+    end = np.array(PIVOT) + (VISIBLE - STUB) / 2 * u1
+    gap = np.array(LIP_GAP); hov = np.array(HOVER)
+    if t < 5:
+        u = t / 5.0; p = start + (gap - start) * u; a = DEEP + (22 - DEEP) * u
+    elif t < 30:
+        u = 1 - (1 - (t - 5) / 25.0) ** 2                      # decelerating
+        p = gap + (hov - gap) * u + np.array([0, -70 * np.sin(np.pi * u) * (1 - u)]); a = 22 + (450 - 22) * u
+    elif t < T_SUCK:
+        u = (t - 30) / (T_SUCK - 30); p = hov + np.array([4 * np.sin(2 * np.pi * u), 10 * np.sin(np.pi * u)])
+        a = 450 + 7 * np.sin(2 * np.pi * u * 1.5) * (1 - u)
+    else:
+        u = ((t - T_SUCK) / (T_END - T_SUCK)) ** 1.5                              # accelerating: drawn in
+        if u < 0.55:
+            v = u / 0.55; p = hov + (gap - hov) * v; a = 450 - (450 - 382) * ss(v)        # 382 = 22: the tip outward
+        else:
+            v = (u - 0.55) / 0.45; p = gap + (end - gap) * v; a = 382 + (360 + TOP - 382) * v
+    return (float(p[0]), float(p[1]), float(a % 360), 1.0)
+
+
+def band(c):
+    """the band: 0 playing, 1 frozen on its last pose (214-218), 2 glaring (218 .. 66)."""
+    c = wrap(c)
+    if c >= GLARE0 or c < GLARE1: return 2
+    if c > HIT: return 1
+    return 0
+
+
+def band_phase(c):
+    """how far through its 16 poses the band is while it plays: one round for every two lows, so it speeds up."""
+    c = wrap(c)
+    if c < GLARE1 or c > HIT: c = HIT
+    ts = [GLARE1] + [t for t, _ in LOWS]
+    k = 0.0
+    for a, b in zip(ts, ts[1:]):
+        if c >= b: k += 1
+        elif c > a: k += (c - a) / (b - a)
+    return k / 2.0
+
+
+def breath(c):
+    """the bellows' phase in rounds of the 16 frames: half a round, slowly, through the silence; the gasp is half
+    a round in 12 frames (48-60); then four rounds while it conducts. Five whole rounds a loop."""
+    c = wrap(c)
+    if c < GASP0: return 0.5 * ss(c / GASP0)
+    if c < CATCH: return 0.5 + 0.5 * ss((c - GASP0) / (CATCH - GASP0))
+    return 1.0 + 4.0 * (c - CATCH) / (N - CATCH)
+
+
+def operator(c):
+    """the man by the brain: the source frame of his lever (1 at rest; 2-6 the pull, frames 3-4 fully over)."""
+    c = wrap(c); t = c - (PULL - 1)
+    if t < 0 or t >= 9: return 1
+    return [2, 3, 4, 4, 4, 4, 4, 5, 6][int(t)]
+
+
+CHANNELS = [("held", held), ("angle", angle), ("breath (frac)", lambda c: np.cos(2 * np.pi * breath(c))),
+            ("flight on", lambda c: flight(c)[3])]
+
+
+def check():
+    bad = []
+    # the join: every channel but the baton's release, which is a hit and is meant to be one frame
+    for name, fn in CHANNELS:
+        if name in ("held", "flight on"): continue
+        for m in scalar_seam(fn, N):
+            bad.append("%s: %s" % (name, m))
+    if abs(breath(N - 1e-6) - 5.0) > 1e-3: bad.append("the bellows do not close a whole number of rounds")
+    # frame 0 is the thumbnail: the baton in the air, the tongue limp; the hit is before the seam, not on it
+    if not (N - 12 <= HIT <= N - 3): bad.append("the hit is not a few frames before the seam")
+    if held(0) or not flight(0)[3] or not limp(0): bad.append("frame 0: the baton is not in the air")
+    x, y, a, on = flight(0)
+    if not (LIP_GAP[0] - 20 < x < 1080): bad.append("frame 0: the baton is not outside the lips (x %.0f)" % x)
+    # cause before effect: lever -> gasp -> the baton moves back -> catch -> the band plays
+    if not (PULL < GASP0 < CATCH < GLARE1): bad.append("lever, gasp, catch, band are out of order")
+    t_back = (GASP0 - HIT) % N
+    if abs(t_back - T_SUCK) > 0.01: bad.append("the baton starts back at %.0f, not with the gasp" % t_back)
+    if operator(PULL + 1) != 4 or operator(PULL - 2) != 1: bad.append("the lever is not pulled on 45")
+    # the flight is continuous (no jump over 60 px a frame) and ends in the grip at the catch
+    prev = None
+    for c in np.arange(HIT + 1, HIT + (CATCH - HIT) % N, 0.5):
+        x, y, a, on = flight(c)
+        if prev is not None and np.hypot(x - prev[0], y - prev[1]) > 30: bad.append("the baton jumps at %.1f" % (c % N)); break
+        prev = (x, y)
+    x, y, a, on = flight(CATCH - 0.01)
+    u1 = np.array([np.cos(np.radians(TOP)), -np.sin(np.radians(TOP))]); end = np.array(PIVOT) + (VISIBLE - STUB) / 2 * u1
+    if np.hypot(x - end[0], y - end[1]) > 6 or abs(a - TOP) > 3: bad.append("the baton does not arrive in the grip")
+    # the strokes: the lows are on the clock's grid and get deeper; only the last reaches the lip
+    if any(d <= DEEP + 5 for t, d in LOWS[:-1]): bad.append("a stroke before the last reaches the lip")
+    if pose(HIT) != 7: bad.append("the last stroke does not use frame 7")
+    if pose(CATCH) != 1: bad.append("the catch is not frame 1")
+    # the phone floor (rules: 8 px at 270 wide)
+    tip = lambda ang: np.array(PIVOT) + VISIBLE * np.array([np.cos(np.radians(ang)), -np.sin(np.radians(ang))])
+    parts = [("baton tip, beat strokes", float(np.linalg.norm(tip(TOP) - tip(49.6)))),
+             ("baton tip, bar 5 strokes", float(np.linalg.norm(tip(TOP) - tip(38.3)))),
+             ("baton tip, the last stroke", float(np.linalg.norm(tip(TOP) - tip(DEEP)))),
+             ("baton out to the hover", float(np.hypot(HOVER[0] - PIVOT[0], HOVER[1] - PIVOT[1]))),
+             ("tongue falling out (grip to limp tip 810,1170)", float(np.hypot(810 - 700, 1170 - 900)))]
+    lines, small = feed_report(parts, 1080)
+    for s in small: bad.append("under the phone floor: %s" % s)
+    return bad, lines
+
+
+if __name__ == "__main__":
+    bad, lines = check()
+    for line in bad: print("FAIL", line)
+    for line in lines: print("  " + line)
+    sys.exit(1 if bad else 0)

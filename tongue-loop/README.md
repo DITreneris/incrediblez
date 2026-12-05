@@ -1,4 +1,4 @@
-# tongue-loop (working title)
+# SLIP OF THE TONGUE (tongue-loop)
 
 A 7.5 s seamless loop (225 frames at 30 fps, five bars of 3/4 at 120 BPM) from 16 generated frames: a Renaissance
 singer in profile, cut open like a cabinet with a hinged door. In the skull an operator at a brass lever by the brain;
@@ -25,4 +25,39 @@ on the clock (flow only between neighbouring poses), the bellows on their own br
 musicians on their own cues. One stroke over 7.5 s is far too slow for a conductor in 3/4 at 120 BPM, so the clock
 re-uses the stroke on the beat.
 
-Open decisions: for the grill.
+## Grill (5 Dec)
+
+| Decision | Pick | What it changes |
+|---|---|---|
+| The joke | The tongue drops the beat | The last stroke clips the lip, the baton flies out of the mouth, the band stops and glares, the operator pulls his lever, the baton comes back |
+| Frame 0 | The baton in the air | The hit is before the seam; bar 1 flight and silence, bar 2 lever, gasp, catch, bars 3-5 conducting faster and deeper |
+| New pictures | 2 Gemini edits of frame 1 | The band glaring; the tongue without the baton. The baton itself is drawn in code |
+| The return | The gasp draws it back | It stays in frame in front of the face; lever -> bellows -> baton through the lips -> the tongue catches it |
+| Title | SLIP OF THE TONGUE | Three lines on the wall right of the neck; plate PROMPTANATOMY.APP on the bellows' box |
+| Sound | The music breaks off | A Renaissance dance in 3/4 (lute, viol) speeding up, cut by a wrong note at the hit; whistle and bellows through the silence; it starts again at the catch |
+
+Left open on purpose: the singer's eye glancing down at his own mouth during the silence (a third edit).
+
+## Stills and motion v1 (5 Dec)
+
+- The sources are one picture with local warps: outside the moving parts the frames are identical. But the "breath"
+  warps two ellipses that take in the neck's rim, the collar and the wall (to x 880) and smear the left edge. So the
+  bellows are squeezed in code (`look.bellows`: the two pleated sides pushed toward the box by up to 26 px, the rim
+  and wall untouched), and the wall right of the neck is free for the title.
+- Baton measured on all 16 frames: rigid, 191 px above the grip at (685, 890), 61.3 deg (frame 1) down to 29.8
+  (frame 7, the tip at the lip); 13 distinct angles. The mouth zone comes from the frame whose baton is nearest the
+  clock's angle; in the air the baton is a drawn stick (one crisp stick: three sub-samples read as three batons).
+- Gemini edits, registered with `python3 src/reg_edits.py sources/tongue_01.png 'sources/edits/*.jpg'` (shift at the
+  eye under 0.25 px): **glare_3** (bodies closest to the sources; glare_2 grew a leg over the teeth, glare_1 a new
+  sleeve) and **limp_3**. Gemini did not just uncurl the tip as asked: in all three the tongue hangs out of the mouth
+  over the jaw. Kept: it is a bigger and funnier change (73 px at phone width) and it is frame 0.
+- `src/timeline.py` (in CI): the hit at 214, so that frame 0 has the baton outside the lips; band frozen 214-218,
+  glaring 218-66; lever 44-52; gasp 48-60 (bellows from squeezed to full); the baton hangs upright at (1004, 945),
+  is drawn back from 48 and caught on 60; lows on 75..120 (each beat), 135..172.5 (every 7.5), 180..210 (every 5).
+- Title 50 px at x 814-1066, y 1283-1429; largest change in its box (+12 px) over 225 frames: 1 level; plate 0.
+- Phone travel (270 wide): beat strokes 9.7, bar-5 strokes 19.0, last stroke 25.9, baton to the hover 80.9, the
+  tongue falling out 72.9. The bellows' sides move 6.5 px each: under the floor, a secondary motion.
+- Audit: 225 frames, join 0.21, median step 0.24, worst 1.57 (214, the hit) and 1.42 (59, the catch): the two
+  one-frame pose changes. Near-still 53 of 225, bars 21 / 15 / 13 / 1 / 3. Mean step per bar 0.13 / 0.26 / 0.22 /
+  0.33 / 0.39.
+- Boards: `v1_frame0_1080.png`, `v1_frame0_phone.jpg`, `v1_gag_strip.jpg`, `strip_bar1..5_v1.jpg`.
