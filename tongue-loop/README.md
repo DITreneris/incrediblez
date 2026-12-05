@@ -140,3 +140,24 @@ the pause 34-46.
 
 - Audit: join 0.42, worst 1.80 (214). Near-still 10 of 225 (v5 13), bars 5 / 3 / 1 / 1 / 0; mean step per bar
   0.28 / 0.44 / 0.43 / 0.54 / 0.63. Title box: no change above 1 level. Board `v6_gag_phone.jpg`.
+
+## Render v01 (5 Dec)
+
+- Sound (`src/music.py`): a dance in D dorian for viol (the tune, one note to each low of the baton) and lute (bass
+  and a rolled chord), so it speeds up with the strokes: a beat, half a beat, a third. At the hit (214) the top note
+  goes sour and slides off, a string snaps, the baton clacks on the lip. Through the silence: the baton leaving and
+  tumbling, the tongue's wet flop, a woodblock as the baton lands on it, the lute player's two cross notes (218, 15)
+  and the viol player's scrape 4 frames later (222, 19), the operator's ticks (34, 39), the lever (45), the gasp
+  (48-60), the wooden tick of the catch (60). The first note after the catch (75) is timid.
+  Three cycles, the middle kept, limiter over all three, GAIN 5.5 (8.0 gave -12.1 LUFS, over the gate's range).
+- `bash src/encode.sh build/frames60 60 slip_v01_60` (450 frames from `render.py 0 450 3 --half`) and
+  `build/frames 30 slip_v01`.
+- Gate (both files): PASS. -13.7 LUFS, peak -4.8 dBFS, wrap step 0.009, 450 / 225 frames, BT.709, 7.5 s = 5 bars.
+  Seam 1.02 at 60 fps (largest step 1.65), 1.00 at 30 fps (1.80). `--validate`: 5 of 5 planted faults caught
+  (the gate with the L5 fade check, taken from the phone-loop branch). L2 is advisory: at 30 fps it notes the
+  subject's width x0.95 across the join (the baton in the air).
+- Cover: `slip_of_the_tongue_cover.png` = frame 0 (the baton out through the lips, the tongue hanging, the band
+  glaring, the eye down, the title). `board/cover_grid_check.jpg`: the title and the gag are inside both grid crops;
+  the top of the brain (y 190-285) is cut by them. Not lowered as for WATERWORKS: the top of this picture is hair,
+  not plain wall, so there is nothing to extend.
+- Not checked: the sound is measured, not heard; nobody has watched it with sound.

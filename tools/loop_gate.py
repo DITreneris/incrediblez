@@ -18,7 +18,8 @@ Checks
   L3 frame 0        not a flash, not blank: frame 0 is the thumbnail (lessons.md, First Search v38).
   L4 tail           the last second still moves, or is frame 0's own hold. Catches an appended
                     card or bumper (tools/stage5_pack.py gate S5-1).
-  L5 sound          sample continuity at the wrap, the last 0.3 s not faded to nothing
+  L5 sound          sample continuity at the wrap, the last 0.3 s not faded (against the film, and against
+                    both the second before it and the start)
                     (lessons.md 113), and the length a whole number of bars when --bpm is given.
   L6 file           size, fps, exact frame count, BT.709 tags, true peak <= -1 dBTP,
                     loudness about -14 to -16 LUFS (the gate allows -16.5 to -13.5).
@@ -253,12 +254,22 @@ def run(path: str, bpm=None, beats=3, bars=None, box=None, quiet=False) -> dict:
         rms_tail = float(np.sqrt((au[-t:] ** 2).mean()) + 1e-12)
         rms_all = float(np.sqrt((au ** 2).mean()) + 1e-12)
         db = 20 * np.log10(rms_tail / rms_all)
-        res["L5_sound"] = dict(wrap_step=round(wrap, 4), tail_vs_film_db=round(db, 1))
+        # A fade is a drop against both neighbours: the second before it and the sound right after the
+        # seam. Against the whole film alone it walked through on Cold Call, whose loudest stretch is
+        # the launch into the seam (a faded tail still sat -16 dB under the film average).
+        rms_before = float(np.sqrt((au[-int(1.0 * sr):-int(0.7 * sr)] ** 2).mean()) + 1e-12)
+        rms_head = float(np.sqrt((au[:t] ** 2).mean()) + 1e-12)
+        db_b, db_h = 20 * np.log10(rms_tail / rms_before), 20 * np.log10(rms_tail / rms_head)
+        res["L5_sound"] = dict(wrap_step=round(wrap, 4), tail_vs_film_db=round(db, 1),
+                               tail_vs_before_db=round(db_b, 1), tail_vs_head_db=round(db_h, 1))
         if wrap > 0.08:
             fails.append("L5 sound: a click at the wrap (sample step %.3f)" % wrap)
         if db < -18:
             fails.append("L5 sound: the last 0.3 s is %.0f dB under the film - a fade into the seam "
                          "reads as the end of the film" % db)
+        elif db_b < -10 and db_h < -10:
+            fails.append("L5 sound: the last 0.3 s drops %.0f dB against the second before it and %.0f dB "
+                         "against the start - a fade into the seam" % (db_b, db_h))
         if bpm:
             bar = 60.0 / bpm * beats
             got = n / fps
