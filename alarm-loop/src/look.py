@@ -58,7 +58,7 @@ SP_HOME=(SP_BOX[0]+SP_FOOT[0], SP_BOX[1]+SP_FOOT[1])   # where frame 1 has it
 
 # ---- guards: two painted poses, upright (frame 14) and lunging (frame 7)
 Z_GUARD=[zone([(336,858),(446,858),(446,1000),(336,1000)],4),                 # left, on its tower
-         zone([(452,958),(552,906),(600,906),(600,1032),(452,1032)],4),        # centre, below the heart, spear up-right
+         zone([(452,958),(458,866),(476,866),(480,906),(600,906),(600,1032),(452,1032)],4),   # centre, and the standing pose's spear tip up into the heart
          zone([(588,858),(704,858),(704,1000),(588,1000)],4)]                  # right, on its tower
 def guards(img,poses):
     for z,p in zip(Z_GUARD,poses):
@@ -101,3 +101,122 @@ def finish(img):
     o=o*(1-0.5*THI[...,None])+np.array([250,234,192],np.float32)*0.5*THI[...,None]
     a=cv2.GaussianBlur(TI,(0,0),0.5)[...,None]
     return np.clip(o*(1-a)+TC*a,0,255)
+
+# ======================================================================================== motion parts
+# ---- spider sprites: four walking poses (finger_6/4/5/3) and the hanging one (hangS_2), all from edits of the same
+# picture, cut where they are darker than the plate, scaled 0.7 (leg span about 110 px)
+SPS=0.7
+def _sprite(name,z,tone=None,top_cap=False):
+    R=np.load(f'build/{name}_reg.npy'); d=(PLATE.mean(2)-R.mean(2))
+    m=np.clip((d-18)/20,0,1)*z
+    if top_cap:                                                     # nothing higher than a little above the body
+        body=cv2.morphologyEx(((d>60)&(z>0.5)).astype(np.uint8),cv2.MORPH_OPEN,np.ones((9,9),np.uint8)); m=m*(yy>np.where(body.any(1))[0].min()-14)
+    n,lab,st,_=cv2.connectedComponentsWithStats((m>0.35).astype(np.uint8),8); keep=lab==1+st[1:,4].argmax()
+    keep=cv2.dilate(keep.astype(np.uint8),np.ones((5,5),np.uint8))>0; m=cv2.GaussianBlur(m*keep,(0,0),0.7)
+    ys,xs=np.where(m>0.05); x0,y0,x1,y1=xs.min()-3,ys.min()-3,xs.max()+4,ys.max()+4
+    rgb=R[y0:y1,x0:x1]*(tone if tone is not None else 1); a=m[y0:y1,x0:x1]
+    rows=np.where(a.max(1)>0.3)[0]; bot=rows.max(); cols=np.where(a[max(0,bot-6):bot+1].max(0)>0.3)[0]
+    foot=((cols.min()+cols.max())/2.0,float(bot))                  # mid-point of the lowest feet
+    top=np.where(a.max(1)>0.3)[0].min(); topx=float(np.average(np.arange(a.shape[1]),weights=a[top:top+4].sum(0)+1e-6))
+    return dict(rgb=rgb,a=a,foot=foot,top=(topx,float(top)),org=(x0,y0))
+_zw=zone([(838,1030),(1000,1030),(1000,1157),(736,1157)],1)   # above the finger: below it the edits redrew the finger's edge
+WALK={i:_sprite(f'finger_{i}',_zw,top_cap=True) for i in (6,4,5)}
+_c6=WALK[6]['rgb'][WALK[6]['a']>0.6].mean(0)
+_zh=rect(830,930,1010,1145,1)
+_h=_sprite('hangS_2',_zh); _ch=_h['rgb'][_h['a']>0.6].mean(0); _h['rgb']=_h['rgb']*(_c6/_ch); HANG=_h   # toned to the walker
+def sprite(img,S,x,y,anchor='foot',deg=0.0,scale=SPS,alpha=1.0):
+    ax,ay=S[anchor]; A=cv2.getRotationMatrix2D((ax,ay),deg,scale); A[:,2]+=(x-ax,y-ay)
+    r=cv2.warpAffine(S['rgb'],A,(W,H),flags=cv2.INTER_AREA if scale<1 else cv2.INTER_CUBIC)
+    a=cv2.warpAffine(S['a'],A,(W,H),flags=cv2.INTER_LINEAR)*alpha
+    return img*(1-a[...,None])+r*a[...,None]
+FOOT_Y=lambda x: 1151+(x-905)*(-0.04)          # the finger's top under the feet (frame 1: 1151 at the tip)
+def silk(img,x,y0,y1,alpha):
+    if alpha<=0 or y1<=y0: return img
+    m=np.exp(-((xx-x)/0.7)**2)*((yy>=y0)&(yy<=y1))*0.55*alpha
+    return img*(1-m[...,None])+np.array([236,232,222],np.float32)*m[...,None]
+
+# ---- the bell: cut out, the hole behind it inpainted, swung about its crown; the hammer ball nudged in
+BELL_P=(485,626)
+_bm=np.zeros((H,W),np.uint8); cv2.fillPoly(_bm,[np.array([(470,620),(500,620),(506,650),(530,668),(546,724),(552,738),(420,738),(426,724),(440,668),(464,650)],np.int32)],1)
+BELL_M=cv2.GaussianBlur(_bm.astype(np.float32),(0,0),1.2)
+_bg=cv2.inpaint(PLATE.clip(0,255).astype(np.uint8),cv2.dilate(_bm,np.ones((9,9),np.uint8)),7,cv2.INPAINT_TELEA).astype(np.float32)
+BELL_BG=_bg
+_hm=np.zeros((H,W),np.uint8); cv2.circle(_hm,(456,664),11,1,-1); HAM_M=cv2.GaussianBlur(_hm.astype(np.float32),(0,0),1)
+def bell(img,deg,ham):
+    img=put(img,BELL_BG,cv2.GaussianBlur(cv2.dilate(_bm,np.ones((9,9),np.uint8)).astype(np.float32),(0,0),2))
+    A=cv2.getRotationMatrix2D(BELL_P,deg,1.0)
+    b=cv2.warpAffine(PLATE,A,(W,H),flags=cv2.INTER_CUBIC); m=cv2.warpAffine(BELL_M,A,(W,H))
+    img=put(img,b,m)
+    if ham>0:                                      # the hammer ball swung in toward the bell's lip
+        A=np.float32([[1,0,6*ham],[0,1,-3*ham]]); img=put(img,cv2.warpAffine(PLATE,A,(W,H)),cv2.warpAffine(HAM_M,A,(W,H)))
+    return img
+
+# ---- bellows: the leather squeezed toward its apex; the opened gap is the dark cavity behind
+_bl=np.zeros((H,W),np.uint8); cv2.fillPoly(_bl,[np.array([(212,905),(300,815),(318,830),(318,985),(300,995)],np.int32)],1)
+_br=np.zeros((H,W),np.uint8); cv2.fillPoly(_br,[np.array([(802,905),(712,815),(694,830),(694,985),(712,995)],np.int32)],1)
+CAV_IMG=cv2.GaussianBlur(PLATE,(0,0),9)*0.42          # the cavity behind the leather: the frame's own wood, in shadow
+def bellows(img,e):
+    if e<=0: return img
+    s=1-0.24*e; out=img
+    for m,(ax,ay) in ((_bl,(212,905)),(_br,(802,905))):
+        mx=(ax+(xx-ax)/s).astype(np.float32)
+        src=cv2.remap(img,mx,yy,cv2.INTER_LINEAR); inside=cv2.remap(m.astype(np.float32),mx,yy,cv2.INTER_LINEAR)
+        z=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.2)
+        layer=src*inside[...,None]+CAV_IMG*(1-inside[...,None])
+        out=put(out,layer,z)
+    return out
+
+# ---- heart: scaled about its centre, only inside the arch (the pillars stay in front)
+HEART_C=(492,872)
+ARCH=zone([(428,800),(470,790),(515,790),(566,800),(568,1000),(428,1000)],2)
+_red=(PLATE[...,0]-PLATE[...,1]>55)&(PLATE[...,0]>105)&(ARCH>0.5)
+_n,_lab,_st,_=cv2.connectedComponentsWithStats(_red.astype(np.uint8),8); _hk=(_lab==1+_st[1:,4].argmax()).astype(np.uint8)
+_cn,_=cv2.findContours(cv2.morphologyEx(_hk,cv2.MORPH_CLOSE,np.ones((15,15),np.uint8)),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+HEART_M=np.zeros((H,W),np.uint8); cv2.drawContours(HEART_M,_cn,-1,1,-1); HEART_M=cv2.GaussianBlur(HEART_M.astype(np.float32),(0,0),1.5)
+def heart(img,s):
+    A=cv2.getRotationMatrix2D(HEART_C,0,s); h=cv2.warpAffine(PLATE,A,(W,H),flags=cv2.INTER_CUBIC)
+    m=cv2.warpAffine(HEART_M,A,(W,H))*ARCH
+    return put(img,h,m)
+
+# ---- guards: each one's figure, cut from its pose against an inpainted background, sinks behind its battlement
+G_BOX=[(328,846,452,967),(448,896,604,1012),(584,846,708,967)]     # above each battlement's top
+def _gbg(src):
+    m=np.zeros((H,W),np.uint8)
+    for x0,y0,x1,y1 in G_BOX: m[y0:y1,x0:x1]=1
+    return cv2.inpaint(src.clip(0,255).astype(np.uint8),m,9,cv2.INPAINT_TELEA).astype(np.float32)
+G_BG=_gbg(PLATE)
+def _figure(S,box):
+    """The guard alone: where its pose differs strongly from the inpainted box, the largest piece, holes filled."""
+    x0,y0,x1,y1=box; d=np.abs(S-G_BG).mean(2)[y0:y1,x0:x1]
+    m=(d>26).astype(np.uint8); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))
+    n,lab,st,_=cv2.connectedComponentsWithStats(m,8); m=(lab==1+st[1:,4].argmax()).astype(np.uint8)
+    cn,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE); m=np.zeros_like(m); cv2.drawContours(m,cn,-1,1,-1)
+    out=np.zeros((H,W),np.float32); out[y0:y1,x0:x1]=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.0); return out
+FIG={(k,p):_figure({'stand':PLATE,'lunge':F[7]}[p],b) for k,b in enumerate(G_BOX) for p in ('stand','lunge')}
+def guards(img,state):
+    for k,((pose,d),(x0,y0,x1,y1)) in enumerate(zip(state,G_BOX)):
+        S={'stand':PLATE,'lunge':F[7]}[pose]
+        if pose=='lunge': img=put(img,F[7],Z_GUARD[k])
+        if d<0.5: continue
+        fg=FIG[(k,pose)]; box=np.zeros((H,W),np.float32); box[y0:y1,x0:x1]=1
+        img=put(img,G_BG,cv2.GaussianBlur(cv2.dilate((fg>0.1).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(0,0),1.2))  # only where it stood
+        A=np.float32([[1,0,0],[0,1,d]]); img=put(img,cv2.warpAffine(S,A,(W,H)),cv2.warpAffine(fg,A,(W,H))*box)   # clipped by the battlement
+    return img
+
+# ---- flags: the streaming ones painted in frames 5 and 7
+Z_FLAGS=rect(322,680,402,728,3)+rect(596,684,678,728,3)
+def flags(img,which): return img if which=='still' else put(img,F[which],Z_FLAGS)
+
+# ---- the horns' blast: soft warm puffs out of both mouths, along each horn's axis
+HORNS=[((95,478),(-0.62,-0.78)),((848,480),(0.52,-0.85))]
+def puff(img,t):
+    if t is None: return img
+    out=img
+    for (mx,my),(dx,dy) in HORNS:
+        for k in range(3):
+            tk=t*1.25-0.18*k
+            if not 0<tk<1: continue
+            r=22+85*tk; cx,cy=mx+dx*190*tk**0.8,my+dy*190*tk**0.8
+            a=np.exp(-(((xx-cx)**2+(yy-cy)**2)/(2*r*r)))*0.75*(1-tk)**1.1
+            out=out*(1-a[...,None])+np.array([246,232,200],np.float32)*a[...,None]
+    return out

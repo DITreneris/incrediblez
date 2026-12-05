@@ -60,3 +60,11 @@ Open: title, whether the spider is blown off or walks back, face edits (all 16 f
 - The finger spider grown to 1.4x and toned to hang_2's colour: leg span 112 = hang_2's. Still a different animal (thin legs, small soft body), so asked for the same spider on the finger.
 - Finger edits `finger_1..6` (of hang_2): the striped spider in 6, 4, 5, 3 stands farther along the finger each time, legs different: a four-pose walk toward the hand, scaled 0.7 (leg span about 110). `finger_1` is a spotted spider, `finger_2` sits on the knuckle and changed the hand.
 - Open: hang_2 is smooth and spotted, the walking set hairy and striped, and its body is half their size. Asked for the striped spider hanging (an edit of finger_6); fallback is hang_2 at 1.5x, toned.
+
+## Motion v1 (strips only, `src/timeline.py`, `src/frame.py`, `src/strips.py`)
+
+- Spider: `hangS_2` picked (dark, hairy, striped like the walker); `hangS_1` too light. Walk on three poses (finger_6, 4, 5), switched every 3 frames, 905 to 800 px along the finger by 150; `finger_3` crosses the robe's edge and cannot be cut. Blown off spinning to the right 150-165; hanging spider lowered 182-213 on drawn silk, lands at 214 (one-frame switch to the walking pose), silk thins by 222.
+- Bell kicked on every beat 12-147, swings harder as the alarm grows, dead by frame 0. Bellows pump on the beats, slam at 150. Heart beats (twice a beat in the alarm) and swells 13 % inside the arch (its own red cut). Jar drains in six steps 60-148, refills 180-212. Flags stream from frames 5 and 7. Puffs from both horns 150-168.
+- Faces: terror, right 150-171, relief 172-201, up 202-215.
+- Guards: lunge 45-49, stand at 180. Ducking is OFF: a cut and inpaint behind each guard showed a smear. Needs a painted 'hiding' pose.
+- Fixed on the way: the swollen heart dragged the pipes (now cut by its red); a second spear tip stuck up into the heart (the lunge zone now covers the standing spear); the walkers carried the edits' finger edge and a streak of robe (cut above the finger, capped above the body); hanging spider stopped 20 px above the finger.
