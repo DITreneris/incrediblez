@@ -26,17 +26,41 @@ def _edit(name,z):
     return E*(P[ring].mean(0)/E[ring].mean(0))
 Z_LIMP =zone([(572,640),(1000,640),(1000,1010),(905,1262),(690,1262),(600,1090),(430,1075),(430,905),(572,880)],7)
 Z_GLARE=zone([(76,696),(604,696),(604,872),(470,905),(330,992),(76,992)],6)
-LIMP=_edit('limp_3',Z_LIMP); GLARE=_edit('glare_3',Z_GLARE)
+LIMP={k:_edit(f'limp_{k}',Z_LIMP) for k in (1,2,3)}; GLARE=_edit('glare_3',Z_GLARE)
+# the singer's eye: three edits (src/reg_feat.py: they came back re-cropped); the wince takes the brow as well
+Z_WINCE=zone([(652,292),(805,292),(836,400),(806,486),(672,486),(642,400)],8)
+Z_EYE  =zone([(657,345),(790,345),(802,452),(672,457)],6)
+EYES={1:(_edit('eye_wince',Z_WINCE),Z_WINCE),2:(_edit('eye_down',Z_EYE),Z_EYE),3:(_edit('eye_side',Z_EYE),Z_EYE)}
+# the two strings in the larynx (y 1143 and 1164, x 407-522): bowed up and down by a few px
+_sx=np.clip(np.sin(np.pi*(xx-405)/(524-405)),0,None)*((xx>405)&(xx<524))
+S_DY=_sx*(np.exp(-((yy-1143)/9.0)**2)-np.exp(-((yy-1164)/9.0)**2))
+def strings(img,a,amp=3.2):
+    if abs(a)<1e-3: return img
+    return cv2.remap(img,xx,(yy-amp*a*S_DY).astype(np.float32),cv2.INTER_LINEAR)
+# a note: an eighth note in dark ink, its head at (x, y); broken: the stem and flag come away
+def note(img,x,y,alpha,tilt,broken=0,k=1.25):
+    S=4; m=np.zeros((H,W),np.uint8); c,s_=np.cos(np.radians(tilt)),np.sin(np.radians(tilt))
+    def P_(dx,dy,ox=0.0,oy=0.0): return (int((x+ox+k*(dx*c-dy*s_))*2**S),int((y+oy+k*(dx*s_+dy*c))*2**S))
+    cv2.ellipse(m,P_(0,0),(int(9.5*k*2**S),int(6.6*k*2**S)),tilt-22,0,360,255,-1,cv2.LINE_AA,S)
+    ox,oy=((14.0,-10.0) if broken else (0.0,0.0))
+    cv2.line(m,P_(8,-2,ox,oy),P_(8,-36,ox,oy),255,max(2,int(2.6*k)),cv2.LINE_AA,S)
+    cv2.fillPoly(m,[np.array([P_(8,-36,ox,oy),P_(22,-24,ox,oy),P_(20,-14,ox,oy),P_(17,-24,ox,oy),P_(8,-28,ox,oy)],np.int32)],255,cv2.LINE_AA,S)
+    a=(m.astype(np.float32)/255*alpha)[...,None]
+    glow=cv2.GaussianBlur(m.astype(np.float32)/255,(0,0),4)[...,None]*0.25*alpha       # a pale halo so it reads on the dark mouth and the wall
+    img=img+(255-img)*glow*0.5
+    return img*(1-a)+np.array([26,16,10],np.float32)*a
 
 # ---- the bellows: the two pleated sides pressed in toward the box, the rim and the wall left alone
-BOX_L,BOX_R=362.0,562.0; RIM_L,RIM_R=58.0,800.0; BRD_L,BRD_R=118.0,738.0; BY0,BY1=1262.0,1688.0; SQUEEZE=26.0
+BOX_L,BOX_R=362.0,562.0; RIM_L,RIM_R=58.0,800.0; BRD_L,BRD_R=118.0,738.0; BY0,BY1=1262.0,1688.0; SQUEEZE=36.0
 def _tent(x,a,b,c): return np.clip(np.minimum((x-a)/(b-a),(c-x)/(c-b)),0,1)
 _sy=np.clip(np.minimum((yy-BY0)/90,(BY1-yy)/60),0,1); _sy=_sy*_sy*(3-2*_sy)
 B_DX=(_tent(xx,RIM_L,BRD_L,BOX_L)-_tent(xx,BOX_R,BRD_R,RIM_R))*_sy       # +1: pushed right (left side), -1: left
+PIPE=5.0                                    # the box and its pipe lift a little as the sides press in
+B_DY=_tent(xx,350.0,460.0,575.0)**0.5*np.clip(np.minimum((yy-1215)/60,(1668-yy)/40),0,1)
 def bellows(img,e):
     """e in 0..1: 0 as painted (full), 1 squeezed."""
     if e<=1e-3: return img
-    return cv2.remap(img,(xx-SQUEEZE*e*B_DX).astype(np.float32),yy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+    return cv2.remap(img,(xx-SQUEEZE*e*B_DX).astype(np.float32),(yy+PIPE*e*B_DY).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
 
 # ---- the baton in the air: a tapered ivory stick, its middle at (x, y), the tip toward `deg`
 STICK=128.0

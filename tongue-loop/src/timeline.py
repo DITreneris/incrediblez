@@ -142,9 +142,65 @@ def breath(c):
 def operator(c):
     """the man by the brain: the source frame of his lever (1 at rest; 2-6 the pull, frames 3-4 fully over)."""
     c = wrap(c); t = c - (PULL - 1)
-    if t < 0 or t >= 9: return 1
+    if t < 0 or t >= 9: return tap(c)
     return [2, 3, 4, 4, 4, 4, 4, 5, 6][int(t)]
 
+
+
+# ---- v2: the eye, the larynx strings, the limp tongue's wobble, the notes
+EYE_WINCE, EYE_DOWN, EYE_SIDE = 1, 2, 3
+def eye(c):
+    """the singer's eye (Gemini edits, one-frame switches): shut in a wince at the hit (214-220), down at his own
+    tongue through the silence (220-38), a guilty look at the viewer (38-48), then up again as the gasp starts."""
+    c = wrap(c)
+    if HIT <= c < HIT + 6: return EYE_WINCE
+    if c >= HIT + 6 or c < 38: return EYE_DOWN
+    if c < GASP0: return EYE_SIDE
+    return 0
+
+
+def strings(c):
+    """the two strings in the larynx: -1..1, flipping every frame while the band plays, still in the silence."""
+    c = wrap(c)
+    if band(c) != 0: return 0.0
+    return float(np.cos(np.pi * c)) * min(1.0, (c - GLARE1) / 4.0)
+
+
+def wobble(c):
+    """which limp tongue (Gemini limp_1..3) hangs out: it swings twice as it falls, then rests on limp_3."""
+    t = (wrap(c) - HIT) % N
+    if t < 4: return 2            # the longest: it overshoots
+    if t < 7: return 1
+    if t < 10: return 2
+    return 3
+
+
+def tap(c):
+    """the operator beats the bar: a short press on the first beat of bars 3, 4 and 5 (frames 2..6 of the sources)."""
+    c = wrap(c)
+    for t0 in (90, 135, 180):
+        t = c - (t0 - 1)
+        if 0 <= t < 5: return [2, 3, 4, 5, 6][int(t)]
+    return 1
+
+
+NOTE_FROM = (938.0, 792.0); NOTE_TO = (1042.0, 560.0); NOTE_LIFE = 20.0
+def notes(c):
+    """a note leaves the lips on every low and floats up past the nose: (x, y, alpha, tilt, broken).
+    The one at the hit breaks: it drops and spins. None is born in the silence."""
+    c = wrap(c); out = []
+    for i, (t0, _) in enumerate(LOWS):
+        t = (c - t0) % N
+        if t0 == HIT:
+            if t < 24:
+                out.append((NOTE_FROM[0] + 3.2 * t, NOTE_FROM[1] - 60 * (t / 6.0) + 0.9 * t * t, 1 - ss((t - 16) / 8), 25.0 * t, 1))
+            continue
+        if t < NOTE_LIFE:
+            u = t / NOTE_LIFE; side = 1 if i % 2 else -1
+            x = NOTE_FROM[0] + (NOTE_TO[0] - NOTE_FROM[0]) * u + 9 * side * np.sin(np.pi * u * 2)
+            y = NOTE_FROM[1] + (NOTE_TO[1] - NOTE_FROM[1]) * (1 - (1 - u) ** 1.6)
+            out.append((float(x), float(y), float(min(1, u * 5) * (1 - ss((u - 0.6) / 0.4))), 8.0 * side, 0))
+    return out
 
 CHANNELS = [("held", held), ("angle", angle), ("breath (frac)", lambda c: np.cos(2 * np.pi * breath(c))),
             ("flight on", lambda c: flight(c)[3])]
@@ -181,13 +237,21 @@ def check():
     if any(d <= DEEP + 5 for t, d in LOWS[:-1]): bad.append("a stroke before the last reaches the lip")
     if pose(HIT) != 7: bad.append("the last stroke does not use frame 7")
     if pose(CATCH) != 1: bad.append("the catch is not frame 1")
+    # v2: no note is born in the silence; the eye is on the viewer before the lever, up again with the gasp
+    for c in np.arange(HIT + 30, HIT + (GLARE1 - HIT) % N, 0.5):
+        if notes(c): bad.append("a note in the silence at %.1f" % (c % N)); break
+    if not notes(HIT + 1) or notes(HIT + 1)[-1][4] != 1 and not any(n[4] for n in notes(HIT + 1)): bad.append("no broken note at the hit")
+    if eye(HIT) != EYE_WINCE or eye(0) != EYE_DOWN or eye(PULL - 1) != EYE_SIDE or eye(CATCH) != 0: bad.append("the eye's cues are off")
+    if strings(30) != 0 or abs(strings(100)) < 0.99: bad.append("the strings do not follow the band")
     # the phone floor (rules: 8 px at 270 wide)
     tip = lambda ang: np.array(PIVOT) + VISIBLE * np.array([np.cos(np.radians(ang)), -np.sin(np.radians(ang))])
     parts = [("baton tip, beat strokes", float(np.linalg.norm(tip(TOP) - tip(49.6)))),
              ("baton tip, bar 5 strokes", float(np.linalg.norm(tip(TOP) - tip(38.3)))),
              ("baton tip, the last stroke", float(np.linalg.norm(tip(TOP) - tip(DEEP)))),
              ("baton out to the hover", float(np.hypot(HOVER[0] - PIVOT[0], HOVER[1] - PIVOT[1]))),
-             ("tongue falling out (grip to limp tip 810,1170)", float(np.hypot(810 - 700, 1170 - 900)))]
+             ("tongue falling out (grip to limp tip 810,1170)", float(np.hypot(810 - 700, 1170 - 900))),
+             ("a note's rise", float(np.hypot(NOTE_TO[0] - NOTE_FROM[0], NOTE_TO[1] - NOTE_FROM[1]))),
+             ("the bellows' sides (36 px each)", 36.0)]
     lines, small = feed_report(parts, 1080)
     for s in small: bad.append("under the phone floor: %s" % s)
     return bad, lines

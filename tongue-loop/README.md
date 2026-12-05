@@ -61,3 +61,21 @@ Left open on purpose: the singer's eye glancing down at his own mouth during the
   one-frame pose changes. Near-still 53 of 225, bars 21 / 15 / 13 / 1 / 3. Mean step per bar 0.13 / 0.26 / 0.22 /
   0.33 / 0.39.
 - Boards: `v1_frame0_1080.png`, `v1_frame0_phone.jpg`, `v1_gag_strip.jpg`, `strip_bar1..5_v1.jpg`.
+
+## Motion v2 (5 Dec): the eye and the cheap motion (second grill)
+
+| Decision | Pick |
+|---|---|
+| The eye | 3 Gemini edits of frame 1: shut in a wince at the hit (214-220), down at his own tongue (220-38), at the viewer (38-48), up again with the gasp |
+| Larynx strings | Bowed +-3 px, flipping each frame while the band plays; still in the silence |
+| The limp tongue | Swings between limp_2, limp_1, limp_2 and rests on limp_3 (215-224) |
+| The operator | Taps his lever on the first beat of bars 3, 4, 5; the big pull stays at 45 |
+| Bellows | 36 px a side (9 px at phone width; 40 kinked the boards); the box and pipe lift 5 px |
+| Notes | An eighth note leaves the lips on every low and floats up past the nose; the one at the hit breaks and drops; none in the silence |
+
+- The eye edits came back re-cropped (one 2:3): `src/reg_feat.py` registers by SIFT + RANSAC similarity, then ECC.
+  The wince takes the brow and the wrinkles (a larger zone); the two glances only the eye.
+- Audit: join 0.28; near-still 23 of 225 (v1 53), bars 12 / 8 / 2 / 1 / 0; mean step per bar 0.18 / 0.37 / 0.37 /
+  0.50 / 0.67. Largest steps are the gag's own one-frame changes: 2.11 (217, the tongue swinging), 1.96 (214, the
+  hit), 1.57 (220, the eye opening downward), 1.42 (59, the catch). Title box: no change above 1 level.
+- Boards: `v2_frame0_1080.png`, `v2_gag_strip.jpg`, `v2_phone.jpg`.

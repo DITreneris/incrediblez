@@ -18,10 +18,16 @@ def frame(c):
     if T.held(c):
         k=T.pose(c)
         if k!=1: img=L.put(img,L.F[k],L.Z_MOUTH)
-    else: img=L.put(img,L.LIMP,L.Z_LIMP)
+    else: img=L.put(img,L.LIMP[T.wobble(c)],L.Z_LIMP)
+    # the eye, the larynx strings
+    e=T.eye(c)
+    if e: img=L.put(img,*L.EYES[e])
+    img=L.strings(img,T.strings(c))
     # the bellows
     img=L.bellows(img,0.5-0.5*np.cos(2*np.pi*T.breath(c)))
     # the baton in the air: one crisp stick (three sub-samples read as three batons)
     x,y,a,on=T.flight(c)
     if on: img=L.stick(img,x,y,a)
-    return L.finish(img)
+    img=L.finish(img)
+    for nx,ny,na,nt,nb in T.notes(c): img=L.note(img,nx,ny,na,nt,nb)
+    return np.clip(img,0,255)
