@@ -21,6 +21,7 @@ Most frames are drawn from code and most sounds are synthesized. Posted cuts sta
 | [`tiger-dragon-loop/`](tiger-dragon-loop/) | **Tiger & Dragon** | 6 s | Source |
 | [`walk-loop/`](walk-loop/) | **Walk** | — | Plan only |
 | [`smoking-loop/`](smoking-loop/) | **Last One.** | 7.5 s | Source |
+| [`hear-loop/`](hear-loop/) | **Did You Hear?** | 7.5 s | Source |
 
 ## Where to look
 
@@ -38,6 +39,7 @@ Most frames are drawn from code and most sounds are synthesized. Posted cuts sta
 | Lullaby | [`docs/youtube-lullaby-en.md`](docs/youtube-lullaby-en.md) |
 | Last One. | [`docs/youtube-last-one-en.md`](docs/youtube-last-one-en.md) |
 | Sweet Tooth | [`docs/youtube-sweet-tooth-en.md`](docs/youtube-sweet-tooth-en.md) |
+| Did You Hear? | [`docs/youtube-did-you-hear-en.md`](docs/youtube-did-you-hear-en.md) |
 
 ## Quick start
 
