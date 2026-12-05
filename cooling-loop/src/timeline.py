@@ -25,9 +25,14 @@ def pose(c):
     if c<66: return 9
     if c<69: return 'r2'
     if c<72: return 'r4'
-    if c<DUST_END: return 'd2' if any(a<=c<a+5 for a in CLAPS) else 'd3'
+    if c<DUST_END: return 'd2'                         # one drawing for his whole body; only his top hand moves (rub)
     return 1                                            # he sees the flood: the grin goes
-CLAPS=(76,85,94); DUST_END=102                          # three claps; he grins until the beads are plainly out
+CLAPS=(75,84,93); DUST_END=102                          # three brushes; he grins until the beads are plainly out
+def rub(c):
+    """px his top hand slides along his palm: out and back, three strokes, each a little smaller"""
+    if not (72<=c<DUST_END): return 0.0
+    k=[i for i,a in enumerate(CLAPS) if c>=a-3]; i=k[-1] if k else 0; u=(c-(CLAPS[i]-3))/9.0
+    return float(14*(0.85**i)*np.sin(np.pi*np.clip(u,0,1))) if u<=1 else 0.0
 # ---- the red cylinder pumps: faster as the heat builds, dead after the lever dumps the pressure, idling again by the end
 def _pump_rate(c):
     if 158<=c<172: return 0.0                           # the machine stops while the eye is squeezed

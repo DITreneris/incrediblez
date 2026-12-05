@@ -12,7 +12,7 @@ then every outlet on the scalp, and one drop runs all the way down into his eye.
 | 0–1.5 s | the sun warms the scalp; the red cylinder pumps faster and glows brighter on each stroke (the alarm) |
 | 0.27–1.5 s | the foreman's hand comes down on the knob (source 02, 3 frames), he braces (05), then leans on a lever that fights back for 0.7 s, shaking (a Gemini in-between) |
 | 1.53 s | the lever lands: the piston jumps, one valve stem lifts, one bead swells right above it |
-| 2.2–2.9 s | he lets go, the lever springs back (two Gemini in-betweens), and he dusts off his hands, three claps, grinning (two Gemini edits) until the flood is plainly out at 3.4 s; then the grin goes |
+| 2.2–2.9 s | he lets go, the lever springs back (two Gemini in-betweens), and he dusts off his hands: one Gemini drawing for his whole body, his top hand brushing along his palm three times with a puff of dust, grinning until the flood is plainly out at 3.4 s; then the grin goes |
 | 2.67–3.2 s | the valve bank opens in four groups, left to right; beads appear above each group, each in its own time |
 | 3.5–4.2 s | every bead fills and sags; two merge into one drop |
 | 3.9–5.2 s | it runs down past the window, catches under the brow (the hairs lie over it), slides along the brow leaving droplets, touches the lashes with the eye still open |
@@ -70,8 +70,8 @@ Still open: after the dusting his hand goes back over the knob (pose 01), which 
   remap, glow above and rod below stretch; 11 px, eight strokes a loop, faster as the heat builds, dead after the lever
   and while the eye is shut), and the reach, brace and strained push start at 0.27 s.
 - **2.0–3.0 s had five drawings in a second** with a grin that came and went in one frame, a 15-frame frozen dusting
-  pose and a return to "ready" before any bead showed. Now the dusting alternates two frames (three claps), only his
-  head, chest and arms change, the lever is one drawing throughout, and the grin holds until the beads are out.
+  pose and a return to "ready" before any bead showed. Now one drawing holds his whole body and only his top hand and
+  forearm move (an alternation of two Gemini frames was tried and looked glued: their shoulders and lever differ), the lever is one drawing throughout, and the grin holds until the beads are out.
 - The first bead glints as it pops; the panting no longer squeezes his neck (0.6 % extra, was 1.3 %).
 
 ## Checks

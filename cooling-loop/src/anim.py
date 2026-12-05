@@ -69,6 +69,10 @@ def breathe(o,c):
 _fig=np.zeros((H,W),np.uint8); cv2.ellipse(_fig,(445,647),(44,25),-8,0,360,1,-1); cv2.ellipse(_fig,(455,695),(36,48),0,0,360,1,-1)
 _ring=cv2.dilate(_fig,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)))
 CAPAIR=(sm(_ring,6)*(1-sm(_fig,1.5))*np.clip((735-yy)/30,0,1))[...,None]
+# his top (right) hand and forearm in the dusting drawing: weight 1 at the fingers, 0 at the elbow
+_t=np.clip(((xx-420)*0.92+(yy-800)*-0.40)/105.0,0,1)
+_d=np.abs((xx-420)*0.40+(yy-800)*0.92)
+RUBW=(sm((_d<26)&(_t>0)&(_t<1.12)&(yy<784+0.2*(xx-470)),3)*_t**1.3).astype(np.float32)
 HEADM=sm(((xx-440)/58.0)**2+((yy-655)/66.0)**2<1,5)[...,None]; NECK=(452.,716.)
 def nod(o,deg):
     if abs(deg)<0.05: return o
@@ -92,6 +96,14 @@ def frame(c):
     if T.pose(c) in (1,'d2','d3') and 66<=c<106:                       # the towel comes down over two frames, not one
         k_=1.0 if c<104 else 0.0; o=o*(1-WIPER*k_)+R.KEYS[9]*WIPER*k_      # a hard swap: the two-frame fade read as a ghost (mute test 2)
     o=breathe(o,c)
+    rb=T.rub(c)
+    if rb>0:                                              # the top hand brushes along the open palm; the forearm follows, the elbow stays
+        dx,dy=rb*RUBW*0.96,-rb*RUBW*0.30
+        o=cv2.remap(o.astype(np.float32),(xx-dx).astype(np.float32),(yy-dy).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+        if rb>9:                                          # a puff of dust off the end of the stroke
+            pf=np.random.default_rng(int(c)).normal(0,1,(H,W)).astype(np.float32)
+            dm=np.exp(-(((xx-548-rb)/22.0)**2+((yy-752)/16.0)**2))*(pf>2.2)
+            o=o+np.array([235,225,205],np.float32)*sm(dm,0.8)[...,None]*0.9
     # (a dark halo round the cap was tried here and read as an aureole: removed)
     o=nod(o,T.nod(c))
     ts=T.towel_sweat(c)
