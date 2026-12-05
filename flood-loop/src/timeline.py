@@ -97,7 +97,7 @@ def lever(c):
     """the float lever's painted state: 0 up (frame 14), 1 half (frame 5), 2 down (frame 8). It drops as the dome
     fills and rises when the flood has drained it."""
     c = wrap(c)
-    if 198 <= c < 204 or 40 <= c < 46: return 1
+    if 198 <= c < 204 or 40 <= c < 46 or 207 <= c < 209: return 1   # 207: it bounces once off its stop
     if c >= 204 or c < 40: return 2
     return 0
 
@@ -105,7 +105,9 @@ def lever(c):
 def tube(c):
     """the water's top in the glass tube (y): the pump fills it, the flood drains it."""
     c = wrap(c)
-    if 160 <= c < 200: return TUBE_EMPTY + (TUBE_FULL - TUBE_EMPTY) * ss((c - 160) / 40)
+    if 160 <= c < 200:                  # ten strokes of 4 frames: a gulp on each, a pause between
+        k, f = divmod(c - 160, 4); u = (k + ss(min(f / 2.5, 1))) / 10
+        return TUBE_EMPTY + (TUBE_FULL - TUBE_EMPTY) * u
     if 200 <= c < T_FRONT0: return TUBE_FULL
     s = _since(c, T_FRONT0)
     if s <= 50: return TUBE_FULL + (TUBE_EMPTY - TUBE_FULL) * ss(s / 50)
@@ -123,7 +125,7 @@ def pump(c):
 
 
 SCOOP, BAIL = 101, 102         # pose codes for the two edits
-BAIL0, BAIL1 = 90, 130        # beats 90, 105, 120: scoop on the beat, the water runs out on the half beat
+BAIL0, BAIL_UP, BAIL1 = 90, 105, 130   # he pushes the mug in on 90, lifts it on 105: it all runs back out by 130
 
 
 def cavalier(c):
@@ -131,10 +133,18 @@ def cavalier(c):
     'scoop' (Gemini scoop_3, the mug pushed into the basin) and 'bail' (bail_2, it runs back out), three times."""
     c = wrap(c)
     if BAIL0 <= c < BAIL1:
-        return SCOOP if int((c - BAIL0) // 7.5) % 2 == 0 else BAIL
+        return SCOOP if c < BAIL_UP else BAIL
     if 130 <= c < 135 or 151 <= c < 156: return 6
     if 135 <= c < 151: return 7 if int((c - 135) // 3) % 2 == 0 else 8
     return 14
+
+
+def bail_flow(c):
+    """the water leaving his mug after the lift (0..1): the stream over the lip dies first, the holes drip on."""
+    c = wrap(c)
+    if not BAIL_UP <= c < BAIL1: return 0.0, 0.0
+    u = c - BAIL_UP
+    return 1 - ss((u - 7) / 10), 1 - ss((u - 14) / 11)
 
 
 def stagger(c):
@@ -197,9 +207,9 @@ def slosh(c):
     """the basin's surface: waves in px, big under the gush, dying through bar 2, a small swell on each tear."""
     c = wrap(c)
     if gush(c) > 0.5: a = 5.0
-    elif c >= T_OPEN: a = 1.2 + 3.8 * ss((c - T_OPEN) / (T_FRONT1 - T_OPEN))
-    elif c < 100: a = 1.2 + 3.8 * math.exp(-(c - T_STOP) / 18.0) if c >= T_STOP else 5.0
-    else: a = 1.2
+    elif c >= T_OPEN: a = 2.0 + 3.0 * ss((c - T_OPEN) / (T_FRONT1 - T_OPEN))
+    elif c < 100: a = 2.0 + 3.0 * math.exp(-(c - T_STOP) / 18.0) if c >= T_STOP else 5.0
+    else: a = 2.0
     for t0 in range(75, 206, BEAT):
         if 0 <= c - (t0 + 9) < 15: a += 1.5 * (1 - (c - t0 - 9) / 15)
     return a
@@ -216,13 +226,43 @@ def basin(c):
     return 0.0
 
 
+def bubbles(c):
+    """air in the tube while the pump chugs: (y,) of each bubble, rising 18 px a frame from the pump to the level."""
+    c = wrap(c); out = []
+    if 160 <= c < 202:
+        for t0 in range(160, 200, 2):
+            y = 990 - 18 * (c - t0)
+            if 0 <= c - t0 and y > tube(c) + 4: out.append((929 + 6 * ((t0 // 2) % 3 - 1), y, 3.0 - ((t0 // 2) % 2)))
+    return out
+
+
+def thin_drops(c):
+    """the stream after the stop breaks up: drops from the shutters every 3 frames while it thins (44-70)."""
+    c = wrap(c); out = []
+    for t0 in range(44, 70, 3):
+        u = (c - t0) / 8.0
+        if 0 <= u <= 1:
+            for x, y0 in TEAR_TIP: out.append((x + 4, EYE_Y + 20 + (WATER_Y - EYE_Y - 20) * u * u, 5.0))
+    return out
+
+
 def bead(c):
     """before the shutters lift, a drop swells under each one (204-212): the flood is announced, not switched on."""
     c = wrap(c)
     if 204 <= c < T_FRONT0: return 2.5 + 7.5 * ss((c - 204) / (T_FRONT0 - 204))
     return 0.0
 
-CHANNELS = [("slosh", slosh), ("bead", bead), ("basin", basin), ("gush", gush), ("thin", thin), ("splash8", lambda c: splash(c)[0]), ("splash9", lambda c: splash(c)[1]),
+
+GLANCE, BLINK = 201, 202       # the noble's eye edits: eye_5 (down at the cavalier), eye_3 (closed)
+def gaze(c):
+    """the noble watches the bail: he looks down as the mug comes up full (107), at it all running out, blinks
+    once (121-124) and looks ahead again. One-frame switches, never a crossfade of two irises."""
+    c = wrap(c)
+    if 107 <= c < 121: return GLANCE
+    if 121 <= c < 124: return BLINK
+    return 0
+
+CHANNELS = [("slosh", slosh), ("gaze", gaze), ("bead", bead), ("basin", basin), ("gush", gush), ("thin", thin), ("splash8", lambda c: splash(c)[0]), ("splash9", lambda c: splash(c)[1]),
             ("shutters", shutters), ("lever", lever), ("tube", tube), ("pump", pump), ("cavalier", cavalier),
             ("stagger", stagger), ("sniff", sniff)]
 

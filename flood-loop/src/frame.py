@@ -24,7 +24,9 @@ GUSH=[(F,GENV,w) for F,_,w in GUSH]        # one shape for both: frame 7's strea
 # the front is a rounded tongue, not a cut: lower in the middle of each stream
 FRONT_DROP=np.minimum(((xx-T.TEAR_TIP[0][0]-8)/55)**2,((xx-T.TEAR_TIP[1][0]-8)/55)**2)*38
 _w8=GUSH[1][2]; HI=cv2.GaussianBlur(_w8,(0,0),0.8)   # the glints, which travel down the stream
-THIN=_alpha(9,L.Z_FALL,10,10)
+THIN=[]                                 # the thinning stream, by its look as well (frames 9 and 10)
+for _k in (9,10):
+    _w,_e=_water(_k,L.Z_FALL); THIN.append((L.R[_k]*np.sqrt(P[_e>0.5].mean(0)/L.R[_k][_e>0.5].mean(0)),_e,_w))
 def _foam(k):
     F=np.clip(L.R[k],0,255).astype(np.uint8); hsv=cv2.cvtColor(F,cv2.COLOR_RGB2HSV).astype(np.float32)
     w=np.clip((80-hsv[...,1])/30,0,1)*np.clip((hsv[...,2]-120)/40,0,1)*L.Z_BASIN
@@ -40,7 +42,11 @@ for _x in (381,681):
     _h=_h*(1-_m)+np.roll(_h,48,axis=1)*_m
 HIGHW=(_h*np.sqrt(P[_hz>0.5].mean(0)/_h[_hz>0.5].mean(0)),_hz)
 EYES8=_alpha(8,L.Z_EYES,8,8)
-LEV={k:_alpha(k,L.Z_LEVER,8,8) for k in (5,8)}
+LEVZ=L.zone([(492,196),(570,196),(770,214),(852,214),(850,322),(806,392),(712,340),(568,282),(492,282)],5)
+def _lever(k):                 # a one-frame swap of the wedge both arms sweep: no half-transparent arm left behind
+    F=L.R[k]*(P[LEVZ>0.5].mean(0)/L.R[k][LEVZ>0.5].mean(0))
+    return F,LEVZ
+LEV={k:_lever(k) for k in (5,8)}
 PUMPZ=L.zone([(860,1000),(1010,1000),(1010,1290),(860,1290)],4)
 PUMPS={k:_alpha(k,PUMPZ,8,8) for k in (3,6,13)}
 MANZ=L.zone([(50,880),(282,880),(282,1215),(50,1215)],5)
@@ -54,6 +60,14 @@ def _alpha_img(F,z,thr=9.0,soft=10.0):
 BENT={T.SCOOP:_alpha_img(np.load('build/scoop_3_reg.npy'),BAILZ),
       T.BAIL:_alpha_img(np.load('build/bail_2_reg.npy'),BAILZ)}
 TUBEZ=L.zone([(900,600),(940,600),(940,990),(900,990)],1.5)
+# the noble's eyes: only the openings under the shutters (Gemini redrew the shutters themselves)
+EYEOPEN=np.clip(np.maximum(1.15-np.sqrt(((xx-428)/64)**2+((yy-697)/17)**2),1.15-np.sqrt(((xx-636)/58)**2+((yy-697)/17)**2))*4,0,1)
+EYEOPEN=cv2.GaussianBlur(EYEOPEN.astype(np.float32),(0,0),1.5)
+def _eyes(n):
+    F=np.load(f'build/{n}_reg.npy'); ring=(EYEOPEN>0.05)&(EYEOPEN<0.6)
+    return F*(P[ring].mean(0)/F[ring].mean(0)),EYEOPEN
+EYEPOSE={T.GLANCE:_eyes('eye_5'),T.BLINK:_eyes('eye_3')}
+TUBEIN=L.zone([(915,600),(942,600),(942,990),(915,990)],1.0)   # the glass's inside, for the meniscus
 GLASS8=L.R[8]*(P[TUBEZ>0.5].mean(0)/L.R[8][TUBEZ>0.5].mean(0))
 
 def comp(img,F,a,k=1.0):
@@ -96,7 +110,8 @@ def slosh(img,c,a):
     moved=moved+(255-moved)*(0.10*a/5*glint*BWATER)[...,None]
     return img*(1-m)+moved*m
 
-BAIL_IN=(318,1226)                 # bail_2: the stream meets the water
+BAIL_IN=(316,1228)                 # bail_2: the stream meets the water
+LIPSTREAM=np.clip(L.zone([(296,1146),(334,1146),(334,1232),(296,1232)],3)-np.clip(1.2-np.sqrt(((xx-270)/34)**2+((yy-1178)/36)**2),0,1)*3,0,1)
 
 def frame(c):
     cw=T.wrap(c); img=P.copy()
@@ -109,11 +124,14 @@ def frame(c):
     if lvl<T.TUBE_EMPTY-1:
         m=(cv2.GaussianBlur((yy>lvl).astype(np.float32),(0,0),1.2)*TUBEZ)[...,None]
         img=img*(1-m)+GLASS8*m
-        men=(np.exp(-((yy-lvl)/1.6)**2)*TUBEZ)[...,None]*0.6
+        men=(np.exp(-((yy-lvl)/1.6)**2)*TUBEIN)[...,None]*0.6
         img=img*(1-men)+np.array([235,240,240],np.float32)*men
+    for x,y,r in T.bubbles(c): img=water_drop(img,x,y,r)
     # the shutters and the sniff
     sh=T.shutters(c)
     if sh>0: img=comp(img,*EYES8,sh)
+    gz=T.gaze(c)
+    if gz: img=comp(img,*EYEPOSE[gz])
     sn=T.sniff(c)
     if sn>0: img=L.sniff(img,sn)
     bd=T.bead(c)
@@ -129,7 +147,14 @@ def frame(c):
         hi=flowing(HI,cw,24.0)*GENV*band
         img=img+(255-img)*0.55*hi[...,None]
     th=T.thin(c)
-    if th>0: img=comp(img,*THIN,th)
+    if th>0:                                    # it flows, alternates its two shapes, and tapers from the top
+        k=int(cw/2.5)%2; w=(cw/2.5)%1.0
+        F=THIN[k][0]*(1-w)+THIN[1-k][0]*w; e=np.maximum(THIN[0][1],THIN[1][1])
+        top=T.EYE_Y+(T.BASIN_Y-T.EYE_Y)*(1-th)**1.5
+        cut=np.clip((yy-top)/12,0,1)
+        img=comp(img,F,e*cut*min(1,th*3))
+        img=img+(255-img)*(0.5*flowing(np.maximum(THIN[0][2],THIN[1][2]),cw,22.0)*e*cut*th)[...,None]
+    for x,y,r in T.thin_drops(c): img=water_drop(img,x,y,r)
     s8,s9=T.splash(c)
     if s8>0:
         k=int(cw/2.5)%3; w=(cw/2.5)%1.0
@@ -148,9 +173,18 @@ def frame(c):
     pose=T.cavalier(c)
     if pose in BENT: img=comp(img,*BENT[pose])
     elif pose!=14: img=comp(img,*MAN[pose])
-    if pose==T.BAIL:                     # where the water runs back in: rings every 3 frames
-        a=(cw-T.BAIL0)%7.5
-        for k in range(3): img=ripple(img,BAIL_IN[0],BAIL_IN[1],(a+2.5*k)%7.5)
+    if pose==T.BAIL:
+        lip,holes=T.bail_flow(c)
+        if lip<1: img=img*(1-((1-lip)*LIPSTREAM)[...,None])+P*((1-lip)*LIPSTREAM)[...,None]
+        for j in range(4):                       # beads running down the lip stream
+            u=((cw*0.22+j*0.25)%1.0)
+            if lip>0.2: img=water_drop(img,300+16*u,1152+76*u*u,3.0*lip+0.5)
+        if lip>0.1:
+            for k in range(3): img=ripple(img,BAIL_IN[0],BAIL_IN[1],((cw%6)+2*k)%6*2*lip)
+        for hx,ph,sp in ((244,0.1,0.34),(253,0.55,0.27),(262,0.3,0.38),(271,0.8,0.30),(280,0.45,0.33),(289,0.05,0.25)):
+            u=((cw*sp+ph)%1.0)                   # one drop per hole, each on its own clock
+            if holes>0.05 and (holes>0.45 or ph<0.35): img=water_drop(img,hx-3*u,1204+(hx-244)*0.12+26*u*u,0.9+1.3*holes)
+        if holes>0.05: img=ripple(img,265,1232,(cw%5)*1.6)
     st=T.stagger(c)
     if abs(st)>0.05:
         m=MANZ[...,None]; moved=cv2.remap(img,xx,(yy-st*np.clip((1210-yy)/200,0,1)).astype(np.float32),cv2.INTER_LINEAR)

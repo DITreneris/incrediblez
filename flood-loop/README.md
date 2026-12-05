@@ -98,3 +98,18 @@ small on a phone), the maker's plate, the sound.
 - Audit: join 0.90, largest step 1.21 (219). Near-still 143 of 225 (v1 153), bars 0 / 43 / 38 / 35 / 27; mean step
   per bar 0.72 / 0.12 / 0.15 / 0.15 / 0.30. The whole-frame measure barely sees an 84 px cavalier; the bail reads at
   phone size (`board/v2_bail_phone.jpg`) but the face and machine still rest through bars 2-4.
+
+## Motion v3 (5 Dec): second review ("kas koreliuoja")
+
+- One clear bail instead of three flickering ones: scoop 90-105, lift on 105, the water runs out over the lip and
+  through the holes (each hole its own clock), the lip stream dies first (112-122), the holes drip on to 130.
+- The noble watches it: Gemini eye edits from frame 14, only the openings under the shutters used (Gemini redrew
+  the shutters). eye_5 (down-left) 107-121, eye_3 (closed) 121-124, then ahead. One-frame switches.
+- The thinning stream after the stop is cut by its look (frames 9, 10), flows, tapers from the top and breaks into
+  drops (44-70); it was a still piece of frame 9 that faded ("plastic tubes").
+- The tube rises a gulp per pump stroke with bubbles; the float bounces once off its stop (207).
+- The lever states swap a whole wedge (both arms' sweep): the difference alpha left a half-transparent second arm.
+  The step at 45 dropped from 1.29 to 1.05; the largest step is the flood landing again (1.21 at 219).
+- Calm-water ripples doubled (2 px floor).
+- Audit: join 0.90; near-still 129 of 225 (v1 153, v2 143); mean step per bar 0.77 / 0.17 / 0.11 / 0.16 / 0.31.
+  Board `v3_bar3_phone.jpg`: the bail and the glance at 270 wide.
