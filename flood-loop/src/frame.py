@@ -32,12 +32,27 @@ def _foam(k):
     g=P[L.Z_BASIN>0.5].mean(0)/L.R[k][L.Z_BASIN>0.5].mean(0)
     return L.R[k]*np.sqrt(g),a
 SPL=[_foam(k) for k in (6,7,8)]; SET9=_alpha(9,L.Z_BASIN,8,10)
+_hz=L.zone([(170,1190),(830,1190),(830,1280),(170,1280)],4)*np.clip(1.25-np.sqrt(((xx-500)/322)**2+((yy-1236)/46)**2),0,1).clip(0,1)
+_hz=np.clip(_hz*4,0,1)
+_h=L.R[11].copy()                  # frame 11's frozen drip splashes, cloned over from the water beside them
+for _x in (381,681):
+    _m=np.exp(-(((xx-_x)/15)**2+((yy-1207)/22)**2)**2)[...,None]
+    _h=_h*(1-_m)+np.roll(_h,48,axis=1)*_m
+HIGHW=(_h*np.sqrt(P[_hz>0.5].mean(0)/_h[_hz>0.5].mean(0)),_hz)
 EYES8=_alpha(8,L.Z_EYES,8,8)
 LEV={k:_alpha(k,L.Z_LEVER,8,8) for k in (5,8)}
 PUMPZ=L.zone([(860,1000),(1010,1000),(1010,1290),(860,1290)],4)
 PUMPS={k:_alpha(k,PUMPZ,8,8) for k in (3,6,13)}
 MANZ=L.zone([(50,880),(282,880),(282,1215),(50,1215)],5)
 MAN={k:_alpha(k,MANZ,8,10) for k in (6,7,8)}
+# bar 3: two Gemini edits of the bent cavalier, registered to frame 14 (src/reg_edits.py)
+BAILZ=L.zone([(40,880),(372,880),(372,1252),(40,1252)],6)
+def _alpha_img(F,z,thr=9.0,soft=10.0):
+    g=P[z>0.5].mean(0)/F[z>0.5].mean(0); F=F*np.sqrt(g)
+    d=cv2.GaussianBlur(np.abs(F-P).mean(2),(0,0),2.0)
+    return F,np.clip((d-thr)/soft,0,1)*z
+BENT={T.SCOOP:_alpha_img(np.load('build/scoop_3_reg.npy'),BAILZ),
+      T.BAIL:_alpha_img(np.load('build/bail_2_reg.npy'),BAILZ)}
 TUBEZ=L.zone([(900,600),(940,600),(940,990),(900,990)],1.5)
 GLASS8=L.R[8]*(P[TUBEZ>0.5].mean(0)/L.R[8][TUBEZ>0.5].mean(0))
 
@@ -81,6 +96,8 @@ def slosh(img,c,a):
     moved=moved+(255-moved)*(0.10*a/5*glint*BWATER)[...,None]
     return img*(1-m)+moved*m
 
+BAIL_IN=(318,1226)                 # bail_2: the stream meets the water
+
 def frame(c):
     cw=T.wrap(c); img=P.copy()
     # the float lever, the pump, the tube
@@ -99,6 +116,9 @@ def frame(c):
     if sh>0: img=comp(img,*EYES8,sh)
     sn=T.sniff(c)
     if sn>0: img=L.sniff(img,sn)
+    bd=T.bead(c)
+    if bd>0:
+        for x,_ in T.TEAR_TIP: img=water_drop(img,x+6,T.EYE_Y+14+bd*0.6,bd)
     # the gush: flowing texture between the stream's top and its front
     yt,yf=T.stream(c)
     if yt==yt:
@@ -115,7 +135,10 @@ def frame(c):
         k=int(cw/2.5)%3; w=(cw/2.5)%1.0
         F=SPL[k][0]*(1-w)+SPL[(k+1)%3][0]*w; a=np.maximum(SPL[k][1],SPL[(k+1)%3][1])
         img=comp(img,F,a,s8)
-    if s9>0: img=comp(img,*SET9,s9)
+    lv_b=T.basin(c)
+    if lv_b>0:
+        line=T.LOW_Y-(T.LOW_Y-T.HIGH_Y)*lv_b
+        F,a=HIGHW; img=comp(img,F,a*np.clip((yy-line)/3+1,0,1)*np.clip(lv_b*3,0,1))
     img=slosh(img,cw,T.slosh(c))
     # tears on the beats, ripples
     drops,rips=T.tear_drops(c)
@@ -123,7 +146,11 @@ def frame(c):
     for x,y,r in drops: img=water_drop(img,x,y,r)
     # the cavalier: pose, the stagger, the spray into his mug, the dribble from its holes
     pose=T.cavalier(c)
-    if pose!=14: img=comp(img,*MAN[pose])
+    if pose in BENT: img=comp(img,*BENT[pose])
+    elif pose!=14: img=comp(img,*MAN[pose])
+    if pose==T.BAIL:                     # where the water runs back in: rings every 3 frames
+        a=(cw-T.BAIL0)%7.5
+        for k in range(3): img=ripple(img,BAIL_IN[0],BAIL_IN[1],(a+2.5*k)%7.5)
     st=T.stagger(c)
     if abs(st)>0.05:
         m=MANZ[...,None]; moved=cv2.remap(img,xx,(yy-st*np.clip((1210-yy)/200,0,1)).astype(np.float32),cv2.INTER_LINEAR)

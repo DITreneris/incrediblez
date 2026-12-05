@@ -122,9 +122,16 @@ def pump(c):
     return 14
 
 
+SCOOP, BAIL = 101, 102         # pose codes for the two edits
+BAIL0, BAIL1 = 90, 130        # beats 90, 105, 120: scoop on the beat, the water runs out on the half beat
+
+
 def cavalier(c):
-    """his painted pose: 14 holding the mug, 6 tipping it, 7/8 pouring."""
+    """his painted pose: 14 holding the mug, 6 tipping it, 7/8 pouring; in bar 3 he bails:
+    'scoop' (Gemini scoop_3, the mug pushed into the basin) and 'bail' (bail_2, it runs back out), three times."""
     c = wrap(c)
+    if BAIL0 <= c < BAIL1:
+        return SCOOP if int((c - BAIL0) // 7.5) % 2 == 0 else BAIL
     if 130 <= c < 135 or 151 <= c < 156: return 6
     if 135 <= c < 151: return 7 if int((c - 135) // 3) % 2 == 0 else 8
     return 14
@@ -167,10 +174,10 @@ def tear_drops(c):
 def dribble(c):
     """his perforated mug dribbling: drops from its foot onto the basin's rim, every beat while he holds it full."""
     c = wrap(c); out = []
-    if 20 <= c < 128 or c >= 160:
+    if 20 <= c < BAIL0 - 2 or c >= 160:
         for t0 in range(22, 225 + 22, 5):            # drops started before the seam finish after it
             t0 = t0 % N; u = ((c - t0) % N) / 6.0
-            if not (20 <= t0 < 128 or t0 >= 160): continue
+            if not (20 <= t0 < BAIL0 - 2 or t0 >= 160): continue
             for j, dx in enumerate((-10, 2, 13)):           # three holes, a little out of step
                 uu = u - 0.25 * j
                 if 0 <= uu <= 1: out.append((MUG_FOOT[0] + dx, MUG_FOOT[1] + 46 * uu * uu, 4.5))
@@ -197,7 +204,25 @@ def slosh(c):
         if 0 <= c - (t0 + 9) < 15: a += 1.5 * (1 - (c - t0 - 9) / 15)
     return a
 
-CHANNELS = [("slosh", slosh), ("gush", gush), ("thin", thin), ("splash8", lambda c: splash(c)[0]), ("splash9", lambda c: splash(c)[1]),
+
+HIGH_Y, LOW_Y = 1197, 1218     # the basin's water line: after the flood (frame 11), at rest (frame 14)
+def basin(c):
+    """how full the basin is (1 after the flood, 0 at rest). It rises under the churn and drains through the
+    outlet pipe to the pump's well over bar 2 (47-95): the water goes somewhere, it does not vanish."""
+    c = wrap(c)
+    if c >= T_FRONT1: return ss((c - T_FRONT1) / 6)
+    if c < 47: return 1.0
+    if c < 95: return 1 - ss((c - 47) / 48)
+    return 0.0
+
+
+def bead(c):
+    """before the shutters lift, a drop swells under each one (204-212): the flood is announced, not switched on."""
+    c = wrap(c)
+    if 204 <= c < T_FRONT0: return 2.5 + 7.5 * ss((c - 204) / (T_FRONT0 - 204))
+    return 0.0
+
+CHANNELS = [("slosh", slosh), ("bead", bead), ("basin", basin), ("gush", gush), ("thin", thin), ("splash8", lambda c: splash(c)[0]), ("splash9", lambda c: splash(c)[1]),
             ("shutters", shutters), ("lever", lever), ("tube", tube), ("pump", pump), ("cavalier", cavalier),
             ("stagger", stagger), ("sniff", sniff)]
 

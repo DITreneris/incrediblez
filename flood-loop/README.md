@@ -78,3 +78,23 @@ small on a phone), the maker's plate, the sound.
   **Near-still 153 of 225; bars 4 / 44 / 43 / 35 / 27.** Bars 2 and 3 (the subsiding and the dribbling wait) are
   almost still at phone size: tears, drips and the slosh are small. Earlier films reached 63-100.
 - Boards: `v1_frame0_1080.png`, `v1_frame0_phone.jpg`, `strip_bar1..5_v1.jpg` (every 3rd frame).
+
+## Motion v2 (5 Dec): the bail, after the outside review
+
+- Review triage: taken - the dead middle, water that vanished from the basin, a flood with no build-up, the title
+  2 px from the edge on a phone. Left - 8 s (225 frames is fixed), a 15-20 % larger cavalier (his scale is the joke),
+  condensation / brain pulse / hair (too small to read), seam speed matching (join was already under the largest step).
+- Bar 3, Tomas's pick A: the cavalier bails. Gemini edits from frame 14 / bail_2: `bail_2` (bent, the water running
+  back out of his mug) and `scoop_3` (the same pose, the mug pushed into the basin; the only one of five scoops whose
+  mug kept its size - the others were 1.8x). Registered with
+  `python3 src/reg_edits.py sources/flood_14.png 'sources/bail_edits/*'`. Scoop on the beat (90, 105, 120), the water
+  runs out on the half beat, rings where it lands; he straightens for the pour at 130. The standing mug's dribble
+  stops while he is bent.
+- The basin keeps the flood: frame 11's high water (its two frozen drip splashes cloned out), the water line from
+  y 1197 down to 1218 as it drains through the outlet over bar 2 (47-95).
+- A drop swells under each shutter 204-212 before the front falls.
+- Title 44 px at x 21-213, y 297-376 (5 px from the edge on a phone, 16 px of wall before the dome); no change under
+  it or the plate in any frame.
+- Audit: join 0.90, largest step 1.21 (219). Near-still 143 of 225 (v1 153), bars 0 / 43 / 38 / 35 / 27; mean step
+  per bar 0.72 / 0.12 / 0.15 / 0.15 / 0.30. The whole-frame measure barely sees an 84 px cavalier; the bail reads at
+  phone size (`board/v2_bail_phone.jpg`) but the face and machine still rest through bars 2-4.

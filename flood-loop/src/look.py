@@ -34,7 +34,7 @@ def sniff(img,k):
     a=(Z_SNIFF*k)[...,None]; return img*(1-a)+SN*a
 
 # ---------------- title: WATERWORKS, two lines on the dark wall left of the dome (a candidate: the grill decides)
-def title_layer(lines=("WATER","WORKS"),x=10,y=282,size=47,lead=1.06):
+def title_layer(lines=("WATER","WORKS"),x=24,y=286,size=44,lead=1.06):
     ink=Image.new("L",(W,H),0); d=ImageDraw.Draw(ink); f=PT.font(size,"Black")
     for i,t in enumerate(lines): PT.tracked(d,(x,y+i*size*lead),t,f,255,0.06)
     I=np.asarray(ink,np.float32)/255
