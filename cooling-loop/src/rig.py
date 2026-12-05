@@ -3,6 +3,7 @@ import os
 import numpy as np, cv2
 from PIL import Image, ImageDraw
 import plate_title_lib as PT
+import timeline as clock
 L=lambda n: np.asarray(Image.open(f'sources/cool_{n:02d}.png').convert('RGB')).astype(np.float32)
 M=L(1); H,W=M.shape[:2]
 M=np.load('build/dome_fill.npy')[...,:3].astype(np.float32)          # the porthole taken out (dome.py): four reviewers read it as a drop
@@ -18,11 +19,50 @@ def tone(src,dst,zone):
     ring=((sm(zone[...,0],20)>0.05)&(zone[...,0]<0.3)).astype(np.float32)[...,None]
     lo=lambda I: sm(I*ring,30)/(sm(ring[...,0],30)[...,None]+1e-4)
     return src*(lo(dst)+2)/(lo(src)+2)
-KEYS={k:L(k)*(M[700:1100,:985].mean((0,1))/L(k)[700:1100,:985].mean((0,1))) for k in (1,5,9)}
+KEYS={k:L(k)*(M[700:1100,:985].mean((0,1))/L(k)[700:1100,:985].mean((0,1))) for k in (1,2,5,9)}
 _m=np.load('edits/mid_4_reg.npy').astype(np.float32); KEYS['m']=_m*(M[700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini: halfway 05 -> 09, the push under strain
 for _n in (2,4):
     _m=np.load(f'edits/rec_{_n}_reg.npy').astype(np.float32); KEYS[f'r{_n}']=_m*(M[700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini: 09 -> 01, the lever springing back   # frames differ <1 % in level
-def foreman(o,k): return o*(1-FZ)+KEYS[k]*FZ
+_m=np.load('edits/dust_2_reg.npy').astype(np.float32); KEYS['d2']=_m*(M[700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini: job done, he dusts off his hands
+FOREZ=sm(poly([(425,575),(650,575),(690,760),(640,960),(560,1100),(400,1100),(415,760)]),5)[...,None]   # the foreman alone
+_m=np.load('edits/dust_3_reg.npy').astype(np.float32); KEYS['d3']=_m*(M[700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini: the same, palms apart
+UPZ=sm(poly([(425,575),(650,575),(690,760),(640,800),(415,800)]),3)[...,None]     # his head, chest and arms, above the lever's knob
+_m=np.load('edits/dust_apart_reg.npy').astype(np.float32); KEYS['da']=_m*(KEYS['d2'][700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini, an edit of d2: the same man, hands apart
+# The Gemini drawings are 3-4x softer than the painting (Laplacian variance 112-120 against 478): sharpen each crew
+# drawing towards the painting's level, so a pose change is not also a change of focus.
+def _lapvar(img):
+    g=cv2.cvtColor(np.clip(img,0,255).astype(np.uint8),cv2.COLOR_RGB2GRAY)[600:1000,330:640].astype(np.float32)
+    return float(cv2.Laplacian(g,cv2.CV_32F).var())
+_TARGET=420.0
+for _k in list(KEYS):
+    if _lapvar(KEYS[_k])>=_TARGET*0.85: continue
+    _b=cv2.GaussianBlur(KEYS[_k],(0,0),1.1); _lo,_hi=0.0,6.0
+    for _ in range(14):
+        _a=(_lo+_hi)/2; _s=KEYS[_k]+_a*(KEYS[_k]-_b)
+        if _lapvar(_s)<_TARGET: _lo=_a
+        else: _hi=_a
+    KEYS[_k]=np.clip(KEYS[_k]+_lo*(KEYS[_k]-_b),0,255)
+# The dusting drawings come with a painted cloud of dust that hangs like smoke and changes shape on every swap:
+# take it off. Over the wall it is replaced by the clean wall of 01; the specks left on his vest are painted out.
+# The dust is made in code instead, as a puff on each clap (anim.py).
+for _k in ('d2','da'):
+    _f=KEYS[_k]; _sat=_f.max(2)-_f.min(2); _lum=_f.mean(2); _loc=cv2.GaussianBlur(_lum.astype(np.float32),(0,0),9)
+    _zone=(xx>470)&(xx<665)&(yy>690)&(yy<905)
+    _skin=cv2.dilate(((_f[...,0]-_f[...,2]>48)&(_f[...,0]>120)&_zone).astype(np.uint8),np.ones((7,7),np.uint8))>0
+    _red=cv2.dilate(((_f[...,0]>120)&(_f[...,1]<95)&(_f[...,2]<85)).astype(np.uint8),np.ones((9,9),np.uint8))>0
+    _wall=_zone&~_skin&~_red&((xx>=592)|((xx>=548)&(yy<752)))     # where 01 shows bare wall (its hands end at x 560, its knob at 580)
+    _w=sm(_wall,2.0)[...,None]; _f=_f*(1-_w)+KEYS[1]*_w
+    _sp=(_zone&(_sat<55)&(_lum>_loc+10)&~_skin&~_red).astype(np.uint8)
+    _f=cv2.inpaint(np.clip(_f,0,255).astype(np.uint8),cv2.dilate(_sp,np.ones((5,5),np.uint8)),4,cv2.INPAINT_TELEA).astype(np.float32)
+    KEYS[_k]=_f
+# The crew as layers: the left worker and the towel man always from their own drawing (01, or 09 for the
+# towel man's wipe), the foreman with his lever from his pose's drawing. Walls match across the drawings.
+LEFTZ=sm(poly([(0,690),(230,686),(300,686),(345,700),(346,800),(322,820),(318,900),(310,985),(292,1012),(286,1105),(0,1105)]),1.5)[...,None]
+TOWELZ=sm(poly([(678,690),(985,690),(985,1105),(678,1105)]),1.5)[...,None]
+def foreman(o,k,towel=1):
+    o=o*(1-FZ)+KEYS[k]*FZ                                   # the foreman, his lever and the wall around him
+    o=o*(1-TOWELZ*FZ)+KEYS[towel]*TOWELZ*FZ                 # the towel man: only when he acts
+    return o*(1-LEFTZ*FZ)+KEYS[1]*LEFTZ*FZ                  # the left worker never changes; he stands in front
 # ---- the valve stem above the lever: lifts as the lever reaches its stop
 STEM=sm(poly([(596,495),(626,495),(626,640),(596,640)]),1.2)[...,None]
 def stem(o,lift):
@@ -105,17 +145,22 @@ def heat(o,k): return o if k<=0 else o*(1+np.array([0.07,-0.03,-0.06],np.float32
 GLOWZ=sm(((xx-88)/52.0)**2+((yy-575)/60.0)**2<1,8)[...,None]
 def glow(o,k):
     return o if k<=0 else o*(1+0.35*k*GLOWZ)+np.array([90,30,0],np.float32)*GLOWZ*k
-PISTZ=sm(poly([(26,618),(150,618),(150,702),(26,702)]),1.5)[...,None]
+# the piston slides in its glass: the glow above it and the rod below it stretch (one vertical remap in the cylinder's band)
+_PB=sm((xx>40)&(xx<136)&(yy>528)&(yy<806),2.5)
+_PY=(532.,622.,680.,800.)                              # glass top (fixed), piston top, piston bottom, rod end (fixed)
 def piston(o,dy):
     if abs(dy)<0.05: return o
-    Mt=np.float32([[1,0,0],[0,1,-dy]]); return o*(1-cv2.warpAffine(PISTZ[...,0],Mt,(W,H))[...,None])+cv2.warpAffine(M,Mt,(W,H))*cv2.warpAffine(PISTZ[...,0],Mt,(W,H))[...,None]
+    y0,y1,y2,y3=_PY; a,b=y1-dy,y2-dy
+    src=np.where(yy<a, y0+(yy-y0)*(y1-y0)/(a-y0), np.where(yy<b, yy+dy, y2+(yy-b)*(y3-y2)/(y3-b)))
+    my=(yy+(src-yy)*_PB*((yy>y0)&(yy<y3))).astype(np.float32)
+    return cv2.remap(o.astype(np.float32),xx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
 # ---- the valve bank: stems (cone to collar) in four groups, left to right
-STEMX=[225,285,345,405,465,520,573,622,668,712,752,790,826,858,890,918,943]
+STEMX=clock.STEMX
 def _top(x): return 462+(x-220)*0.2
 def _bot(x): return 600+(x-220)*0.11
 LIP=np.load('src/lip.npy') if os.path.exists('src/lip.npy') else np.load('lip.npy')   # the window's top edge, measured per column (lip.py)
 LIPM=sm(yy>LIP[np.clip(xx.astype(int),0,W-1)]+4,1.5)[...,None]          # the stems slide up behind it
-GROUP=[0 if x<380 else 1 if x<600 else 2 if x<770 else 3 if x<890 else 99 for x in STEMX]   # the last two sit in the window's rounded corner: they stay
+GROUP=[clock.stem_group(x) for x in STEMX]
 STEMM=[]
 for x in STEMX:
     w=22-0.012*(x-220); STEMM.append(sm(poly([(x-w,_top(x)-14),(x+w,_top(x)-14),(x+w,_bot(x)+16),(x-w,_bot(x)+16)]),1.2))
@@ -135,7 +180,7 @@ def squeeze(o,k):
 # ---- a painted drop (grill 4, A): see-through, skin-coloured, a light crescent along its lower edge,
 #      one soft white point near the top, a thin dark edge only on the shadow side; no lens
 def pdrop(o,cx,cy,r,el=1.0,ang=90.0,k=1.0,hk=1.0,bold=1.0):
-    if r<0.8 or k<=0: return o
+    if r<=clock.BEAD_MIN or k<=0: return o
     R_=int(r*el*1.6+8); x0,x1=int(cx-R_),int(cx+R_); y0,y1=int(cy-R_),int(cy+R_)
     if x0<0 or y0<0 or x1>W or y1>H: return o
     py,px=np.mgrid[y0:y1,x0:x1].astype(np.float32)

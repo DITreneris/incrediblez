@@ -9,10 +9,10 @@ then every outlet on the scalp, and one drop runs all the way down into his eye.
 
 | time | |
 |---|---|
-| 0–1.5 s | the sun warms the scalp; the red cylinder's glow builds (the alarm) |
-| 1.1–1.5 s | the foreman takes the knob and pushes against the lever (a Gemini in-between) |
+| 0–1.5 s | the sun warms the scalp; the red cylinder pumps faster and glows brighter on each stroke (the alarm) |
+| 0.27–1.5 s | the foreman's hand comes down on the knob (source 02, 3 frames), he braces (05), then leans on a lever that fights back for 0.7 s, shaking (a Gemini in-between) |
 | 1.53 s | the lever lands: the piston jumps, one valve stem lifts, one bead swells right above it |
-| 2.2–2.4 s | he lets go, the lever springs back (two Gemini in-betweens), he nods: job done |
+| 2.2–2.9 s | he lets go, the lever springs back (two Gemini in-betweens), and he dusts off his hands: one Gemini drawing for his whole body, his top hand brushing along his palm three times with a puff of dust, grinning until the flood is plainly out at 3.4 s; then the grin goes |
 | 2.67–3.2 s | the valve bank opens in four groups, left to right; beads appear above each group, each in its own time |
 | 3.5–4.2 s | every bead fills and sags; two merge into one drop |
 | 3.9–5.2 s | it runs down past the window, catches under the brow (the hairs lie over it), slides along the brow leaving droplets, touches the lashes with the eye still open |
@@ -28,7 +28,7 @@ then every outlet on the scalp, and one drop runs all the way down into his eye.
 - **Crew:** whole drawings swapped on single frames, never blended: 01, 05 (grip), Gemini halfway 05→09 (the push),
   09 (thrown), two Gemini frames 09→01 (the recoil), 01. The towel man keeps wiping until the flood.
 - **Machine:** the cylinder's glow and piston, the valve stems (four groups, sliding up behind the window's lip),
-  the foreman's nod (a head turn about the neck), all on the clock in `timeline.py`.
+  all on the clock in `timeline.py`.
 - **Sweat** (grill and three audits): painted drops, not lenses: see-through, a light crescent at the lower rim, one
   soft highlight, a faint dark edge on the shadow side only, 1.08× magnification. Each grows out of its outlet with
   its own delay and duration, then fills and sags. The runner shrinks as it goes and leaves droplets; the brow's hairs
@@ -53,6 +53,31 @@ Under it, about 6 dB down, a spring tune for flute and pizzicato in 3/4: calm in
 semitone higher in each of bars 3 and 4 while the sweat rises, broken off on the lashes mid-note, silent while the
 eye is squeezed, and a three-note pickup in bar 5 that leads back into frame 0. −15.0 LUFS, true peak −3.1 dBFS
 after AAC.
+
+## Cold-viewer mute tests (5 Dec)
+
+Fresh viewers on frame sheets, no script. Round 1 (two viewers): both read the crew, the lever, the flood, the drop
+into the eye, the wince and the loop; both missed the single obedient bead, felt the flood came a second after the
+lever, and read the "job done" pose as "let go and wait". Round 2 (two new viewers) after the fixes: both saw the
+first bead, both called the push a hard whole-body effort, both read the hands as dusting or clapping and the man as
+pleased until the flood. Both still said all the sweat vanished in one step, and one saw the towel man go ghostly on
+the two-frame fade, so the beads now dry one by one over a second and a half and the towel swap is a hard cut again.
+Still open: after the dusting his hand goes back over the knob (pose 01), which one viewer read as gripping it again.
+
+## Deep audit (5 Dec)
+
+- **0–1 s was static:** mean step 0.41, only shimmer and glow. Now 0.66: the piston slides in its glass (a vertical
+  remap, glow above and rod below stretch; 11 px, eight strokes a loop, faster as the heat builds, dead after the lever
+  and while the eye is shut), and the reach, brace and strained push start at 0.27 s.
+- **2.0–3.0 s had five drawings in a second** and the side workers flickered with every one of them (audit 6/10:
+  "glued", half the body moving). Now the crew is layered: the left worker is always cool_01, the towel man is cool_01
+  until the lever lands and cool_09 (his own wipe) after it, and only the foreman changes. He has five drawings, each
+  held at least 7 frames and each change on an action: wait (01), grip (05), push (mid_4), lever down (09), dust
+  (dust_apart / dust_2, swapped whole on the two claps at 2.43 s and 2.93 s), back to 01. The lever changes only with his
+  hands. The Gemini drawings were 3-4x softer than the originals (Laplacian variance 112-120 against 478); every
+  drawing is now sharpened to the same 420. The painted dust cloud is removed; each clap throws a burst of 90
+  particles drawn in code (fine grains rise and spread, coarse ones fall, gone in half a second).
+- The first bead glints as it pops; the panting no longer squeezes his neck (0.6 % extra, was 1.3 %).
 
 ## Checks
 
