@@ -9,10 +9,10 @@ then every outlet on the scalp, and one drop runs all the way down into his eye.
 
 | time | |
 |---|---|
-| 0–1.5 s | the sun warms the scalp; the red cylinder's glow builds (the alarm) |
-| 1.1–1.5 s | the foreman takes the knob and pushes against the lever (a Gemini in-between) |
+| 0–1.5 s | the sun warms the scalp; the red cylinder pumps faster and glows brighter on each stroke (the alarm) |
+| 0.27–1.5 s | the foreman's hand comes down on the knob (source 02, 3 frames), he braces (05), then leans on a lever that fights back for 0.7 s, shaking (a Gemini in-between) |
 | 1.53 s | the lever lands: the piston jumps, one valve stem lifts, one bead swells right above it |
-| 2.2–2.9 s | he lets go, the lever springs back (two Gemini in-betweens), and he dusts off his hands: job done (a Gemini edit) |
+| 2.2–2.9 s | he lets go, the lever springs back (two Gemini in-betweens), and he dusts off his hands, three claps, grinning (two Gemini edits) until the flood is plainly out at 3.4 s; then the grin goes |
 | 2.67–3.2 s | the valve bank opens in four groups, left to right; beads appear above each group, each in its own time |
 | 3.5–4.2 s | every bead fills and sags; two merge into one drop |
 | 3.9–5.2 s | it runs down past the window, catches under the brow (the hairs lie over it), slides along the brow leaving droplets, touches the lashes with the eye still open |
@@ -54,12 +54,25 @@ semitone higher in each of bars 3 and 4 while the sweat rises, broken off on the
 eye is squeezed, and a three-note pickup in bar 5 that leads back into frame 0. −15.0 LUFS, true peak −3.1 dBFS
 after AAC.
 
-## Cold-viewer mute test (5 Dec)
+## Cold-viewer mute tests (5 Dec)
 
-Two fresh viewers on frame sheets, no script: both read the forehead crew, the lever, the flood, the drop into the
-eye and the wince, and that it loops. Both missed the single obedient bead and felt the flood came a second after the
-lever, so the first bead is now larger and bolder and the first rows of beads read sooner. Both read the dusting as
-"let go and wait" rather than "job done"; left as is.
+Fresh viewers on frame sheets, no script. Round 1 (two viewers): both read the crew, the lever, the flood, the drop
+into the eye, the wince and the loop; both missed the single obedient bead, felt the flood came a second after the
+lever, and read the "job done" pose as "let go and wait". Round 2 (two new viewers) after the fixes: both saw the
+first bead, both called the push a hard whole-body effort, both read the hands as dusting or clapping and the man as
+pleased until the flood. Both still said all the sweat vanished in one step, and one saw the towel man go ghostly on
+the two-frame fade, so the beads now dry one by one over a second and a half and the towel swap is a hard cut again.
+Still open: after the dusting his hand goes back over the knob (pose 01), which one viewer read as gripping it again.
+
+## Deep audit (5 Dec)
+
+- **0–1 s was static:** mean step 0.41, only shimmer and glow. Now 0.66: the piston slides in its glass (a vertical
+  remap, glow above and rod below stretch; 11 px, eight strokes a loop, faster as the heat builds, dead after the lever
+  and while the eye is shut), and the reach, brace and strained push start at 0.27 s.
+- **2.0–3.0 s had five drawings in a second** with a grin that came and went in one frame, a 15-frame frozen dusting
+  pose and a return to "ready" before any bead showed. Now the dusting alternates two frames (three claps), only his
+  head, chest and arms change, the lever is one drawing throughout, and the grin holds until the beads are out.
+- The first bead glints as it pops; the panting no longer squeezes his neck (0.6 % extra, was 1.3 %).
 
 ## Checks
 

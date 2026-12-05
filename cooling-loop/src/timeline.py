@@ -14,10 +14,32 @@ def win(c,a,b,c2,d): return ss((c-a)/(b-a))*(1-ss((c-c2)/(d-c2)))
 def beam_k(c): return 1.0-0.45*ss((c-95)/35)+0.45*ss((c-186)/36)
 def glow(c):     # builds to the push, cools, dips, and starts building again into frame 0; a flicker with whole cycles per loop
     base=0.25+0.75*ss(c/46)*(1-ss((c-60)/60))-0.2*win(c,150,175,176,224)
-    return base+0.07*np.sin(2*np.pi*15*c/N)+0.04*np.sin(2*np.pi*23*c/N+1.0)
+    return base+0.07*np.sin(2*np.pi*15*c/N)+0.04*np.sin(2*np.pi*23*c/N+1.0)+0.16*np.sin(2*np.pi*pump_phase(c))   # brighter on each compression
 def heat(c): return 0.35+0.65*ss(c/46)-0.65*ss((c-120)/70)+0.0*c        # hottest from the push until the sweat runs
-def pose(c): return 1 if c<33 else 5 if c<41 else 'm' if c<46 else 9 if c<66 else 'r2' if c<69 else 'r4' if c<72 else 'd' if c<87 else 1      # 72-86: job done, he dusts off his hands; the beads start at 83
-def piston(c): return 9*np.exp(-np.clip(c-46,0,None)/5)*np.sin(np.clip(c-46,0,None)*0.9+1.2) if c>=46 else 0.0
+def pose(c):
+    """which crew drawing: 01 waiting, 02 reaching, 05 grip, m push, 09 thrown, r2/r4 recoil, d3/d2 dusting (palms apart/together)"""
+    if c<8: return 1
+    if c<11: return 2                                   # his hand comes down to the knob: source 02 is motion-blurred, so 3 frames only
+    if c<25: return 5                                   # he braces
+    if c<46: return 'm'                                 # and leans on a lever that fights back: 0.7 s under strain
+    if c<66: return 9
+    if c<69: return 'r2'
+    if c<72: return 'r4'
+    if c<DUST_END: return 'd2' if any(a<=c<a+5 for a in CLAPS) else 'd3'
+    return 1                                            # he sees the flood: the grin goes
+CLAPS=(76,85,94); DUST_END=102                          # three claps; he grins until the beads are plainly out
+# ---- the red cylinder pumps: faster as the heat builds, dead after the lever dumps the pressure, idling again by the end
+def _pump_rate(c):
+    if 158<=c<172: return 0.0                           # the machine stops while the eye is squeezed
+    return (1/24+(1/9-1/24)*ss(c/44))*(1-ss((c-46)/4)) + (1/30)*ss((c-70)/30) + (1/24-1/30)*ss((c-190)/30)
+_pc=np.arange(0,N+0.5,0.5); _pr=np.array([_pump_rate(c) for c in _pc])
+_PP=np.concatenate([[0],np.cumsum((_pr[1:]+_pr[:-1])/2*0.5)]); PUMPS=max(1,round(_PP[-1])); _PP=_PP*PUMPS/_PP[-1]
+def strain(c): return float(2.6*ss((c-25)/14)*(1-ss((c-45)/2))*np.sin(2*np.pi*c/3.7)) if 25<=c<47 else 0.0   # px, a tremble that grows through the push
+PUMP_A=11.0                                             # px at 1080: about 3 px on a phone, in the brightest spot of the frame
+def pump_phase(c): return float(np.interp(c%N,_pc,_PP))
+def piston(c):
+    jump=9*np.exp(-np.clip(c-46,0,None)/5)*np.sin(np.clip(c-46,0,None)*0.9+1.2) if c>=46 else 0.0
+    return jump+PUMP_A*np.sin(2*np.pi*pump_phase(c))
 FEAT=7                                                  # the stem under the first outlet (x 622)
 def stem_lift(c,i,group):
     up=0.0
@@ -54,7 +76,9 @@ def tune_cut(fr):
     return 1-np.clip((fr-157.9)/0.45,0,1)*(1-np.clip((fr-back)/3,0,1))
 def group_start(g): return 83+5*g
 def grow(c,t0): u=(c-t0)/GROW; return 0.0 if u<=0 else float(min(1.0,ss(u)*(1+0.12*np.sin(np.pi*np.clip(u,0,1)))))
-def retract(c): return 1.0-ss((c-162)/20)          # grill 2: they dry where they sit (fade), no pulling back
+def retract(c,delay=0.0):
+    """Each bead dries where it sits, in its own time (delay 0-32 frames): mute test 2, both viewers saw them all vanish in one step."""
+    return 1.0-ss((c-164-delay)/20)
 T_MERGE=(108,114); T_RUN=(118,155)
 U_BROW=0.744
 def run(c):
@@ -86,7 +110,7 @@ _PH={w:_phase_table(w) for w in ('op','left','towel')}
 def breath(c,who):
     """chest rise as a fraction of the torso's height (0 = exhaled). 1.2 % calm, 2.5 % while he pants."""
     ph=float(np.interp(c%N,_bc,_PH[who])); amp=0.012
-    if who=='op': amp=0.012+0.013*win(c,62,68,105,113)
+    if who=='op': amp=0.012+0.006*win(c,62,68,105,113)      # was 0.013: it squeezed his neck
     return amp*0.5*(1-np.cos(2*np.pi*ph))
 if __name__=='__main__':
     import sys

@@ -52,11 +52,17 @@ def sting(amp):
 def plink(amp,f=2100.):
     t=T(0.5); y=sum(a*np.sin(2*np.pi*f*m*t)*env(t,2e-4,tau) for m,a,tau in ((1,1,0.12),(2.76,0.5,0.06),(5.4,0.25,0.03)))
     return amp*y
+def pat(amp):
+    t=T(0.06); n=bp(rng.normal(0,1,len(t)),400,3000); return amp*n/np.abs(n).max()*env(t,5e-4,0.012)
 def events():
     s=lambda fr: fr/FPS; ev=[]
     for k in range(5): ev.append((s(45*k),thud(0.16,48.,0.2)))         # the works' slow beat, one a bar
-    ev.append((s(33),creak(0.20,0.27)))                                # he takes the knob
-    ev.append((s(41),creak(0.34,0.17)))                                # the push under strain
+    ev.append((s(11),creak(0.20,0.27)))                                # he takes the knob
+    ph=np.array([clock.pump_phase(c) for c in np.arange(0,N,0.25)])    # the cylinder chuffs once a stroke
+    for k in range(1,clock.PUMPS):
+        i=int(np.argmax(ph>=k)); ev.append((s(i*0.25),thud(0.13,85.,0.045)))
+    for c0 in clock.CLAPS: ev.append((s(c0),pat(0.16)))                # he dusts off his hands
+    ev.append((s(25),creak(0.30,0.68)))                                # the push under strain
     ev.append((s(46)-0.01,thud(0.95,52.))); ev.append((s(46),clank(0.45,260)))   # the lever lands, the piston jumps
     ev.append((s(48),tick(0.34,2300)))                                 # one valve opens
     ev.append((s(50),plip(0.22,1250)))                                 # the bead swelling above it

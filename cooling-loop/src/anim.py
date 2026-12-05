@@ -17,6 +17,7 @@ def along(u):
     return PATH[i]*(1-t)+PATH[i+1]*t, PATH[i+1]-PATH[i]
 _rg=np.random.default_rng(11)
 D1=_rg.uniform(0,18,len(hol)); L1=_rg.uniform(9,27,len(hol)); D2=_rg.uniform(0,18,len(hol)); L2=_rg.uniform(9,27,len(hol))   # audit 04
+D3=np.random.default_rng(21).uniform(0,32,len(hol))                # each bead's own drying delay
 def g1(c,i,t0): return float(T.ss((c-t0-D1[i])/L1[i]))
 def stage2(c,i=0): return float(T.ss((c-104-D2[i])/L2[i]))     # grill 3: once out, each bead fills and sags, in its own time
 def bead_at(o,i,g,el=None,hk=1.0,c=0.0,k=1.0,bold=2.0):
@@ -59,8 +60,10 @@ def breathe(o,c):
     for who,m,yw in _BW:
         a_=T.breath(c,who)
         if a_>0: dy+=(yw-yy)*a_*m                                    # how far each pixel rises
-    if not dy.any(): return o
-    return cv2.remap(o.astype(np.float32),xx,(yy+dy).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
+    dx=0.0; tr=T.strain(c)
+    if tr>0: dx=tr*_BW[1][1]                             # he shakes with the effort while the lever fights back
+    if not dy.any() and tr<=0: return o
+    return cv2.remap(o.astype(np.float32),(xx+dx).astype(np.float32),(yy+dy).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
 # air round the foreman's cap: in his upright poses the cap sits on the pipe behind him (a tangency in the painting);
 # a soft dark halo on the background round cap and head lets the cap read in front of the pipe
 _fig=np.zeros((H,W),np.uint8); cv2.ellipse(_fig,(445,647),(44,25),-8,0,360,1,-1); cv2.ellipse(_fig,(455,695),(36,48),0,0,360,1,-1)
@@ -86,8 +89,8 @@ def frame(c):
     o=R.glow(o,T.glow(c)); o=R.piston(o,T.piston(c))
     o=R.valves(o,[T.stem_lift(c,i,g) for i,g in enumerate(R.GROUP)])
     o=R.foreman(o,T.pose(c))
-    if T.pose(c) in (1,'d') and 66<=c<106:                       # the towel comes down over two frames, not one
-        k_=1.0 if c<104 else (0.66 if c<105 else 0.33); o=o*(1-WIPER*k_)+R.KEYS[9]*WIPER*k_
+    if T.pose(c) in (1,'d2','d3') and 66<=c<106:                       # the towel comes down over two frames, not one
+        k_=1.0 if c<104 else 0.0; o=o*(1-WIPER*k_)+R.KEYS[9]*WIPER*k_      # a hard swap: the two-frame fade read as a ghost (mute test 2)
     o=breathe(o,c)
     # (a dark halo round the cap was tried here and read as an aureole: removed)
     o=nod(o,T.nod(c))
@@ -97,7 +100,12 @@ def frame(c):
         o=R.pdrop(o,fx,fy+3*ts,12*ts,el=1.3,ang=95)          # a bead, not a speck: the man who runs the cooling sweats too
     ret=T.retract(c)
     g=T.first_bead_g(c)
-    if g>0: o=bead_at(o,I_OB,g,hk=2.0,c=c,k=ret,bold=3.2)          # the one obedient bead: it has to read on a phone
+    if g>0:
+        o=bead_at(o,I_OB,g,hk=2.0,c=c,k=ret,bold=3.2)          # the one obedient bead: it has to read on a phone
+        fl=T.win(c,46,49,52,62)                                # so it glints as it pops: light reads where size does not
+        if fl>0:
+            x_,y_,r_=hol[I_OB]; gl=np.exp(-((xx-x_-6)**2+(yy-y_-14)**2)/(2*26.0**2))[...,None]
+            o=o+np.array([255,248,225],np.float32)*gl*0.55*fl
     m0,m1=T.T_MERGE
     for i in range(nh):
         if i==I_OB or R.under_title(*hol[i,:2]): continue
@@ -110,7 +118,7 @@ def frame(c):
                 u=T.ss((c-m0)/(m1-m0)); mid=(hol[PAIR[0],:2]+hol[PAIR[1],:2])/2
                 x,y,r=hol[i]; px,py=hol[i,:2]*(1-u)+mid*u; rr=r*0.95*gi
                 o=R.pdrop(o,px,py+0.35*r+rr*1.1,rr,el=1.25,ang=100); continue
-        if gi>0: o=bead_at(o,i,gi,c=c,k=ret)          # grill 2: the rest dry where they sit
+        if gi>0: o=bead_at(o,i,gi,c=c,k=T.retract(c,D3[i]))          # grill 2: they dry where they sit, one by one
     if m1<=c<T.T_RUN[0]:
         mid=(hol[PAIR[0],:2]+hol[PAIR[1],:2])/2; u=T.ss((c-m1)/4); o=R.pdrop(o,mid[0],mid[1]+22+8*u,17+3*u,el=1.4+0.4*u,ang=95)
     u=T.run(c)

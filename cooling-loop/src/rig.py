@@ -19,14 +19,18 @@ def tone(src,dst,zone):
     ring=((sm(zone[...,0],20)>0.05)&(zone[...,0]<0.3)).astype(np.float32)[...,None]
     lo=lambda I: sm(I*ring,30)/(sm(ring[...,0],30)[...,None]+1e-4)
     return src*(lo(dst)+2)/(lo(src)+2)
-KEYS={k:L(k)*(M[700:1100,:985].mean((0,1))/L(k)[700:1100,:985].mean((0,1))) for k in (1,5,9)}
+KEYS={k:L(k)*(M[700:1100,:985].mean((0,1))/L(k)[700:1100,:985].mean((0,1))) for k in (1,2,5,9)}
 _m=np.load('edits/mid_4_reg.npy').astype(np.float32); KEYS['m']=_m*(M[700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini: halfway 05 -> 09, the push under strain
 for _n in (2,4):
     _m=np.load(f'edits/rec_{_n}_reg.npy').astype(np.float32); KEYS[f'r{_n}']=_m*(M[700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini: 09 -> 01, the lever springing back   # frames differ <1 % in level
-_m=np.load('edits/dust_2_reg.npy').astype(np.float32); KEYS['d']=_m*(M[700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini: job done, he dusts off his hands
+_m=np.load('edits/dust_2_reg.npy').astype(np.float32); KEYS['d2']=_m*(M[700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini: job done, he dusts off his hands
 FOREZ=sm(poly([(425,575),(650,575),(690,760),(640,960),(560,1100),(400,1100),(415,760)]),5)[...,None]   # the foreman alone
+_m=np.load('edits/dust_3_reg.npy').astype(np.float32); KEYS['d3']=_m*(M[700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini: the same, palms apart
+UPZ=sm(poly([(425,575),(650,575),(690,760),(640,800),(415,800)]),3)[...,None]     # his head, chest and arms, above the lever's knob
 def foreman(o,k):
-    if k=='d': return o*(1-FZ)+KEYS[1]*FZ*(1-FOREZ)+KEYS['d']*FZ*FOREZ          # only he changes; the others keep pose 01
+    if k in ('d2','d3'):                       # only he changes; the others keep pose 01, and the lever stays the one in d2
+        o=o*(1-FZ)+KEYS[1]*FZ*(1-FOREZ)+KEYS['d2']*FZ*FOREZ
+        return o if k=='d2' else o*(1-UPZ)+KEYS['d3']*UPZ
     return o*(1-FZ)+KEYS[k]*FZ
 # ---- the valve stem above the lever: lifts as the lever reaches its stop
 STEM=sm(poly([(596,495),(626,495),(626,640),(596,640)]),1.2)[...,None]
@@ -110,10 +114,15 @@ def heat(o,k): return o if k<=0 else o*(1+np.array([0.07,-0.03,-0.06],np.float32
 GLOWZ=sm(((xx-88)/52.0)**2+((yy-575)/60.0)**2<1,8)[...,None]
 def glow(o,k):
     return o if k<=0 else o*(1+0.35*k*GLOWZ)+np.array([90,30,0],np.float32)*GLOWZ*k
-PISTZ=sm(poly([(26,618),(150,618),(150,702),(26,702)]),1.5)[...,None]
+# the piston slides in its glass: the glow above it and the rod below it stretch (one vertical remap in the cylinder's band)
+_PB=sm((xx>40)&(xx<136)&(yy>528)&(yy<806),2.5)
+_PY=(532.,622.,680.,800.)                              # glass top (fixed), piston top, piston bottom, rod end (fixed)
 def piston(o,dy):
     if abs(dy)<0.05: return o
-    Mt=np.float32([[1,0,0],[0,1,-dy]]); return o*(1-cv2.warpAffine(PISTZ[...,0],Mt,(W,H))[...,None])+cv2.warpAffine(M,Mt,(W,H))*cv2.warpAffine(PISTZ[...,0],Mt,(W,H))[...,None]
+    y0,y1,y2,y3=_PY; a,b=y1-dy,y2-dy
+    src=np.where(yy<a, y0+(yy-y0)*(y1-y0)/(a-y0), np.where(yy<b, yy+dy, y2+(yy-b)*(y3-y2)/(y3-b)))
+    my=(yy+(src-yy)*_PB*((yy>y0)&(yy<y3))).astype(np.float32)
+    return cv2.remap(o.astype(np.float32),xx,my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
 # ---- the valve bank: stems (cone to collar) in four groups, left to right
 STEMX=clock.STEMX
 def _top(x): return 462+(x-220)*0.2
