@@ -10,7 +10,7 @@ def frame(c):
     if k!=1: img=L.put(img,L.F[k],L.Z_OP)
     # the band: playing (its 16 poses, faster as the strokes get faster), frozen, or glaring
     b=T.band(c)
-    if b==2: img=L.put(img,L.GLARE,L.Z_GLARE)
+    if b>=2: img=L.put(img,L.GESTURE if (b==3 and L.GESTURE is not None) else L.GLARE,L.Z_GLARE)
     else:
         k=1+int(16*(T.band_phase(c)%1.0))%16
         if k!=1: img=L.put(img,L.F[k],L.Z_BAND)
@@ -18,7 +18,9 @@ def frame(c):
     if T.held(c):
         k=T.pose(c)
         if k!=1: img=L.put(img,L.F[k],L.Z_MOUTH)
-    else: img=L.put(img,L.LIMP[T.wobble(c)],L.Z_LIMP)
+    else:
+        img=L.limp_tongue(img,T.swing(c))
+        for dx_,dy_,dr_,da_ in T.drips(c): img=L.drop(img,dx_,dy_,dr_,da_)
     # the eye, the larynx strings
     e=T.eye(c)
     if e: img=L.put(img,*L.EYES[e])

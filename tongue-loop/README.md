@@ -79,3 +79,20 @@ Left open on purpose: the singer's eye glancing down at his own mouth during the
   0.50 / 0.67. Largest steps are the gag's own one-frame changes: 2.11 (217, the tongue swinging), 1.96 (214, the
   hit), 1.57 (220, the eye opening downward), 1.42 (59, the catch). Title box: no change above 1 level.
 - Boards: `v2_frame0_1080.png`, `v2_gag_strip.jpg`, `v2_phone.jpg`.
+
+## Motion v3 (5 Dec): bar 1 (third grill)
+
+| Decision | Pick |
+|---|---|
+| The band's second pose | A new Gemini edit of glare_3 (same bodies, only the hands: the lute player's hand thrown up, the bow pointing at the tongue), shown 15-30. glare_1 was drawn with other bodies and a red sleeve. Until it arrives the band holds glare_3 (`build/gesture_reg.npy` is picked up when present) |
+| The limp tongue | One painted tongue (limp_3), its hanging part bent in code about the rim (hinge 665, 1010): it drops in raised 14 deg, swings a beat each way, decaying; a drop of spit leaves the tip on 0, 15, 30 and fades above the title |
+| The baton | It tumbles once, lands across the tongue's tip (frame 13) and rides its swing like a see-saw; the gasp draws it off and back through the lips |
+
+- The hanging tongue is cut by colour (redder than chin, rim and wall), holes filled (the highlights are not red);
+  behind it frame 1's chin, rim and wall. Near the hinge nothing is removed: a dark crease showed there at first.
+- Three painted tongues swapped on beats were the largest step in v2 (2.11); the bent tongue's largest is 1.19.
+- Audit: join 0.39, worst 1.78 (214, the hit), 1.42 (59, the catch). Near-still 20 of 225, bars 10 / 7 / 2 / 1 / 0
+  (v2: 23, 12 / 8 / 2 / 1 / 0); bar 1 mean step 0.23 (v2 0.18). The still frames left in bar 1 are 34-46: the
+  swing has died down, the eye turns to the viewer at 38, the lever comes at 44. Title box: no change above 1 level.
+- Phone travel: the tongue's first swing 27.4 px, the baton down onto the tongue 67.8 px.
+- Boards: `v3_frame0_1080.png`, `v3_bar1_phone.jpg`.

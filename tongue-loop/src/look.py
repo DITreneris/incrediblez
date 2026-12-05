@@ -26,7 +26,33 @@ def _edit(name,z):
     return E*(P[ring].mean(0)/E[ring].mean(0))
 Z_LIMP =zone([(572,640),(1000,640),(1000,1010),(905,1262),(690,1262),(600,1090),(430,1075),(430,905),(572,880)],7)
 Z_GLARE=zone([(76,696),(604,696),(604,872),(470,905),(330,992),(76,992)],6)
-LIMP={k:_edit(f'limp_{k}',Z_LIMP) for k in (1,2,3)}; GLARE=_edit('glare_3',Z_GLARE)
+LIMP={3:_edit('limp_3',Z_LIMP)}; GLARE=_edit('glare_3',Z_GLARE)
+GESTURE=_edit('gesture',Z_GLARE) if os.path.exists('build/gesture_reg.npy') else None      # the band's second pose (an edit of glare_3)
+# the hanging part of limp_3, cut by its colour (redder than the chin, the rim and the wall), to swing about the
+# rim; behind it, frame 1's chin, rim and wall
+_hp=zone([(628,972),(700,972),(790,1030),(850,1110),(858,1180),(800,1200),(730,1180),(660,1110),(628,1050)],2)
+_red=np.clip((LIMP[3][...,0]-LIMP[3][...,1]-52)/14,0,1)*(_hp>0.5)
+_m=cv2.morphologyEx((_red>0.5).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((9,9),np.uint8)); _n,_lab,_st,_=cv2.connectedComponentsWithStats(_m)
+_m=(_lab==1+_st[1:,4].argmax()).astype(np.uint8)
+_cn,_=cv2.findContours(_m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE); _m=np.zeros_like(_m); cv2.drawContours(_m,_cn,-1,1,-1)   # the highlights are not red: fill the holes
+_m=cv2.morphologyEx(_m,cv2.MORPH_CLOSE,np.ones((21,21),np.uint8))
+HANG=cv2.GaussianBlur(_m.astype(np.float32),(0,0),1.5)
+HANG_BG=cv2.GaussianBlur(cv2.dilate(_m,np.ones((9,9),np.uint8)).astype(np.float32),(0,0),2.5)
+_d=np.hypot(xx-665.0,yy-1010.0); HANG_W=np.clip((_d-25)/150,0,1); HANG_W=HANG_W*HANG_W*(3-2*HANG_W)
+def limp_tongue(img,deg):
+    """the limp tongue over frame `img`, its hanging part bent about the rim by `deg` (more toward the tip)."""
+    base=put(img,LIMP[3],Z_LIMP)
+    if abs(deg)<0.05: return base
+    hx,hy=665.0,1010.0; r=np.radians(-deg)*HANG_W; dx,dy=xx-hx,yy-hy
+    mx=(hx+dx*np.cos(r)-dy*np.sin(r)).astype(np.float32); my=(hy+dx*np.sin(r)+dy*np.cos(r)).astype(np.float32)
+    a=cv2.remap(HANG,mx,my,cv2.INTER_LINEAR)[...,None]; t=cv2.remap(base,mx,my,cv2.INTER_LINEAR)
+    b=(HANG_BG*np.clip(HANG_W*5,0,1))[...,None]; under=base*(1-b)+img*b   # the hanging part taken away (not at the hinge, where it does not move): frame 1 behind it
+    return under*(1-a)+t*a
+def drop(img,x,y,r,alpha):
+    d=np.sqrt(((xx-x)/r)**2+((yy-y)/(r*1.3))**2); a=np.clip(1.4-d,0,1)[...,None]*alpha
+    img=img*(1-0.8*a)+np.array([226,214,205],np.float32)*0.8*a
+    h=np.exp(-(((xx-x+r*0.35)/(r*0.4))**2+((yy-y+r*0.5)/(r*0.4))**2))[...,None]*alpha
+    return img*(1-0.8*h)+255*0.8*h
 # the singer's eye: three edits (src/reg_feat.py: they came back re-cropped); the wince takes the brow as well
 Z_WINCE=zone([(652,292),(805,292),(836,400),(806,486),(672,486),(642,400)],8)
 Z_EYE  =zone([(657,345),(790,345),(802,452),(672,457)],6)

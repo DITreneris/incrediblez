@@ -82,37 +82,84 @@ def limp(c):
     return 0.0 if held(c) else 1.0
 
 
+HINGE = (665.0, 1010.0)       # where the limp tongue bends over the jaw's rim (limp_3)
+TIP = (825.0, 1170.0)         # its tip at rest
+REST = (822.0, 1124.0)        # where the baton comes to lie across it
+SWING = 14.0; SWING_T = 15.0; SWING_TAU = 34.0
+T_LAND = 24.0                 # flight time when the baton lands on the tongue
+
+
+def swing(c):
+    """the limp tongue's swing in degrees (+ toward the neck): it drops in raised, swings a beat each way and dies
+    out before the lever; when the baton lands on it (24) it gets a small kick."""
+    c = wrap(c); t = (c - HIT) % N
+    if held(c): return 0.0
+    a = -SWING * np.cos(2 * np.pi * t / SWING_T) * np.exp(-t / SWING_TAU)
+    if t >= T_LAND: a += 5.0 * np.sin(2 * np.pi * (t - T_LAND) / SWING_T) * np.exp(-(t - T_LAND) / 26.0)
+    return float(a * (1 - ss((t - (T_SUCK - 6)) / 6)))
+
+
+def turned(pt, deg, about=HINGE):
+    r = np.radians(deg); dx, dy = pt[0] - about[0], pt[1] - about[1]
+    return (about[0] + dx * np.cos(r) - dy * np.sin(r), about[1] + dx * np.sin(r) + dy * np.cos(r))
+
+
+def rest(c):
+    """the baton lying across the tongue's tip: carried by the swing and see-sawing on it. (x, y, angle)."""
+    a = swing(c); x, y = turned(REST, a)
+    return (x, y - 4.0, 8.0 - 1.6 * a)
+
+
 def flight(c):
-    """the baton in the air: (x, y, angle, 1) of its middle, or (.., 0) while it is held.
-    t counts from the hit: 0-5 out through the lips like a dart, 5-30 tumbling out to the hover and slowing,
-    30-59 hanging upright with a sway, 59-71 turned base-first and drawn back in through the lips to the grip."""
+    """the baton off the tongue: (x, y, angle, 1) of its middle, or (.., 0) while it is held.
+    t counts from the hit: 0-5 out through the lips like a dart, 5-24 tumbling in an arc out and down onto the
+    limp tongue's tip, 24-T_SUCK lying across it and riding its swing, then turned base-first and drawn back in
+    through the lips to the grip."""
     c = wrap(c); t = (c - HIT) % N
     if held(c): return (0.0, 0.0, 0.0, 0.0)
     u0 = np.array([np.cos(np.radians(DEEP)), -np.sin(np.radians(DEEP))])
     start = np.array(PIVOT) + (VISIBLE - STUB) / 2 * u0
     u1 = np.array([np.cos(np.radians(TOP)), -np.sin(np.radians(TOP))])
     end = np.array(PIVOT) + (VISIBLE - STUB) / 2 * u1
-    gap = np.array(LIP_GAP); hov = np.array(HOVER)
+    gap = np.array(LIP_GAP)
     if t < 5:
         u = t / 5.0; p = start + (gap - start) * u; a = DEEP + (22 - DEEP) * u
-    elif t < 30:
-        u = 1 - (1 - (t - 5) / 25.0) ** 2                      # decelerating
-        p = gap + (hov - gap) * u + np.array([0, -70 * np.sin(np.pi * u) * (1 - u)]); a = 22 + (450 - 22) * u
+    elif t < T_LAND:
+        u = (t - 5) / (T_LAND - 5); rx, ry, ra = rest(HIT + T_LAND)
+        ctrl = np.array(HOVER) + np.array([40.0, -190.0])                 # up and out before it comes down
+        p = (1 - u) ** 2 * gap + 2 * u * (1 - u) * ctrl + u * u * np.array([rx, ry])
+        a = 22 + (360 + ra - 22) * (1 - (1 - u) ** 1.6)                    # one turn, slowing, to lie flat
     elif t < T_SUCK:
-        u = (t - 30) / (T_SUCK - 30); p = hov + np.array([4 * np.sin(2 * np.pi * u), 10 * np.sin(np.pi * u)])
-        a = 450 + 7 * np.sin(2 * np.pi * u * 1.5) * (1 - u)
+        rx, ry, ra = rest(c); hop = 10.0 * abs(np.sin(np.pi * (t - T_LAND) / 5.0)) * np.exp(-(t - T_LAND) / 4.0)
+        p = np.array([rx, ry - hop]); a = ra
     else:
-        u = ((t - T_SUCK) / (T_END - T_SUCK)) ** 1.5                              # accelerating: drawn in
-        if u < 0.55:
-            v = u / 0.55; p = hov + (gap - hov) * v; a = 450 - (450 - 382) * ss(v)        # 382 = 22: the tip outward
+        rx, ry, ra = rest(HIT + T_SUCK)
+        u = ((t - T_SUCK) / (T_END - T_SUCK)) ** 1.3                      # accelerating: drawn in
+        if u < 0.63:
+            v = u / 0.63; p = np.array([rx, ry]) + (gap - np.array([rx, ry])) * v; a = ra + (22 - ra) * ss(v)
         else:
-            v = (u - 0.55) / 0.45; p = gap + (end - gap) * v; a = 382 + (360 + TOP - 382) * v
+            v = (u - 0.63) / 0.37; p = gap + (end - gap) * v; a = 22 + (TOP - 22) * v
     return (float(p[0]), float(p[1]), float(a % 360), 1.0)
 
 
+def drips(c):
+    """a drop of spit leaves the swinging tip on beats 0, 15 and 30 and is gone within 9 frames: (x, y, r, alpha).
+    It fades out above the title."""
+    c = wrap(c); out = []
+    if held(c): return out
+    for t0 in (0.0, 15.0, 30.0):
+        t = c - t0
+        if 0 <= t < 9:
+            x, y = turned(TIP, swing(t0))
+            out.append((x - 2, y + 4 + 0.95 * t * t, 5.0 - 0.2 * t, 1 - ss((t - 5) / 4)))
+    return out
+
+
 def band(c):
-    """the band: 0 playing, 1 frozen on its last pose (214-218), 2 glaring (218 .. 66)."""
+    """the band: 0 playing, 1 frozen on its last pose (214-218), 2 glaring (218 .. 66), 3 the gesture at the
+    tongue (15-30: the lute player's hand thrown up, the bow pointing)."""
     c = wrap(c)
+    if 15 <= c < 30: return 3
     if c >= GLARE0 or c < GLARE1: return 2
     if c > HIT: return 1
     return 0
@@ -168,11 +215,7 @@ def strings(c):
 
 def wobble(c):
     """which limp tongue (Gemini limp_1..3) hangs out: it swings twice as it falls, then rests on limp_3."""
-    t = (wrap(c) - HIT) % N
-    if t < 4: return 2            # the longest: it overshoots
-    if t < 7: return 1
-    if t < 10: return 2
-    return 3
+    return 3                      # v3: one painted tongue, swung in code (three shapes jumped: step 2.11)
 
 
 def tap(c):
@@ -203,7 +246,7 @@ def notes(c):
     return out
 
 CHANNELS = [("held", held), ("angle", angle), ("breath (frac)", lambda c: np.cos(2 * np.pi * breath(c))),
-            ("flight on", lambda c: flight(c)[3])]
+            ("flight on", lambda c: flight(c)[3]), ("swing", swing)]
 
 
 def check():
@@ -221,8 +264,6 @@ def check():
     if not (LIP_GAP[0] - 20 < x < 1080): bad.append("frame 0: the baton is not outside the lips (x %.0f)" % x)
     # cause before effect: lever -> gasp -> the baton moves back -> catch -> the band plays
     if not (PULL < GASP0 < CATCH < GLARE1): bad.append("lever, gasp, catch, band are out of order")
-    t_back = (GASP0 - HIT) % N
-    if abs(t_back - T_SUCK) > 0.01: bad.append("the baton starts back at %.0f, not with the gasp" % t_back)
     if operator(PULL + 1) != 4 or operator(PULL - 2) != 1: bad.append("the lever is not pulled on 45")
     # the flight is continuous (no jump over 60 px a frame) and ends in the grip at the catch
     prev = None
@@ -230,6 +271,9 @@ def check():
         x, y, a, on = flight(c)
         if prev is not None and np.hypot(x - prev[0], y - prev[1]) > 30: bad.append("the baton jumps at %.1f" % (c % N)); break
         prev = (x, y)
+    if abs(swing(GASP0)) > 0.3 or abs(swing(HIT + 1)) < 8: bad.append("the tongue's swing does not start big and end before the gasp")
+    if max((d[1] for c in np.arange(0, 40, 0.5) for d in drips(c)), default=0) > 1262: bad.append("a drop reaches the title")
+    if not (T_LAND < T_SUCK - 10): bad.append("the baton has no time to lie on the tongue")
     x, y, a, on = flight(CATCH - 0.01)
     u1 = np.array([np.cos(np.radians(TOP)), -np.sin(np.radians(TOP))]); end = np.array(PIVOT) + (VISIBLE - STUB) / 2 * u1
     if np.hypot(x - end[0], y - end[1]) > 6 or abs(a - TOP) > 3: bad.append("the baton does not arrive in the grip")
@@ -248,7 +292,9 @@ def check():
     parts = [("baton tip, beat strokes", float(np.linalg.norm(tip(TOP) - tip(49.6)))),
              ("baton tip, bar 5 strokes", float(np.linalg.norm(tip(TOP) - tip(38.3)))),
              ("baton tip, the last stroke", float(np.linalg.norm(tip(TOP) - tip(DEEP)))),
-             ("baton out to the hover", float(np.hypot(HOVER[0] - PIVOT[0], HOVER[1] - PIVOT[1]))),
+             ("baton out and down onto the tongue", float(np.hypot(REST[0] - PIVOT[0], REST[1] - PIVOT[1]))),
+             ("the limp tongue's first swing (tip)", float(2 * np.sin(np.radians(SWING)) * np.hypot(TIP[0] - HINGE[0], TIP[1] - HINGE[1]))),
+             ("its swing a beat later", float(2 * np.sin(np.radians(SWING * np.exp(-15 / SWING_TAU))) * np.hypot(TIP[0] - HINGE[0], TIP[1] - HINGE[1]))),
              ("tongue falling out (grip to limp tip 810,1170)", float(np.hypot(810 - 700, 1170 - 900))),
              ("a note's rise", float(np.hypot(NOTE_TO[0] - NOTE_FROM[0], NOTE_TO[1] - NOTE_FROM[1]))),
              ("the bellows' sides (36 px each)", 36.0)]
