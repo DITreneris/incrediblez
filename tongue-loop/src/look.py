@@ -53,6 +53,14 @@ def drop(img,x,y,r,alpha):
     img=img*(1-0.8*a)+np.array([226,214,205],np.float32)*0.8*a
     h=np.exp(-(((xx-x+r*0.35)/(r*0.4))**2+((yy-y+r*0.5)/(r*0.4))**2))[...,None]*alpha
     return img*(1-0.8*h)+255*0.8*h
+# the band in two halves, so the players can react one after the other: the viol player with his bow (which
+# reaches under the lute player in the gesture), and the lute player
+Z_VIOL=np.minimum(Z_GLARE,zone([(60,680),(292,680),(292,862),(440,886),(440,1000),(60,1000)],4))
+Z_LUTE=np.clip(Z_GLARE-Z_VIOL,0,1)
+def air(img,x0,y0,x1,y1,alpha):
+    m=np.zeros((H,W),np.uint8); cv2.line(m,(int(x0*16),int(y0*16)),(int(x1*16),int(y1*16)),255,3,cv2.LINE_AA,4)
+    a=(cv2.GaussianBlur(m.astype(np.float32)/255,(0,0),1.6)*alpha)[...,None]
+    return img*(1-a)+np.array([244,240,226],np.float32)*a
 # the singer's eye: three edits (src/reg_feat.py: they came back re-cropped); the wince takes the brow as well
 Z_WINCE=zone([(652,292),(805,292),(836,400),(806,486),(672,486),(642,400)],8)
 Z_EYE  =zone([(657,345),(790,345),(802,452),(672,457)],6)

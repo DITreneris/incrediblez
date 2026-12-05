@@ -62,7 +62,8 @@ def angle(c):
     c = wrap(c)
     if not held(c): return TOP
     t0, d0 = CATCH + 7.5, TOP                    # it starts from the top, half a beat after the catch
-    if c <= t0: return TOP
+    if c <= t0:                                   # v6: the catch has weight: the tip dips under the baton and comes back
+        t = c - CATCH; return min(TOP, TOP - 12.0 * np.sin(2 * np.pi * t / 5.0) * np.exp(-t / 2.5))
     for t1, d1 in LOWS:
         if c <= t1:
             u = (c - t0) / (t1 - t0)
@@ -230,7 +231,7 @@ def tap(c):
     return 1
 
 
-NOTE_FROM = (938.0, 792.0); NOTE_TO = (1042.0, 560.0); NOTE_LIFE = 20.0
+NOTE_FROM = (930.0, 796.0); NOTE_TO = (1046.0, 548.0); NOTE_LIFE = 20.0
 def notes(c):
     """a note leaves the lips on every low (every other low in bar 5, larger) and floats up past the nose:
     (x, y, alpha, tilt, broken, size).
@@ -246,9 +247,33 @@ def notes(c):
         if fast and int(round((t0 - 180) / 5.0)) % 2: continue
         if t < NOTE_LIFE:
             u = t / NOTE_LIFE; side = 1 if i % 2 else -1
-            x = NOTE_FROM[0] + (NOTE_TO[0] - NOTE_FROM[0]) * u + 9 * side * np.sin(np.pi * u * 2)
-            y = NOTE_FROM[1] + (NOTE_TO[1] - NOTE_FROM[1]) * (1 - (1 - u) ** 1.6)
-            out.append((float(x), float(y), float(min(1, u * 5) * (1 - ss((u - 0.6) / 0.4))), 8.0 * side, 0, 1.6 if fast else 1.25))
+            x = NOTE_FROM[0] + (NOTE_TO[0] - NOTE_FROM[0]) * ss(u / 0.45) + 6 * side * np.sin(np.pi * u * 2) * u      # v6: out of the lips first,
+            y = NOTE_FROM[1] - 14 * u + (NOTE_TO[1] - NOTE_FROM[1] + 14) * ss((u - 0.2) / 0.8) ** 1.2                   # then up along the edge, clear of the nose
+            out.append((float(x), float(y), float(min(1, u * 5) * (1 - ss((u - 0.6) / 0.4))), 8.0 * side, 0, 1.6 if fast else (0.95 if i == 0 else 1.25)))      # the first one after the catch is timid
+    return out
+
+
+VIOL_LAG = 4.0
+def band_of(c, who):
+    """each player's state (see band): the lute player reacts first, the viol player VIOL_LAG frames later; both
+    freeze at the hit and both start playing again together."""
+    b = band(c)
+    if who == "lute" or b in (0, 1): return b
+    late = band(c - VIOL_LAG)
+    return late if late in (2, 3) else 1          # not there yet: still frozen on his last playing pose
+
+
+def air(c):
+    """the gasp, seen: thin streaks of air drawn in through the lips (48-60): (x0, y0, x1, y1, alpha)."""
+    c = wrap(c); out = []
+    if not GASP0 <= c < CATCH: return out
+    env = np.sin(np.pi * (c - GASP0) / (CATCH - GASP0)) ** 0.6
+    for k, (sx, sy) in enumerate(((1076, 716), (1078, 768), (1076, 820), (1078, 872), (1070, 918))):
+        u = ((c - GASP0) / 7.0 + k * 0.23) % 1.0
+        path = lambda v: (sx + (LIP_GAP[0] - sx) * min(v / 0.7, 1) + (790 - LIP_GAP[0]) * max(v - 0.7, 0) / 0.3,
+                          sy + (LIP_GAP[1] - sy) * ss(min(v / 0.7, 1)) + 14 * max(v - 0.7, 0) / 0.3)
+        a, b = path(u), path(min(u + 0.16, 1.0))
+        out.append((a[0], a[1], b[0], b[1], float(env * np.sin(np.pi * u) * 0.65)))
     return out
 
 CHANNELS = [("held", held), ("angle", angle), ("breath (frac)", lambda c: np.cos(2 * np.pi * breath(c))),
@@ -291,6 +316,10 @@ def check():
     for c in np.arange(HIT + 30, HIT + (GLARE1 - HIT) % N, 0.5):
         if notes(c): bad.append("a note in the silence at %.1f" % (c % N)); break
     if not notes(HIT + 1) or notes(HIT + 1)[-1][4] != 1 and not any(n[4] for n in notes(HIT + 1)): bad.append("no broken note at the hit")
+    if band_of(GLARE0 + 1, "lute") != 2 or band_of(GLARE0 + 1, "viol") != 1 or band_of(16, "viol") != 2 or band_of(20, "viol") != 3 or band_of(GLARE1, "viol") != 0:
+        bad.append("the viol player does not lag the lute player")
+    if air(30) or not air(54): bad.append("the air streaks are not on the gasp")
+    if pose(CATCH + 1) == 1: bad.append("the catch has no dip")
     if operator(34) != 2 or operator(35) != 3 or operator(37) != 1: bad.append("the operator's impatient taps are missing")
     if eye(HIT) != EYE_WINCE or eye(0) != EYE_DOWN or eye(PULL - 1) != EYE_SIDE or eye(CATCH) != 0: bad.append("the eye's cues are off")
     if strings(30) != 0 or abs(strings(100)) < 0.99: bad.append("the strings do not follow the band")

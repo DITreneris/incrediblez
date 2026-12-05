@@ -121,3 +121,22 @@ Left as it is: the drop of spit; the title's size (50 px, the wall is no wider).
 - Audit: join 0.42, worst 1.79 (214, the hit). Near-still 13 of 225 (v4 20), bars 5 / 6 / 1 / 1 / 0; mean step per
   bar 0.28 / 0.42 / 0.43 / 0.53 / 0.62. Title box: no change above 1 level.
 - Boards: `v5_catch_phone.jpg` (52-62, every frame), `v5_strokes_phone.jpg`, `v5_frame0_1080.png`.
+
+## Motion v6 (5 Dec): an outside review, what correlated
+
+The reviewer saw two strips only and read 52-62 as the slip; it is the return. Taken, because they hold:
+- **No give at the catch** (60-63 were near-still): the tip now dips under the baton and comes back (poses 14, 4, 1).
+- **Notes at the nose**: they now leave the lips, go forward to the frame's edge and only then rise, clear of the
+  nose; the first one after the catch is smaller.
+- **The band reacts as one**: the glare zone is split (the viol player with his bow / the lute player); the viol
+  player follows 4 frames later at the glare (222), the gesture (19) and back (34).
+- My own, from "the baton levitates": the gasp is drawn: five thin streaks of air pulled in through the lips (48-60).
+- For the sound: a wooden tick at the catch, a cross scrape of a string at the gesture.
+
+Already there and not seen by the reviewer: the gestures, the guilty look, the broken note, the baton as a rigid
+object, its shadow, the strings. Refused: a 6 s loop (225 frames is fixed); opening on the band playing (frame 0 is a
+closed pick); "the tongue must tense before letting go" at 52 (it is not letting go there). Agreed: no more motion in
+the pause 34-46.
+
+- Audit: join 0.42, worst 1.80 (214). Near-still 10 of 225 (v5 13), bars 5 / 3 / 1 / 1 / 0; mean step per bar
+  0.28 / 0.44 / 0.43 / 0.54 / 0.63. Title box: no change above 1 level. Board `v6_gag_phone.jpg`.

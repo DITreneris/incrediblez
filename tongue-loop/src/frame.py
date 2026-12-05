@@ -8,12 +8,15 @@ def frame(c):
     # the operator and his lever
     k=T.operator(c)
     if k!=1: img=L.put(img,L.F[k],L.Z_OP)
-    # the band: playing (its 16 poses, faster as the strokes get faster), frozen, or glaring
-    b=T.band(c)
-    if b>=2: img=L.put(img,L.GESTURE if (b==3 and L.GESTURE is not None) else L.GLARE,L.Z_GLARE)
-    else:
-        k=1+int(16*(T.band_phase(c)%1.0))%16
-        if k!=1: img=L.put(img,L.F[k],L.Z_BAND)
+    # the band: each player playing (the 16 poses, faster as the strokes get faster), frozen, glaring or gesturing;
+    # the viol player reacts a few frames after the lute player
+    k=1+int(16*(T.band_phase(c)%1.0))%16
+    for who,z in (("viol",L.Z_VIOL),("lute",L.Z_LUTE)):
+        b=T.band_of(c,who)
+        if b==3 and L.GESTURE is not None: img=L.put(img,L.GESTURE,z)
+        elif b>=2: img=L.put(img,L.GLARE,z)
+        elif k!=1: img=L.put(img,L.F[k],np.minimum(z,L.Z_BAND))
+    if T.band(c)<2 and k!=1: img=L.put(img,L.F[k],np.clip(L.Z_BAND-L.Z_GLARE,0,1))     # the rest of the band zone (the tongue under them)
     # the mouth: the source frame whose baton is at the clock's angle, or the limp tongue
     if T.held(c):
         k=T.pose(c)
@@ -30,6 +33,7 @@ def frame(c):
     # the baton in the air: one crisp stick (three sub-samples read as three batons)
     x,y,a,on=T.flight(c)
     if on: img=L.stick(img,x,y,a)
+    for ax0,ay0,ax1,ay1,aa in T.air(c): img=L.air(img,ax0,ay0,ax1,ay1,aa)
     img=L.finish(img)
     for nx,ny,na,nt,nb,nk in T.notes(c): img=L.note(img,nx,ny,na,nt,nb,nk)
     return np.clip(img,0,255)
