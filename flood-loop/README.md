@@ -142,5 +142,7 @@ small on a phone), the maker's plate, the sound.
 - Gate (both files): PASS. -15.6 LUFS, peak -3.6 dBFS, 450 / 225 frames, BT.709, 7.5 s = 5 bars.
   60 fps seam 1.29 (worst step 1.31), 30 fps 1.42 (1.31). `--validate`: 5 of 5 planted faults caught, after taking
   the L5 fade check from the phone-loop branch (the planted fade walked through the older gate here too).
-- Cover: `waterworks_cover.png` (frame 0); `board/cover_grid_check.jpg` at 270 and both grid crops.
+- Cover: `waterworks_cover.png` from `src/cover.py`: frame 0 lowered 170 px (the plain wall above stretched), so the
+  dome and float lever (from y 300), title (467-546), cavalier and basin are inside both grid crops; frame 0 as it is
+  lost the dome's top and the float to the TikTok crop (y < 240). `board/cover_grid_check.jpg`.
 - Not checked: the sound is measured, not heard; nobody has watched it with sound yet.
