@@ -29,3 +29,27 @@ The sources walk the spider in and back out, which undoes the action. Proposed i
 | 180-224 | Stand-down at 180. New spider lowers on a thread from 195, lands by 218. Frame 0 = calm with a new spider. |
 
 Open: title, whether the spider is blown off or walks back, face edits (all 16 faces are the same terror), whether a 19 px spider carries the first second.
+
+## Grill (5 Dec), all closed
+
+| Decision | Pick | What it changes |
+|---|---|---|
+| How the spider leaves | Blown off through the horns | Bellows slam at 150, spider flies off right; a new one lowers on a thread and lands by 218 |
+| Spider visibility | Bell first | Spider grown 1.3x and darkened; bell at 12 and the eyes lead to it |
+| Face | Two edits | Eyes follow the spider off; relief with closed eyes at the stand-down; terror back by frame 0 |
+| Middle | Courage runs out | Jar drains to empty at 148 (triggers the slam), heart swells, guards duck one at a time |
+| Title | HOLD THE FORT | |
+
+## Edits (Gemini, of frame 1), registered by `src/reg_feat.py` method; head moved under 0.3 px in all
+
+- `eyes_right_2` picked (lowest change outside the eyes, same thin monocle). `eyes_right_1` backup. `eyes_right_3` rejected: drew a round lens.
+- `eyes_up_1` (added after the grill: he looks up at the new spider on its thread, so its arrival is seen).
+- `relief_1`.
+
+## Stills v1 (`src/look.py`, `src/stills.py`)
+
+- Plate: median of the 16 outside the chest, frame 14's chest (closest calm frame to the median). The median kept a ghost of the spider where it stands in most frames; that patch comes from the 85th percentile in brightness instead.
+- Title on the dark velvet of the lap (102,1488)-(571,1616), inside both grids. The upper wall was rejected: the new spider's thread and the horns' blast would pass under it. Nothing in the film moves on the lap.
+- Maker plate (proposal): brass plate on the beam under the left bellows, (198,1006)-(340,1033).
+- Guards: one zone per guard, lunge from frame 7, so the heart is never swapped.
+- Jar: the amber is squeezed under a falling surface, clear glass above. About 9x24 px on a phone.
