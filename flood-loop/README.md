@@ -128,3 +128,19 @@ small on a phone), the maker's plate, the sound.
   1.04-1.16 instead of one 1.19 (the feet still move between the edits).
 - 60 fps: 450 frames, join 0.63, worst 1.15 (frame 261, half-bent -> pouring).
 - Boards: `v4_transitions_phone.jpg`, `v4_crank_60fps.jpg`, `v4_float_60fps.jpg`.
+
+## Render v01 (5 Dec)
+
+- Sound (`src/music.py`): a harpsichord lament in D minor over the descending tetrachord D C Bb A, the dominant
+  into the seam; every water and machine sound on a clock event (the burst at 212, the landing at 218, shutter
+  clanks, the thinning stream and its drops, the spray into his mug, the basin gurgling away, the sniff, the tears,
+  the dribble, the bail's glug and pour-out, a low reed sigh on the noble's look, the pour, piston, tube gulps,
+  crank ratchet, the float's creak and bounce). Three cycles, the middle kept, limiter over all three (GAIN 8.0).
+- The gush noise is band-limited to 3.8 kHz: at 7 kHz the full-band rush made the wrap's sample step 0.095 after
+  AAC (gate limit 0.08); now 0.005.
+- `bash src/encode.sh build/frames60 60 waterworks_v01_60` and `build/frames 30 waterworks_v01`.
+- Gate (both files): PASS. -15.6 LUFS, peak -3.6 dBFS, 450 / 225 frames, BT.709, 7.5 s = 5 bars.
+  60 fps seam 1.29 (worst step 1.31), 30 fps 1.42 (1.31). `--validate`: 5 of 5 planted faults caught, after taking
+  the L5 fade check from the phone-loop branch (the planted fade walked through the older gate here too).
+- Cover: `waterworks_cover.png` (frame 0); `board/cover_grid_check.jpg` at 270 and both grid crops.
+- Not checked: the sound is measured, not heard; nobody has watched it with sound yet.
