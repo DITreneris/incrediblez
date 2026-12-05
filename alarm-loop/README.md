@@ -53,3 +53,10 @@ Open: title, whether the spider is blown off or walks back, face edits (all 16 f
 - Maker plate (proposal): brass plate on the beam under the left bellows, (198,1006)-(340,1033).
 - Guards: one zone per guard, lunge from frame 7, so the heart is never swapped.
 - Jar: the amber is squeezed under a falling surface, clear glass above. About 9x24 px on a phone.
+
+## Spider (5 Dec, evening)
+
+- Hanging spider edits `hang_1..3` (of frame 1): `hang_2` picked (body 40 px, matches); `hang_1` has a glow on the wall, `hang_3` long legs on the finger.
+- The finger spider grown to 1.4x and toned to hang_2's colour: leg span 112 = hang_2's. Still a different animal (thin legs, small soft body), so asked for the same spider on the finger.
+- Finger edits `finger_1..6` (of hang_2): the striped spider in 6, 4, 5, 3 stands farther along the finger each time, legs different: a four-pose walk toward the hand, scaled 0.7 (leg span about 110). `finger_1` is a spotted spider, `finger_2` sits on the knuckle and changed the hand.
+- Open: hang_2 is smooth and spotted, the walking set hairy and striped, and its body is half their size. Asked for the striped spider hanging (an edit of finger_6); fallback is hang_2 at 1.5x, toned.

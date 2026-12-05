@@ -47,9 +47,9 @@ _n,_lab,_st,_=cv2.connectedComponentsWithStats((SP_M>0.3).astype(np.uint8),conne
 _keep=np.isin(_lab,1+np.where(_st[1:,4]>=60)[0]); _keep=cv2.dilate(_keep.astype(np.uint8),np.ones((3,3),np.uint8))
 SP_M=cv2.GaussianBlur(SP_M*_keep,(0,0),0.6)
 _ys,_xs=np.where(SP_M>0.05); SP_BOX=(_xs.min()-4,_ys.min()-4,_xs.max()+5,_ys.max()+5)
-x0,y0,x1,y1=SP_BOX; SP_RGB=F[1][y0:y1,x0:x1]*0.62; SP_A=SP_M[y0:y1,x0:x1]
+x0,y0,x1,y1=SP_BOX; SP_RGB=F[1][y0:y1,x0:x1]*0.62*np.array([0.93,0.81,0.77],np.float32); SP_A=SP_M[y0:y1,x0:x1]   # darkened, toned to the hanging spider (hang_2)
 SP_FOOT=((x0+x1)/2-x0, float(np.where(SP_A.max(1)>0.3)[0].max()))      # mid-point of the lowest feet, in the cut
-def spider(img,x,y,scale=1.3,deg=0.0,alpha=1.0):
+def spider(img,x,y,scale=1.4,deg=0.0,alpha=1.0):
     """Draw the spider with its feet's mid-point at (x,y), grown by scale and turned by deg."""
     A=cv2.getRotationMatrix2D(SP_FOOT,deg,scale); A[:,2]+=(x-SP_FOOT[0],y-SP_FOOT[1])
     r=cv2.warpAffine(SP_RGB,A,(W,H),flags=cv2.INTER_CUBIC); a=cv2.warpAffine(SP_A,A,(W,H),flags=cv2.INTER_LINEAR)*alpha
