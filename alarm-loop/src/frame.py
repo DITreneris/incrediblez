@@ -23,7 +23,7 @@ def frame(c):
         x,y,deg=sp[1],sp[2],sp[3]; ax,ay=L.attach(L.HANG,x,y,deg)
         img=L.silk(img,ax,-5,ay+3,1.0); img=L.sprite(img,L.HANG,x,y,deg=deg)
     elif sp and sp[0]=='touch':
-        x=sp[1]; y=fy(x)+sp[2]; ax,ay=L.attach(L.LAND,x,y)
-        img=L.silk(img,ax,-5,ay+3,1.0); img=L.sprite(img,L.LAND,x,y)
+        x=sp[1]; y=fy(x); sq=sp[2]/60.0; ax,ay=L.attach(L.LAND,x,y); ay=y-(y-ay)*(1-sq)
+        img=L.silk(img,ax,-5,ay+3,1.0); img=L.sprite(img,L.LAND,x,y,squash=sq)
     img=L.puff(img,T.blast(c))
     return L.finish(img)

@@ -83,3 +83,25 @@ Rejected: spider +15-25 % (already +47 % on the painted one); a 5-6 s cut (house
 - Descent 160-206 with a damped pendulum (13 px, 6 degrees), silk fixed to the spider's top; touch-down 207-211 in `land_1` (same size as the hanging spider; `land_2` 1.4x, `land_3` 1.2x and lighter); standing at 212; contact shadow.
 - Heart beat 6 %.
 - Still quiet by the numbers: whole-frame motion 0-45 is 0.05 a frame, because the guards' snap and the bell are small areas; v1 scored higher there only because the spider's legs cycled all the time.
+
+## Grill 2 (5 Dec, evening), all closed
+
+| Decision | Pick | What it changes |
+|---|---|---|
+| Opening | Both | First step a 50 px dash (2-11); at 13 the first ding, the heart leaps to 125 %, the hammer swings twice as far; the guards snap to arms 17-21 |
+| Touch-down | Hide it in a bounce | The silk gives: the last 10 px fast (203-206); the switch falls on that drop; the touch-down pose sinks and springs (squashed toward its feet) |
+| Sound | Military alarm | Snare building over the surges, alarm bell on the hits, heartbeat drum, bellows wheeze, armour, brass fanfare on the blast; silence, an exhale, a tiny tap on landing |
+| Cover | Designed | Frame 0 with HOLD THE FORT in one large centred line low on the lap |
+
+## Motion v3 and render v01
+
+- Touch-down pose placed 27 px left of the walker's feet, so the body's centre jumps 7 and 8 px at the two switches, not 19 and 35 (centroids measured).
+- The bellows are his lungs: a slow breath every bar whenever they are not pumping, the deepest at the relief. The waiting spider twitches a leg.
+- The bell swings free, up to about 11 degrees (loop rules: don't cap the bell). Its swing exposed a fault: the hammer ball was drawn twice (the shifted ball over the original, and a copy inside the bell's own cut). The ball is now lifted off the plate (inpainted) and the bell is cut from a plate without it.
+- Terror comes back across the fort at 210 and runs over the seam: the heart races and pounds (10 %), the flags stream again, the guards flinch to the lunge 211-214. This also lifted the 30 fps tail over the gate's floor (L4 failed at 0.28, then 0.29; 0.32 after the flinch).
+- Sound: -15.9 LUFS, peak -5.0 dBFS after AAC; the blast is the loudest section (it was quieter than the snare roll until the fanfare was raised and the roll softened); the relief and descent sit about 8 dB under the film.
+- Audit (30 fps): 225 frames, none stale (frames outside the last changes re-rendered and compared: identical), near-still 153 of 225 (bars 38/42/27/21/25). High: the picture moves in small parts on events.
+- Gate: PASS at 30 fps (seam 0.68, tail 0.32) and 60 fps (seam 0.80, tail 0.17); `--validate` caught all five planted faults.
+- Frames pulled from the encoded 60 fps file: one spider, one ball, guards in place: `render_v01_pulled.jpg`.
+- Cover: `hold_the_fort_cover.png`, title box (86,1557)-(994,1622), inside both crops: `cover_grid_check.jpg`.
+- Not checked: the sound is measured, not heard; nobody has watched it with sound.

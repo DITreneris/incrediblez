@@ -32,5 +32,6 @@ jobs:
           python walk-loop/src/timeline.py
           python walk-loop/src/gait.py
           python cooling-loop/src/timeline.py
+          python alarm-loop/src/timeline.py
           python tools/seam.py
           python tools/phone_travel.py --self-test

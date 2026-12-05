@@ -134,8 +134,10 @@ def shadow(img,x,y,alpha):
     if alpha<=0: return img
     a=np.exp(-(((xx-x)/34)**2+((yy-y-2)/5)**2))*0.32*alpha*(yy>y-2)
     return img*(1-a[...,None])+img*0.55*a[...,None]
-def sprite(img,S,x,y,anchor='foot',deg=0.0,scale=SPS,alpha=1.0):
+def sprite(img,S,x,y,anchor='foot',deg=0.0,scale=SPS,alpha=1.0,squash=0.0):
     ax,ay=S[anchor]; A=cv2.getRotationMatrix2D((ax,ay),deg,scale); A[:,2]+=(x-ax,y-ay)
+    if squash:                                                           # the body sinks toward the feet, which stay put
+        k=1-squash; A=np.vstack([A,[0,0,1]]); Sq=np.float32([[1,0,0],[0,k,y*(1-k)],[0,0,1]]); A=(Sq@A)[:2]
     r=cv2.warpAffine(S['rgb'],A,(W,H),flags=cv2.INTER_AREA if scale<1 else cv2.INTER_CUBIC)
     a=cv2.warpAffine(S['a'],A,(W,H),flags=cv2.INTER_LINEAR)*alpha
     return img*(1-a[...,None])+r*a[...,None]
@@ -149,16 +151,18 @@ def silk(img,x,y0,y1,alpha):
 BELL_P=(485,626)
 _bm=np.zeros((H,W),np.uint8); cv2.fillPoly(_bm,[np.array([(470,620),(500,620),(506,650),(530,668),(546,724),(552,738),(420,738),(426,724),(440,668),(464,650)],np.int32)],1)
 BELL_M=cv2.GaussianBlur(_bm.astype(np.float32),(0,0),1.2)
-_bg=cv2.inpaint(PLATE.clip(0,255).astype(np.uint8),cv2.dilate(_bm,np.ones((9,9),np.uint8)),7,cv2.INPAINT_TELEA).astype(np.float32)
+_hm0=np.zeros((H,W),np.uint8); cv2.ellipse(_hm0,(451,669),(17,15),0,0,360,1,-1)
+_bg=cv2.inpaint(PLATE.clip(0,255).astype(np.uint8),cv2.dilate(_bm|_hm0,np.ones((9,9),np.uint8)),7,cv2.INPAINT_TELEA).astype(np.float32)
 BELL_BG=_bg
-_hm=np.zeros((H,W),np.uint8); cv2.circle(_hm,(456,664),11,1,-1); HAM_M=cv2.GaussianBlur(_hm.astype(np.float32),(0,0),1)
+BELL_SRC=put(PLATE,_bg,cv2.GaussianBlur(cv2.dilate(_hm0,np.ones((5,5),np.uint8)).astype(np.float32),(0,0),1.5))   # the bell without the ball
+_hm=np.zeros((H,W),np.uint8); cv2.ellipse(_hm,(451,669),(15,13),0,0,360,1,-1); HAM_M=cv2.GaussianBlur(_hm.astype(np.float32),(0,0),1)
 def bell(img,deg,ham):
-    img=put(img,BELL_BG,cv2.GaussianBlur(cv2.dilate(_bm,np.ones((9,9),np.uint8)).astype(np.float32),(0,0),2))
+    img=put(img,BELL_BG,cv2.GaussianBlur(cv2.dilate(_bm|_hm0,np.ones((9,9),np.uint8)).astype(np.float32),(0,0),2))   # the bell and the ball lifted off
     A=cv2.getRotationMatrix2D(BELL_P,deg,1.0)
-    b=cv2.warpAffine(PLATE,A,(W,H),flags=cv2.INTER_CUBIC); m=cv2.warpAffine(BELL_M,A,(W,H))
+    b=cv2.warpAffine(BELL_SRC,A,(W,H),flags=cv2.INTER_CUBIC); m=cv2.warpAffine(BELL_M,A,(W,H))
     img=put(img,b,m)
-    if ham>0:                                      # the hammer ball swung in toward the bell's lip
-        A=np.float32([[1,0,6*ham],[0,1,-3*ham]]); img=put(img,cv2.warpAffine(PLATE,A,(W,H)),cv2.warpAffine(HAM_M,A,(W,H)))
+    A=np.float32([[1,0,6*ham],[0,1,-3*ham]])       # the hammer ball, always redrawn: swung in toward the lip on a hit
+    img=put(img,cv2.warpAffine(PLATE,A,(W,H)),cv2.warpAffine(HAM_M,A,(W,H)))
     return img
 
 # ---- bellows: the leather squeezed toward its apex; the opened gap is the dark cavity behind
