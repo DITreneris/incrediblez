@@ -20,7 +20,7 @@ ring=((cv2.GaussianBlur(zone[...,0],(0,0),30)>0.02)&(zone[...,0]<0.5)).astype(np
 lo=lambda I: cv2.GaussianBlur(I*ring,(0,0),40)/(cv2.GaussianBlur(ring[...,0],(0,0),40)[...,None]+1e-4)
 C=M1*(1-zone)+E*(lo(M1)+1)/(lo(E)+1)*zone
 Image.fromarray(np.clip(C,0,255).astype(np.uint8)).save('check/closed_b.png')
-for name,ref,face_only in (('mid_4',5,False),('rec_2',9,True),('rec_4',9,True),('dust_2',1,True),('dust_3',1,True)):
-    M=L(ref); m=np.ones((H,W),np.uint8); m[560:1110,:990]=0
+for name,ref,face_only in (('mid_4',5,False),('rec_2',9,True),('rec_4',9,True),('dust_2',1,True),('dust_3',1,True),('dust_apart','d2',True)):
+    M=np.load('edits/dust_2_reg.npy').astype(np.float32) if ref=='d2' else L(ref)   # dust_apart is an edit of dust_2: register it to that m=np.ones((H,W),np.uint8); m[560:1110,:990]=0
     if face_only: m[:560]=0                                                     # one of them redrew the scalp with beads
     import glob; R,cc=reg(glob.glob(f'edits/{name}.*')[0],M,m); np.save(f'edits/{name}_reg.npy',R.astype(np.uint8)); print(name,round(cc,3))

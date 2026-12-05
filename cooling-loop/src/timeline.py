@@ -17,19 +17,19 @@ def glow(c):     # builds to the push, cools, dips, and starts building again in
     return base+0.07*np.sin(2*np.pi*15*c/N)+0.04*np.sin(2*np.pi*23*c/N+1.0)+0.16*np.sin(2*np.pi*pump_phase(c))   # brighter on each compression
 def heat(c): return 0.35+0.65*ss(c/46)-0.65*ss((c-120)/70)+0.0*c        # hottest from the push until the sweat runs
 def pose(c):
-    """which crew drawing: 01 waiting, 02 reaching, 05 grip, m push, 09 thrown, r2/r4 recoil, d3/d2 dusting (palms apart/together)"""
-    if c<8: return 1
-    if c<11: return 2                                   # his hand comes down to the knob: source 02 is motion-blurred, so 3 frames only
-    if c<25: return 5                                   # he braces
-    if c<46: return 'm'                                 # and leans on a lever that fights back: 0.7 s under strain
+    """the foreman's drawing: 01 waiting, 05 grip, m push, 09 thrown, da/d2 dusting (hands apart/together), 01 alarmed.
+    Five drawings, each held 7 frames or more; every change sits on an action (grip, push, the lever lands, let go, a clap)."""
+    if c<12: return 1
+    if c<25: return 5
+    if c<46: return 'm'
     if c<66: return 9
-    if c<69: return 'r2'
-    if c<72: return 'r4'
-    if c<DUST_END: return 'd2'                         # one drawing for his whole body; only his top hand moves (rub)
-    return 1                                            # he sees the flood: the grin goes
-CLAPS=(75,84,93); DUST_END=102                          # three brushes; he grins until the beads are plainly out
+    if c<DUST_END: return 'd2' if any(a<=c<a+8 for a in CLAPS) or c>=CLAPS[-1] else 'da'
+    return 1
+def towel(c): return 9 if 46<=c<104 else 1               # the towel man wipes his own brow once the lever lands
+CLAPS=(73,88); DUST_END=102                          # three brushes; he grins until the beads are plainly out
 def rub(c):
     """px his top hand slides along his palm: out and back, three strokes, each a little smaller"""
+    return 0.0                                          # no warping of the hand: two whole drawings do the brushing
     if not (72<=c<DUST_END): return 0.0
     k=[i for i,a in enumerate(CLAPS) if c>=a-3]; i=k[-1] if k else 0; u=(c-(CLAPS[i]-3))/9.0
     return float(14*(0.85**i)*np.sin(np.pi*np.clip(u,0,1))) if u<=1 else 0.0

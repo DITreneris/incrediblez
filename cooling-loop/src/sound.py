@@ -57,7 +57,7 @@ def pat(amp):
 def events():
     s=lambda fr: fr/FPS; ev=[]
     for k in range(5): ev.append((s(45*k),thud(0.16,48.,0.2)))         # the works' slow beat, one a bar
-    ev.append((s(11),creak(0.20,0.27)))                                # he takes the knob
+    ev.append((s(12),creak(0.20,0.27)))                                # he takes the knob
     ph=np.array([clock.pump_phase(c) for c in np.arange(0,N,0.25)])    # the cylinder chuffs once a stroke
     for k in range(1,clock.PUMPS):
         i=int(np.argmax(ph>=k)); ev.append((s(i*0.25),thud(0.13,85.,0.045)))

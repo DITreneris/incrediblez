@@ -27,11 +27,42 @@ _m=np.load('edits/dust_2_reg.npy').astype(np.float32); KEYS['d2']=_m*(M[700:1100
 FOREZ=sm(poly([(425,575),(650,575),(690,760),(640,960),(560,1100),(400,1100),(415,760)]),5)[...,None]   # the foreman alone
 _m=np.load('edits/dust_3_reg.npy').astype(np.float32); KEYS['d3']=_m*(M[700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini: the same, palms apart
 UPZ=sm(poly([(425,575),(650,575),(690,760),(640,800),(415,800)]),3)[...,None]     # his head, chest and arms, above the lever's knob
-def foreman(o,k):
-    if k in ('d2','d3'):                       # only he changes; the others keep pose 01, and the lever stays the one in d2
-        o=o*(1-FZ)+KEYS[1]*FZ*(1-FOREZ)+KEYS['d2']*FZ*FOREZ
-        return o if k=='d2' else o*(1-UPZ)+KEYS['d3']*UPZ
-    return o*(1-FZ)+KEYS[k]*FZ
+_m=np.load('edits/dust_apart_reg.npy').astype(np.float32); KEYS['da']=_m*(KEYS['d2'][700:1100,:985].mean((0,1))/_m[700:1100,:985].mean((0,1)))   # Gemini, an edit of d2: the same man, hands apart
+# The Gemini drawings are 3-4x softer than the painting (Laplacian variance 112-120 against 478): sharpen each crew
+# drawing towards the painting's level, so a pose change is not also a change of focus.
+def _lapvar(img):
+    g=cv2.cvtColor(np.clip(img,0,255).astype(np.uint8),cv2.COLOR_RGB2GRAY)[600:1000,330:640].astype(np.float32)
+    return float(cv2.Laplacian(g,cv2.CV_32F).var())
+_TARGET=420.0
+for _k in list(KEYS):
+    if _lapvar(KEYS[_k])>=_TARGET*0.85: continue
+    _b=cv2.GaussianBlur(KEYS[_k],(0,0),1.1); _lo,_hi=0.0,6.0
+    for _ in range(14):
+        _a=(_lo+_hi)/2; _s=KEYS[_k]+_a*(KEYS[_k]-_b)
+        if _lapvar(_s)<_TARGET: _lo=_a
+        else: _hi=_a
+    KEYS[_k]=np.clip(KEYS[_k]+_lo*(KEYS[_k]-_b),0,255)
+# The dusting drawings come with a painted cloud of dust that hangs like smoke and changes shape on every swap:
+# take it off. Over the wall it is replaced by the clean wall of 01; the specks left on his vest are painted out.
+# The dust is made in code instead, as a puff on each clap (anim.py).
+for _k in ('d2','da'):
+    _f=KEYS[_k]; _sat=_f.max(2)-_f.min(2); _lum=_f.mean(2); _loc=cv2.GaussianBlur(_lum.astype(np.float32),(0,0),9)
+    _zone=(xx>470)&(xx<665)&(yy>690)&(yy<905)
+    _skin=cv2.dilate(((_f[...,0]-_f[...,2]>48)&(_f[...,0]>120)&_zone).astype(np.uint8),np.ones((7,7),np.uint8))>0
+    _red=cv2.dilate(((_f[...,0]>120)&(_f[...,1]<95)&(_f[...,2]<85)).astype(np.uint8),np.ones((9,9),np.uint8))>0
+    _wall=_zone&~_skin&~_red&((xx>=592)|((xx>=548)&(yy<752)))     # where 01 shows bare wall (its hands end at x 560, its knob at 580)
+    _w=sm(_wall,2.0)[...,None]; _f=_f*(1-_w)+KEYS[1]*_w
+    _sp=(_zone&(_sat<55)&(_lum>_loc+10)&~_skin&~_red).astype(np.uint8)
+    _f=cv2.inpaint(np.clip(_f,0,255).astype(np.uint8),cv2.dilate(_sp,np.ones((5,5),np.uint8)),4,cv2.INPAINT_TELEA).astype(np.float32)
+    KEYS[_k]=_f
+# The crew as layers: the left worker and the towel man always from their own drawing (01, or 09 for the
+# towel man's wipe), the foreman with his lever from his pose's drawing. Walls match across the drawings.
+LEFTZ=sm(poly([(0,690),(230,686),(300,686),(345,700),(346,800),(322,820),(318,900),(310,985),(292,1012),(286,1105),(0,1105)]),1.5)[...,None]
+TOWELZ=sm(poly([(678,690),(985,690),(985,1105),(678,1105)]),1.5)[...,None]
+def foreman(o,k,towel=1):
+    o=o*(1-FZ)+KEYS[k]*FZ                                   # the foreman, his lever and the wall around him
+    o=o*(1-TOWELZ*FZ)+KEYS[towel]*TOWELZ*FZ                 # the towel man: only when he acts
+    return o*(1-LEFTZ*FZ)+KEYS[1]*LEFTZ*FZ                  # the left worker never changes; he stands in front
 # ---- the valve stem above the lever: lifts as the lever reaches its stop
 STEM=sm(poly([(596,495),(626,495),(626,640),(596,640)]),1.2)[...,None]
 def stem(o,lift):

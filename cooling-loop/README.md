@@ -69,9 +69,14 @@ Still open: after the dusting his hand goes back over the knob (pose 01), which 
 - **0–1 s was static:** mean step 0.41, only shimmer and glow. Now 0.66: the piston slides in its glass (a vertical
   remap, glow above and rod below stretch; 11 px, eight strokes a loop, faster as the heat builds, dead after the lever
   and while the eye is shut), and the reach, brace and strained push start at 0.27 s.
-- **2.0–3.0 s had five drawings in a second** with a grin that came and went in one frame, a 15-frame frozen dusting
-  pose and a return to "ready" before any bead showed. Now one drawing holds his whole body and only his top hand and
-  forearm move (an alternation of two Gemini frames was tried and looked glued: their shoulders and lever differ), the lever is one drawing throughout, and the grin holds until the beads are out.
+- **2.0–3.0 s had five drawings in a second** and the side workers flickered with every one of them (audit 6/10:
+  "glued", half the body moving). Now the crew is layered: the left worker is always cool_01, the towel man is cool_01
+  until the lever lands and cool_09 (his own wipe) after it, and only the foreman changes. He has five drawings, each
+  held at least 7 frames and each change on an action: wait (01), grip (05), push (mid_4), lever down (09), dust
+  (dust_apart / dust_2, swapped whole on the two claps at 2.43 s and 2.93 s), back to 01. The lever changes only with his
+  hands. The Gemini drawings were 3-4x softer than the originals (Laplacian variance 112-120 against 478); every
+  drawing is now sharpened to the same 420. The painted dust cloud is removed; each clap throws a burst of 90
+  particles drawn in code (fine grains rise and spread, coarse ones fall, gone in half a second).
 - The first bead glints as it pops; the panting no longer squeezes his neck (0.6 % extra, was 1.3 %).
 
 ## Checks

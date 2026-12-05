@@ -73,6 +73,25 @@ CAPAIR=(sm(_ring,6)*(1-sm(_fig,1.5))*np.clip((735-yy)/30,0,1))[...,None]
 _t=np.clip(((xx-420)*0.92+(yy-800)*-0.40)/105.0,0,1)
 _d=np.abs((xx-420)*0.40+(yy-800)*0.92)
 RUBW=(sm((_d<26)&(_t>0)&(_t<1.12)&(yy<784+0.2*(xx-470)),3)*_t**1.3).astype(np.float32)
+# dust off his palms: a burst on each clap; fine grains drift up and spread, coarse ones fall; gone in about 0.5 s
+_pr=np.random.default_rng(31); NP=90
+P_ANG=np.radians(_pr.uniform(-170,-10,NP)); P_SPD=_pr.uniform(1.5,7.5,NP); P_SIZE=_pr.uniform(0.8,2.6,NP)
+P_LIFE=_pr.uniform(9,17,NP); P_JIT=_pr.normal(0,4,(NP,2))
+def dust(o,c):
+    for k0 in T.CLAPS:
+        age=c-k0
+        if not (0<=age<20): continue
+        lay=np.zeros((H,W),np.float32); amp=1.0 if k0==T.CLAPS[0] else 0.75
+        for i in range(NP):
+            if age>P_LIFE[i]: continue
+            v=P_SPD[i]*amp; heavy=(P_SIZE[i]-0.8)/1.8
+            dx=np.cos(P_ANG[i])*v*age*(0.93**age)*1.6; dy=np.sin(P_ANG[i])*v*age*(0.9**age)+0.09*heavy*age*age
+            x=520+P_JIT[i,0]+dx; y=772+P_JIT[i,1]+dy
+            a_=(1-age/P_LIFE[i])**1.4
+            if 0<=x<W and 0<=y<H: cv2.circle(lay,(int(x*4),int(y*4)),max(1,int(P_SIZE[i]*4)),float(a_),-1,cv2.LINE_AA,shift=2)
+        lay=sm(lay,0.7)[...,None]*0.85
+        o=o*(1-lay)+np.array([238,228,208],np.float32)*lay
+    return o
 HEADM=sm(((xx-440)/58.0)**2+((yy-655)/66.0)**2<1,5)[...,None]; NECK=(452.,716.)
 def nod(o,deg):
     if abs(deg)<0.05: return o
@@ -92,10 +111,10 @@ def frame(c):
     o=R.heat(o,T.heat(c))
     o=R.glow(o,T.glow(c)); o=R.piston(o,T.piston(c))
     o=R.valves(o,[T.stem_lift(c,i,g) for i,g in enumerate(R.GROUP)])
-    o=R.foreman(o,T.pose(c))
-    if T.pose(c) in (1,'d2','d3') and 66<=c<106:                       # the towel comes down over two frames, not one
-        k_=1.0 if c<104 else 0.0; o=o*(1-WIPER*k_)+R.KEYS[9]*WIPER*k_      # a hard swap: the two-frame fade read as a ghost (mute test 2)
+    o=R.foreman(o,T.pose(c),T.towel(c))
+    # (the towel man's wipe is now its own layer: R.foreman(..., towel))
     o=breathe(o,c)
+    o=dust(o,c)
     rb=T.rub(c)
     if rb>0:                                              # the top hand brushes along the open palm; the forearm follows, the elbow stays
         dx,dy=rb*RUBW*0.96,-rb*RUBW*0.30
@@ -108,7 +127,7 @@ def frame(c):
     o=nod(o,T.nod(c))
     ts=T.towel_sweat(c)
     if ts>0:                                             # the man who runs the cooling sweats himself
-        fx,fy=(782,738) if (T.pose(c)==9 or 66<=c<104) else (752,733)
+        fx,fy=(782,738) if T.towel(c)==9 else (752,733)
         o=R.pdrop(o,fx,fy+3*ts,12*ts,el=1.3,ang=95)          # a bead, not a speck: the man who runs the cooling sweats too
     ret=T.retract(c)
     g=T.first_bead_g(c)
