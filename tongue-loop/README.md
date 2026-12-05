@@ -105,3 +105,19 @@ Left open on purpose: the singer's eye glancing down at his own mouth during the
   Copied to `build/gesture_reg.npy`; shown 15-30, one-frame switches on the beats (steps 1.10 and 1.13).
 - Audit: join 0.39, worst 1.78 (214). Near-still 20 of 225, bars 10 / 7 / 2 / 1 / 0; bar 1 mean step 0.27
   (v3 0.23, v2 0.18). Title box: no change above 1 level. Board `v4_bar1_phone.jpg`.
+
+## Motion v5 (5 Dec): fourth grill, code only
+
+| Decision | Pick | Result |
+|---|---|---|
+| The catch (59 -> 60) | The limp tongue whips up and in before the swap | Bent in code to -62 deg over 54-60; the step at the swap 1.42 -> 1.29 (still a change of painted pose) |
+| Stroke depth | Every level one pose deeper | Lows 43.9 / 38.3 / 34.7 deg: 14.4, 19.0, 22.0 px at phone width (was 9.7, 19.0 in bar 5), the last 25.9 |
+| The operator | Two impatient little taps at 34 and 39 before the pull | Frames 2, 3, 2 of the sources |
+| Notes in bar 5 | Every other low, larger (x1.6) | No more than two near the lips at once |
+| The baton in the air | As painted | Measured on frame 1: 9 px wide at the grip to 3.5 at the tip, colour 214, 178, 128; the drawn stick had the width but was too white |
+
+Left as it is: the drop of spit; the title's size (50 px, the wall is no wider).
+
+- Audit: join 0.42, worst 1.79 (214, the hit). Near-still 13 of 225 (v4 20), bars 5 / 6 / 1 / 1 / 0; mean step per
+  bar 0.28 / 0.42 / 0.43 / 0.53 / 0.62. Title box: no change above 1 level.
+- Boards: `v5_catch_phone.jpg` (52-62, every frame), `v5_strokes_phone.jpg`, `v5_frame0_1080.png`.

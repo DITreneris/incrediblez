@@ -65,6 +65,7 @@ def strings(img,a,amp=3.2):
     return cv2.remap(img,xx,(yy-amp*a*S_DY).astype(np.float32),cv2.INTER_LINEAR)
 # a note: an eighth note in dark ink, its head at (x, y); broken: the stem and flag come away
 def note(img,x,y,alpha,tilt,broken=0,k=1.25):
+    k=float(k)
     S=4; m=np.zeros((H,W),np.uint8); c,s_=np.cos(np.radians(tilt)),np.sin(np.radians(tilt))
     def P_(dx,dy,ox=0.0,oy=0.0): return (int((x+ox+k*(dx*c-dy*s_))*2**S),int((y+oy+k*(dx*s_+dy*c))*2**S))
     cv2.ellipse(m,P_(0,0),(int(9.5*k*2**S),int(6.6*k*2**S)),tilt-22,0,360,255,-1,cv2.LINE_AA,S)
@@ -97,7 +98,7 @@ def stick(img,x,y,deg,alpha=1.0):
     m=np.zeros((H,W),np.uint8); cv2.fillConvexPoly(m,(poly*2**S).astype(np.int32),255,cv2.LINE_AA,S)
     a=(m.astype(np.float32)/255*alpha)[...,None]
     side=np.clip(((xx-x)*n[0]+(yy-y)*n[1])/5.0,-1,1)[...,None]              # across the stick: lit on one side
-    col=np.array([232,212,168],np.float32)*(0.86-0.16*side)
+    col=np.array([222,186,136],np.float32)*(0.98-0.10*side)       # the painted baton, measured: 214,178,128 on average, 9 px at the grip to 3.5
     sh=cv2.GaussianBlur(np.roll(np.roll(m,5,0),4,1).astype(np.float32)/255,(0,0),3)[...,None]*0.28*alpha
     img=img*(1-sh)
     return img*(1-a)+col*a

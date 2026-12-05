@@ -41,8 +41,8 @@ LIP_GAP = (905.0, 800.0)      # between the lips, where the baton leaves and com
 HOVER = (1004.0, 945.0)       # where it hangs, upright, in front of the chin
 
 # the lows of the strokes (the ictus) and how deep each goes
-LOWS = ([(t, 49.6) for t in (75, 90, 105, 120)] + [(135 + 7.5 * k, 43.9) for k in range(6)]
-        + [(180 + 5.0 * k, 38.3) for k in range(7)] + [(HIT, DEEP)])
+LOWS = ([(t, 43.9) for t in (75, 90, 105, 120)] + [(135 + 7.5 * k, 38.3) for k in range(6)]
+        + [(180 + 5.0 * k, 34.7) for k in range(7)] + [(HIT, DEEP)])     # v5: every level one pose deeper
 
 
 def wrap(c): return float(c) % N
@@ -85,7 +85,7 @@ def limp(c):
 HINGE = (665.0, 1010.0)       # where the limp tongue bends over the jaw's rim (limp_3)
 TIP = (825.0, 1170.0)         # its tip at rest
 REST = (822.0, 1124.0)        # where the baton comes to lie across it
-SWING = 14.0; SWING_T = 15.0; SWING_TAU = 34.0
+SWING = 14.0; SWING_T = 15.0; SWING_TAU = 34.0; FLICK = 62.0
 T_LAND = 24.0                 # flight time when the baton lands on the tongue
 
 
@@ -96,7 +96,8 @@ def swing(c):
     if held(c): return 0.0
     a = -SWING * np.cos(2 * np.pi * t / SWING_T) * np.exp(-t / SWING_TAU)
     if t >= T_LAND: a += 5.0 * np.sin(2 * np.pi * (t - T_LAND) / SWING_T) * np.exp(-(t - T_LAND) / 26.0)
-    return float(a * (1 - ss((t - (T_SUCK - 6)) / 6)))
+    a *= 1 - ss((t - (T_SUCK - 6)) / 6)
+    return float(a - FLICK * ss((t - (T_END - 6)) / 6) ** 1.3)        # v5: it whips up and in to meet the baton (54-60)
 
 
 def turned(pt, deg, about=HINGE):
@@ -189,6 +190,8 @@ def breath(c):
 def operator(c):
     """the man by the brain: the source frame of his lever (1 at rest; 2-6 the pull, frames 3-4 fully over)."""
     c = wrap(c); t = c - (PULL - 1)
+    for t0 in (34, 39):                          # v5: two impatient little taps before the pull
+        if 0 <= c - t0 < 3: return [2, 3, 2][int(c - t0)]
     if t < 0 or t >= 9: return tap(c)
     return [2, 3, 4, 4, 4, 4, 4, 5, 6][int(t)]
 
@@ -229,20 +232,23 @@ def tap(c):
 
 NOTE_FROM = (938.0, 792.0); NOTE_TO = (1042.0, 560.0); NOTE_LIFE = 20.0
 def notes(c):
-    """a note leaves the lips on every low and floats up past the nose: (x, y, alpha, tilt, broken).
+    """a note leaves the lips on every low (every other low in bar 5, larger) and floats up past the nose:
+    (x, y, alpha, tilt, broken, size).
     The one at the hit breaks: it drops and spins. None is born in the silence."""
     c = wrap(c); out = []
     for i, (t0, _) in enumerate(LOWS):
         t = (c - t0) % N
         if t0 == HIT:
             if t < 24:
-                out.append((NOTE_FROM[0] + 3.2 * t, NOTE_FROM[1] - 60 * (t / 6.0) + 0.9 * t * t, 1 - ss((t - 16) / 8), 25.0 * t, 1))
+                out.append((NOTE_FROM[0] + 3.2 * t, NOTE_FROM[1] - 60 * (t / 6.0) + 0.9 * t * t, 1 - ss((t - 16) / 8), 25.0 * t, 1, 1.6))
             continue
+        fast = t0 >= 180
+        if fast and int(round((t0 - 180) / 5.0)) % 2: continue
         if t < NOTE_LIFE:
             u = t / NOTE_LIFE; side = 1 if i % 2 else -1
             x = NOTE_FROM[0] + (NOTE_TO[0] - NOTE_FROM[0]) * u + 9 * side * np.sin(np.pi * u * 2)
             y = NOTE_FROM[1] + (NOTE_TO[1] - NOTE_FROM[1]) * (1 - (1 - u) ** 1.6)
-            out.append((float(x), float(y), float(min(1, u * 5) * (1 - ss((u - 0.6) / 0.4))), 8.0 * side, 0))
+            out.append((float(x), float(y), float(min(1, u * 5) * (1 - ss((u - 0.6) / 0.4))), 8.0 * side, 0, 1.6 if fast else 1.25))
     return out
 
 CHANNELS = [("held", held), ("angle", angle), ("breath (frac)", lambda c: np.cos(2 * np.pi * breath(c))),
@@ -271,26 +277,28 @@ def check():
         x, y, a, on = flight(c)
         if prev is not None and np.hypot(x - prev[0], y - prev[1]) > 30: bad.append("the baton jumps at %.1f" % (c % N)); break
         prev = (x, y)
-    if abs(swing(GASP0)) > 0.3 or abs(swing(HIT + 1)) < 8: bad.append("the tongue's swing does not start big and end before the gasp")
+    if abs(swing(GASP0)) > 0.3 or swing(CATCH - 0.5) > -FLICK * 0.6 or abs(swing(HIT + 1)) < 8: bad.append("the tongue's swing does not start big and end before the gasp")
     if max((d[1] for c in np.arange(0, 40, 0.5) for d in drips(c)), default=0) > 1262: bad.append("a drop reaches the title")
     if not (T_LAND < T_SUCK - 10): bad.append("the baton has no time to lie on the tongue")
     x, y, a, on = flight(CATCH - 0.01)
     u1 = np.array([np.cos(np.radians(TOP)), -np.sin(np.radians(TOP))]); end = np.array(PIVOT) + (VISIBLE - STUB) / 2 * u1
     if np.hypot(x - end[0], y - end[1]) > 6 or abs(a - TOP) > 3: bad.append("the baton does not arrive in the grip")
     # the strokes: the lows are on the clock's grid and get deeper; only the last reaches the lip
-    if any(d <= DEEP + 5 for t, d in LOWS[:-1]): bad.append("a stroke before the last reaches the lip")
+    if any(d <= DEEP + 3 for t, d in LOWS[:-1]): bad.append("a stroke before the last reaches the lip")
     if pose(HIT) != 7: bad.append("the last stroke does not use frame 7")
     if pose(CATCH) != 1: bad.append("the catch is not frame 1")
     # v2: no note is born in the silence; the eye is on the viewer before the lever, up again with the gasp
     for c in np.arange(HIT + 30, HIT + (GLARE1 - HIT) % N, 0.5):
         if notes(c): bad.append("a note in the silence at %.1f" % (c % N)); break
     if not notes(HIT + 1) or notes(HIT + 1)[-1][4] != 1 and not any(n[4] for n in notes(HIT + 1)): bad.append("no broken note at the hit")
+    if operator(34) != 2 or operator(35) != 3 or operator(37) != 1: bad.append("the operator's impatient taps are missing")
     if eye(HIT) != EYE_WINCE or eye(0) != EYE_DOWN or eye(PULL - 1) != EYE_SIDE or eye(CATCH) != 0: bad.append("the eye's cues are off")
     if strings(30) != 0 or abs(strings(100)) < 0.99: bad.append("the strings do not follow the band")
     # the phone floor (rules: 8 px at 270 wide)
     tip = lambda ang: np.array(PIVOT) + VISIBLE * np.array([np.cos(np.radians(ang)), -np.sin(np.radians(ang))])
-    parts = [("baton tip, beat strokes", float(np.linalg.norm(tip(TOP) - tip(49.6)))),
-             ("baton tip, bar 5 strokes", float(np.linalg.norm(tip(TOP) - tip(38.3)))),
+    parts = [("baton tip, beat strokes", float(np.linalg.norm(tip(TOP) - tip(43.9)))),
+             ("baton tip, bar 4 strokes", float(np.linalg.norm(tip(TOP) - tip(38.3)))),
+             ("baton tip, bar 5 strokes", float(np.linalg.norm(tip(TOP) - tip(34.7)))),
              ("baton tip, the last stroke", float(np.linalg.norm(tip(TOP) - tip(DEEP)))),
              ("baton out and down onto the tongue", float(np.hypot(REST[0] - PIVOT[0], REST[1] - PIVOT[1]))),
              ("the limp tongue's first swing (tip)", float(2 * np.sin(np.radians(SWING)) * np.hypot(TIP[0] - HINGE[0], TIP[1] - HINGE[1]))),

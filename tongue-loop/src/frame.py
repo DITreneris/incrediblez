@@ -31,5 +31,5 @@ def frame(c):
     x,y,a,on=T.flight(c)
     if on: img=L.stick(img,x,y,a)
     img=L.finish(img)
-    for nx,ny,na,nt,nb in T.notes(c): img=L.note(img,nx,ny,na,nt,nb)
+    for nx,ny,na,nt,nb,nk in T.notes(c): img=L.note(img,nx,ny,na,nt,nb,nk)
     return np.clip(img,0,255)
