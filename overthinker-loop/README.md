@@ -121,3 +121,8 @@ The walk looked wrong for two reasons: only two drawings walked him down, and th
 | Spare poses (sigh, sleeves, rubbing palms) | Dropped | nothing |
 
 Where no lean fits within 15 degrees (the ball still above him mid-step) he pushes it up from below instead. Climb: largest tilt 17 degrees (the slip, where it is meant), mean 3.8.
+
+### v4d: the outside audit of 6 Dec, measured (what held)
+
+Held and done: palms flush on the ball (median 0.9 px, max 1.5; were 4.5 and 5.0); soft warm shadows under his shoes that fade as a foot lifts; he steps up to tread 1 at 108 for rest 2 (was still on the floor); the ball turns while it goes straight up or down a riser (given back, unseen, during the fall so frame 225 still matches frame 0); a crouched push between the lift and the first rest (92-95); once (118-122) the ball sags 5 px back before it gives, with a stone creak; the sound is nearly silent 130-133, a held breath before the slip. Footsteps now land on the frames a foot comes down; two thumps for the landings of the jumps.
+Refuted by measurement: the ball already goes up each riser and over the edge (not diagonally); the bearing foot moves only at the three step-ups and in the slip; the false victory with the ball leaving by itself would undo the film's joke (he pokes it himself); frames 0-8 are the thumbnail hold, the first joke is at 0.4 s.

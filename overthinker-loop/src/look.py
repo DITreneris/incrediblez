@@ -190,6 +190,24 @@ def lean_to(pose,anchor,F,B,R,dx=(0,),rots=np.arange(-30,30.01,0.25)):
         for r in rots:
             hx,hy=point_of(pose,anchor,F[0]+d,F[1],r,POSE[pose]['hand'])
             if hx>B[0]-0.25*R: continue
-            e=abs(np.hypot(hx-B[0],hy-B[1])-R); key=(e>5.0,abs(r)+0.2*abs(d),e)
+            e=abs(np.hypot(hx-B[0],hy-B[1])-R); key=(e>5.0,e>1.5,abs(r)+0.2*abs(d),e)
             if best is None or key<best[0]: best=(key,(F[0]+d,F[1],float(r),float(e)))
     return best[1] if best else (F[0],F[1],0.0,999.0)
+
+# ---- contact shadows under his shoes: warm dark brown, soft; they fade and shrink as a foot lifts off its tread
+SH_COL=np.array([55,32,18],np.float32)
+def feet_world(pose,anchor,x,y,rot):
+    S=POSE[pose]
+    if 'back' not in S: S['back'],S['front']=_feet(S)
+    return [point_of(pose,anchor,x,y,rot,S[k]) for k in ('back','front')]
+def shoe_shadows(img,feet,levels):
+    m=np.zeros((H,W),np.float32)
+    for fx,fy in feet:
+        below=[L for L in levels if L>=fy-5]
+        if not below: continue
+        lv=min(below); d=max(0.0,lv-fy); k=max(0.0,1-d/70.0)
+        if k<=0: continue
+        cv2.ellipse(m,(int(round(fx)),int(round(lv+1))),(int(22+8*k),int(5+2*k)),0,0,360,0.62*k,-1)
+    if not m.any(): return img
+    m=cv2.GaussianBlur(m,(0,0),3.0)*CAV
+    return img*(1-m[...,None])+SH_COL*m[...,None]

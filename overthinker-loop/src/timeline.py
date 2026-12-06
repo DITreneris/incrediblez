@@ -53,7 +53,11 @@ def ball(c):
             if (a,b)==SLIP: t=t*t; return x0+(x1-x0)*t,y0+(y1-y0)*t          # it drops back, accelerating
             if j==5: t=ease(t); return x0+(x1-x0)*t,y0+(y1-y0)*t-6*np.sin(np.pi*t)   # walked across the top
             u=heave_t(t)
-            if u<=0: return x0+1.2*np.sin(c*2.6),y0                           # straining: it only trembles
+            if u<=0:                                                          # straining: it only trembles
+                if (a,b)==SAG:                                                # once, it wins a little: sags back 5 px towards the step below, then he holds it
+                    (px,py)=S[i-1]; n=np.hypot(x0-px,y0-py); s=5*np.sin(np.pi*min(1.0,t/STRAIN))
+                    return x0+(px-x0)/n*s+1.2*np.sin(c*2.6),y0+(py-y0)/n*s
+                return x0+1.2*np.sin(c*2.6),y0
             if j-i==2:                                                        # the big heave: over two edges without stopping
                 k=min(1,int(u*2)); u=u*2-k; (x0,y0),(x1,y1)=S[i+k],S[i+k+1]
             fy=ease(min(1.0,u*1.7)); fx=ease(max(0.0,(u-0.25)/0.75))          # up the riser first, then over the edge
@@ -74,9 +78,22 @@ def rock(c):
     """Seated in the top ring the ball rocks and settles (degrees); still by 222, so the seam finds it at rest."""
     return 16*np.exp(-(c-TOPPED)/15)*np.sin(2*np.pi*(c-TOPPED)/13)*min(1,(222-c)/10) if TOPPED<=c<222 else 0.0
 
+def _rise(c):
+    """Turn (degrees) from going straight up or down a riser: pressed against it, the ball rolls on it."""
+    cs=np.arange(LAND,max(LAND,c)+0.25,0.5); 
+    if len(cs)<2: return 0.0
+    p=np.array([ball(t) for t in cs]); d=np.diff(p,axis=0); v=(np.abs(d[:,0])<0.5*np.abs(d[:,1]))
+    return float(np.degrees(np.sum(-d[v,1])/BR))
+RISE_ALL=None
 def turn(c,_n=450):
-    """How far the marble has turned (degrees): it rolls without slipping, so the turn is the travel in x over the radius."""
-    cs=np.linspace(0,c,max(2,int(c*2)+1)); xs=np.array([ball(t)[0] for t in cs]); return (float(np.degrees((xs[-1]-xs[0])/BR)) if len(cs)<3 else float(np.degrees(np.sum(np.diff(xs))/BR)))+rock(c)
+    """How far the marble has turned (degrees): it rolls without slipping (travel in x over the radius, plus the risers);
+    what the risers add is taken back, unseen, during the fast fall, so frame 225 shows the crack as frame 0 does."""
+    global RISE_ALL
+    if RISE_ALL is None: RISE_ALL=_rise(TOPPED)
+    cs=np.linspace(0,c,max(2,int(c*2)+1)); xs=np.array([ball(t)[0] for t in cs])
+    base=float(np.degrees((xs[-1]-xs[0])/BR)) if len(cs)<3 else float(np.degrees(np.sum(np.diff(xs))/BR))
+    give=-RISE_ALL*ramp(c,ROLL0,LAND) if c>=ROLL0 else 0.0
+    return base+rock(c)+_rise(min(c,TOPPED))+give
 
 # while he pushes, his hands stay on the ball: per resting place of the ball, how far he is tipped back (degrees, the
 # stairs' slope under his feet) and where on the ball his hands are (unit vector from its centre)
@@ -110,7 +127,9 @@ def climb(c):
     for a,b,i,jj in HEAVES[1:]:
         if c>=b: continue
         k0=1 if (a,b)==BIG else KT[i]
-        if c<a: return ('lean',(['more06'] if i==3 else ['more01','more03'])+BR_ if UP(k0) else BR_,'back',k0,DX[k0])   # between heaves: hands on it (at rest 3 he wipes his brow)
+        if c<a:                                                                       # between heaves: hands on it (at rest 3 he wipes his brow)
+            if i==1 and c<HEAVES[0][1]+3: return ('lean',['more02','more04']+BR_,'back',k0,DX[k0])   # out of the lift, still crouched, pushing up
+            return ('lean',(['more06'] if i==3 else ['more01','more03'])+BR_ if UP(k0) else BR_,'back',k0,DX[k0])
         t=(c-a)/(b-a)
         if (a,b)==SLIP:                                                               # it drives him back down, heels skidding
             return ('lean',['pushb13'],'back',1,None) if t<0.5 else ('lean',['pushb14'],'back',1,None)
@@ -126,7 +145,8 @@ def climb(c):
         return ('lean',(['more03'] if UP(k1) else [])+['pushb07','pushb03'],'back',k1,DX[k1])
     return ('lean',['more04']+BR_,'back',1,DX[1])                                     # caught on the lower tread: a shoulder under it, holding (139-148)
 TURN=[(13,15,'more07'),(15,17,'more08'),(17,18.5,'more09'),(18.5,20,'more10'),(20,22,'more11')]
-KT={1:0,2:0,3:1,4:2}                         # the tread he leans from while the ball rests on step i
+KT={1:0,2:1,3:1,4:2}
+SAG=(118,128)                                # the heave where the ball sags back before it gives                         # the tread he leans from while the ball rests on step i
 BIG=(148,163)                                # after the slip he starts the big heave from tread 1
 DX={0:0,1:-15,2:-15,3:0}                     # where on each tread (px from its standing spot); the floor is cut by the skull left of 0
 def top(c):

@@ -44,8 +44,9 @@ def frame(c,title=True):
         if ts<=c<ts+4:
             f0=place(ts-0.25)[1]; f1=place(ts)[1]; k=1-T.ease((c-ts)/4.0)
             x+=(f0[0]-f1[0])*k; y+=(f0[1]-f1[1])*k-4*np.sin(np.pi*(c-ts)/4.0)      # with a small lift of the step
-    if front: img=L.ball(img,bx,by,tr); img=L.man(img,pose,x,y,anchor=anchor,rot=rot)
-    else: img=L.man(img,pose,x,y,anchor=anchor,rot=rot); img=L.ball(img,bx,by,tr)
+    sh=lambda im: L.shoe_shadows(im,L.feet_world(pose,anchor,x,y,rot),[p[1] for p in T.FEET])
+    if front: img=L.ball(img,bx,by,tr); img=sh(img); img=L.man(img,pose,x,y,anchor=anchor,rot=rot)
+    else: img=sh(img); img=L.man(img,pose,x,y,anchor=anchor,rot=rot); img=L.ball(img,bx,by,tr)
     img=L.dust(img,T.BOT[0]+10,T.BOT[1]+T.BR-6,T.dust(c))
     img=L.shake(img,T.jolt(c))
     img=L.face(img,T.face(c))
