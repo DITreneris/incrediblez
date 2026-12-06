@@ -16,6 +16,7 @@ Most frames are drawn from code and most sounds are synthesized. Posted cuts sta
 | [`confessional-loop/`](confessional-loop/) | **Full Disclosure** | 7.5 s | Source |
 | [`shakespeare-loop/`](shakespeare-loop/) | **Self-Made Man** | 7.5 s | Source |
 | [`lullaby-loop/`](lullaby-loop/) | **Lullaby** | 7.5 s | Source |
+| [`tongue-loop/`](tongue-loop/) | **Slip of the Tongue** | 7.5 s | Source |
 | [`hand-loop/`](hand-loop/) | **Snooze** | — | WIP |
 | [`taste-loop/`](taste-loop/) | **Sweet Tooth** | 7.5 s | Source |
 | [`tiger-dragon-loop/`](tiger-dragon-loop/) | **Tiger & Dragon** | 6 s | Source |
