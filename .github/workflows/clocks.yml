@@ -23,6 +23,7 @@ jobs:
           python pain-loop/src/timeline.py
           python smoking-loop/src/timeline.py
           python hand-loop/src/timeline.py
+          python flood-loop/src/timeline.py
           python taste-loop/src/timeline.py
           python confessional-loop/src/timeline.py
           python blackout-loop/src/timeline.py

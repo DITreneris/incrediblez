@@ -34,7 +34,7 @@ def sniff(img,k):
     a=(Z_SNIFF*k)[...,None]; return img*(1-a)+SN*a
 
 # ---------------- title: WATERWORKS, two lines on the dark wall left of the dome (a candidate: the grill decides)
-def title_layer(lines=("WATER","WORKS"),x=30,y=196,size=68,lead=1.02):
+def title_layer(lines=("WATER","WORKS"),x=24,y=286,size=44,lead=1.06):
     ink=Image.new("L",(W,H),0); d=ImageDraw.Draw(ink); f=PT.font(size,"Black")
     for i,t in enumerate(lines): PT.tracked(d,(x,y+i*size*lead),t,f,255,0.06)
     I=np.asarray(ink,np.float32)/255
@@ -42,10 +42,12 @@ def title_layer(lines=("WATER","WORKS"),x=30,y=196,size=68,lead=1.02):
     col=np.array([214,176,112],np.float32)[None,None,:]*(0.92+0.14*low[...,None])
     sh=cv2.GaussianBlur(np.roll(np.roll(I,3,0),3,1),(0,0),1.4)
     hi=cv2.GaussianBlur(np.roll(np.roll(I,-1,0),-1,1),(0,0),0.6)
-    ys,xs=np.where(I>0.1); box=np.zeros((H,W),np.float32); box[ys.min()-16:ys.max()+18,xs.min()-24:xs.max()+26]=1
+    ys,xs=np.where(I>0.1); box=np.zeros((H,W),np.float32); box[ys.min()-16:ys.max()+18,max(xs.min()-24,0):xs.max()+4]=1
     return I,col,sh,hi,cv2.GaussianBlur(box,(0,0),20)*0.35,(int(xs.min()),int(ys.min()),int(xs.max()),int(ys.max()))
 TI,TC,TS,THI,TD,TBOX=title_layer()
+PBOX=(411,542,611,565)            # the maker's plate on the dome's copper ring, between the pipe brackets
 def finish(img):
+    img=PT.maker_plate(img,box=PBOX,text="PROMPTANATOMY.APP")
     o=img*(1-TD[...,None])
     o=o*(1-0.9*TS[...,None])+np.array([22,10,6],np.float32)*0.9*TS[...,None]
     o=o*(1-0.5*THI[...,None])+np.array([244,226,186],np.float32)*0.5*THI[...,None]
