@@ -114,7 +114,7 @@ def man(c):
         if c>=66: return ('free','more12',*FEET[0],True)            # at the bottom, out of breath, hands on his knees
         k=(c-22)/11.0; i=int(k); t=k-i; U,D=FEET[4-i],FEET[3-i]
         P=STEP_DOWN[i%2]; j=0 if t<0.27 else 1 if t<0.5 else 2 if t<0.75 else 3
-        pose,foot,on=P[j]; return ('foot',pose,foot,*(U if on=='U' else D),c>=58)   # behind the ball while on the treads, in front once on the floor
+        pose,foot,on=P[j]; return ('foot',pose,foot,*(U if on=='U' else D),c>=FRONT_FROM)   # behind the ball high on the stairs, in front of it from tread 2 down
     if c<HEAVES[0][1]: return ('behind',)                       # he hugs it from behind and hauls it out of the ring
     return climb(c)
 def climb(c):
@@ -128,7 +128,7 @@ def climb(c):
         if c>=b: continue
         k0=1 if (a,b)==BIG else KT[i]
         if c<a:                                                                       # between heaves: hands on it (at rest 3 he wipes his brow)
-            if i==1 and c<HEAVES[0][1]+3: return ('lean',['more02','more04']+BR_,'back',k0,DX[k0])   # out of the lift, still crouched, pushing up
+            if i==1 and c<HEAVES[0][1]+4: return ('lean',['more02','more04']+BR_,'back',k0,DX[k0])   # out of the lift, still crouched, pushing up (the least move of his head, 106 px)
             return ('lean',(['more06'] if i==3 else ['more01','more03'])+BR_ if UP(k0) else BR_,'back',k0,DX[k0])
         t=(c-a)/(b-a)
         if (a,b)==SLIP:                                                               # it drives him back down, heels skidding
@@ -140,12 +140,16 @@ def climb(c):
             return ('lean',(['more02' if t<0.5*STRAIN else 'more04','more04'] if UP(k0) else ['pushb09' if t<0.5*STRAIN else 'pushb10'])+BR_,'back',k0,DX[k0])
         k1=KT[jj]
         if k1==k0: return ('lean',(['more03','more01'] if UP(k0) else [])+['pushb03' if u<0.5 else 'pushb07','pushb04'],'back',k0,DX[k0])   # it gives, he keeps his feet
-        if u<0.35: return ('lean',(['more03'] if UP(k0) else [])+['pushb03','pushb04'],'back',k0,DX[k0])     # it gives: push, reach up, step up
-        if u<0.65: return ('lean',(['more05'] if UP(k0) else [])+['pushb04'],'back',k0,DX[k0])
+        if u<0.25: return ('lean',(['more03'] if UP(k0) else [])+['pushb03','pushb04'],'back',k0,DX[k0])     # it gives: push, front foot up, step up
+        mid=(['more05'] if UP(k0) else [])+['pushb04']
+        if u<0.45: return ('lean',mid,'back',k0,DX[k0])
+        if u<0.85:                                                                    # the trailing foot is carried up to the new tread
+            f=ease((u-0.45)/0.4); (x0,y0),(x1,y1)=T_(k0),T_(k1); return ('lean',mid,'back',(x0+(x1-x0)*f,y0+(y1-y0)*f-10*np.sin(np.pi*f)),0)
         return ('lean',(['more03'] if UP(k1) else [])+['pushb07','pushb03'],'back',k1,DX[k1])
     return ('lean',['more04']+BR_,'back',1,DX[1])                                     # caught on the lower tread: a shoulder under it, holding (139-148)
 TURN=[(13,15,'more07'),(15,17,'more08'),(17,18.5,'more09'),(18.5,20,'more10'),(20,22,'more11')]
 KT={1:0,2:1,3:1,4:2}
+def T_(k): return (FEET[k][0]+DX[k],FEET[k][1])
 SAG=(118,128)                                # the heave where the ball sags back before it gives                         # the tread he leans from while the ball rests on step i
 BIG=(148,163)                                # after the slip he starts the big heave from tread 1
 DX={0:0,1:-15,2:-15,3:0}                     # where on each tread (px from its standing spot); the floor is cut by the skull left of 0
@@ -157,12 +161,13 @@ def top(c):
                 u=(c-a)/(b-a); return ('free',pose,T[0]+x0+(x1-x0)*u,T[1]-lift*np.sin(np.pi*u),True)
         return ('free','top15',T[0]+1.6*np.sin(2*np.pi*c/15),T[1],True)             # and the finger comes up again, hovering
 # a step down from tread U to tread D, four drawings (walk16_b, mirrored): (pose, the foot that bears him, on U or D)
+FRONT_FROM=58                                  # in front of the ball only on the floor: from tread 2 he looked as if he stood on it (tried 6 Dec)
 STEP_DOWN=[[('down04','back','U'),('down01','front','D'),('down03','front','D'),('down02','back','D')],
            [('down08','back','U'),('down05','front','D'),('down06','front','D'),('down07','back','D')]]
 # the top (top16_a): (from, to, pose, x from, x to (px from the platform spot), lift (px, an arc over the span))
 TOP_SEQ=[(178,184,'top01',-18,-24,0),(184,187,'top04',-24,-24,0),(187,189,'top05',-24,-28,6),(189,194,'top06',-28,-38,40),(194,197,'top07',-40,-40,0),
-         (197,199,'top04',-40,-40,0),(199,201,'top05',-40,-43,5),(201,205,'top06',-43,-50,26),(205,207,'top07',-50,-50,0),(207,211,'top08',-50,-50,0),
-         (211,214,'top03',-50,-50,0),(214,217,'top13',-44,-30,2),(217,220,'top14',-22,-8,2)]
+         (197,201,'top08',-40,-40,0),(201,211,'top03',-40,-40,0),(211,214,'top12',-40,-40,0),(214,217,'top13',-40,-28,2),(217,220,'top14',-20,-8,2)]
+RELIEF=(201,211); DOUBT=211                  # the long breath out, and the moment 'but what if' starts
 def _flat(g): return (g[0],g[1][0],g[1][1])
 # moments at which his pose and footing change at once; his feet are carried over 4 frames instead of jumping
 SWITCH=sorted([a+STRAIN*(b-a) for a,b,i,j in HEAVES[1:-1] if (a,b)!=SLIP]+[b for a,b,i,j in HEAVES[1:-1]]+[SLIP[0]])
@@ -174,7 +179,8 @@ def bead(c):
     return 402-26*run+3*np.sin(run*9),806+190*run**1.3,min(1.0,t/0.2)*(1-ramp(c,TOPPED,b))
 
 def face(c):
-    if c<LAND or c>=218: return 'up'                 # he feels the doubt coming (from 218, over the seam) and watches it go
+    if c<LAND or c>=DOUBT: return 'up'               # the doubt: the big eyes open and roll up (from 211, over the seam) and watch it go
+    if RELIEF[0]<=c<RELIEF[1]: return 'shut'         # the long breath out: the big face shuts its eyes with him
     if LAND<=c<LAND+8: return 'shut'                 # the wince at the impact
     if HEAVES[0][0]<=c<TOPPED+3: return 'shut'       # the whole climb
     return 'calm'

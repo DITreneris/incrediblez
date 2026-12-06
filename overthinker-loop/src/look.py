@@ -178,6 +178,18 @@ def finish(img,title=True):
     a=cv2.GaussianBlur(TI,(0,0),0.5)[...,None]
     return np.clip(o*(1-a)+TC*a,0,255)
 
+# one man in every drawing: each sheet's exposure brought to the top sheet's (measured on the shirt, 6 Dec), and the
+# lift-from-behind drawing, twice as crisp as the rest, softened to match them
+def _shirt(p):
+    a=p['a']>0.7; s=p['rgb']; m=a&(s[...,2]>s[...,0]-25)&(s.sum(-1)>330); return np.median(s[m],0) if m.sum()>50 else None
+def _set_median(pre): return np.median([v for k,p in POSE.items() if k.rstrip('0123456789')==pre for v in [_shirt(p)] if v is not None],0)
+_ref=_set_median('top')
+for _pre in ('more','down','pushb','behind','walk'):
+    _g=_ref/_set_median(_pre)
+    for _k,_p in POSE.items():
+        if _k.rstrip('0123456789')==_pre: _p['rgb']=np.clip(_p['rgb']*_g,0,255).astype(np.float32)
+POSE['behind']['rgb']=cv2.GaussianBlur(POSE['behind']['rgb'],(0,0),0.55)
+
 def point_of(pose,anchor,x,y,rot,pt):
     """Where a point of the sprite (pt, sprite coords) lands when its anchor is drawn at (x,y), turned rot degrees."""
     S=POSE[pose]; ax,ay=S[anchor]; A=cv2.getRotationMatrix2D((ax,ay),rot,1.0); px,py=pt

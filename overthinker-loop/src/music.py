@@ -135,7 +135,7 @@ add(boom(),T.LAND*F,-0.3,0.50); add(thump(44,0.9),T.LAND*F,-0.3,0.40); add(clang
 # his shoes, on the frames where a foot comes down (motion v4): the turn, four treads down, the steps up, the landings at the top
 for f0,pan,g in [(16,0.25,0.05),(20,0.2,0.06)]+[(22+11*k+3,0.1-0.08*k,0.08) for k in range(4)]+[(108,-0.3,0.07),(160,-0.1,0.07),(171.5,0.05,0.07),(214,0.2,0.05),(217,0.22,0.05)]:
     add(step(),f0*F,pan,g)
-for f0 in (194,205): add(thump(95,0.25),f0*F,0.2,0.22); add(step(),f0*F,0.2,0.08)   # the two jumps land
+for f0 in (194,): add(thump(95,0.25),f0*F,0.2,0.22); add(step(),f0*F,0.2,0.08)   # the jump lands
 add(grind(0.12)[::-1].copy(),119*F,-0.2,0.12)                                        # the ball sags back a little: a short stone creak
 STR=[]                                                                           # the heaves: strain, then it gives, then it lands
 for i,(a,b,s0,s1) in enumerate(T.HEAVES):
@@ -147,11 +147,11 @@ for i,(a,b,s0,s1) in enumerate(T.HEAVES):
     if s1-s0==2: add(clunk(),(g+(b-g)/2)*F,0.0,0.22)
     add(clunk(),b*F,-0.25+0.1*s1,0.26)
 a,b=T.SLIP; SLIP=T.SLIP; add(grind((b-a)*F)[::-1].copy(),a*F,-0.1,0.26); add(thump(60,0.5),b*F,-0.15,0.42); add(clack(),b*F,-0.15,0.15)   # the slip: a scrape back, and the catch
-add(sigh()*1.0,(T.VICTORY[0]+14)*F,0.1,0.10)
+add(sigh()*1.0,(T.RELIEF[0]+1)*F,0.1,0.16)                                         # the long breath out
 add(bell(),(T.TOPPED+3)*F,0.3,0.16)                                              # a ridiculously delicate bell
 
 # ---- the tiny man's voice; everything else ducks 6 dB under the words
-LINES=[(14,'no',0.50),(T.SLIP[0],'whoa',0.55),(T.SLIP[1]+1,'oof',0.40),(T.VICTORY[0]+2,'finally',0.62),(209,'whatif',0.60)]
+LINES=[(14,'no',0.50),(T.SLIP[0],'whoa',0.55),(T.SLIP[1]+1,'oof',0.40),(T.VICTORY[0]+2,'finally',0.62),(T.DOUBT+1,'whatif',0.60)]
 GRUNT=[(STR[0]+1,'ugh2'),(STR[1]+1,'ugh1'),(STR[2]+1,'ugh2'),(STR[3]+1,'ugh1'),(STR[3]+7,'ugh2')]
 hush=np.ones(3*n,np.float32)                                                         # a held breath before the slip: nearly silent 130-133
 for k in range(3):

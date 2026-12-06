@@ -18,7 +18,7 @@ def place(c):
     if m[0]=='behind':
         x,y=bx+8,min(by+128,770); return ('behind','foot',x,y,0.0,True),(x,y)
     if m[0]=='lean':                                        # v4: on his tread, turned so that his palms lie on the ball
-        _,poses,foot,k,dx=m; F=T.FEET[k]
+        _,poses,foot,k,dx=m; F=T.FEET[k] if isinstance(k,int) else k        # a tread, or a point in the air (a foot being carried up)
         rng=(dx,) if dx is not None else range(0 if k==0 else -40,31,2)
         sol=[(p,L.lean_to(p,foot,F,(bx,by),R,dx=rng)) for p in poses]
         ok=[s for s in sol if abs(s[1][2])<=15 and s[1][3]<6]

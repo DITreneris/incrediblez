@@ -133,3 +133,14 @@ Refuted by measurement: the ball already goes up each riser and over the edge (n
 - Gate PASS at 30 fps (seam 0.61 against p80 0.88; tail 0.37 against the film's 0.57) and at 60 fps; `--validate` 5 of 5 planted faults caught (v01 let the fade through).
 - Cover `over_cover.png`: frame 0 from the encoded 60 fps file (the new finger pose).
 - Not checked: nobody has seen it move or heard it.
+
+## Render v03: the v02 audit, polished
+
+| v02 measured | v03 |
+|---|---|
+| "But what if" started at 209 during the fist pump; the breath out was 3 frames; the sigh fell on the second jump | one jump; fist pump 197-201; a 10-frame breath out 201-211 with the sigh, the big face shuts its eyes with him; hand on chin 211, "But what if" at 212 as the big eyes open and roll up |
+| step-ups: his head jumped 165 px (108) and 100 px (160) in one frame | the trailing foot is carried up over the frames between the treads (largest jump now 103 px, a change of drawing) |
+| lift drawing twice as crisp (2085) as the rest; shirts 165-190 | lift softened (about 800); every sheet brought to one exposure (shirts 173-175) |
+| hidden behind the ball on the lowest treads (40 %) | tried him in front from tread 2: he looked as if he stood on the ball; kept behind |
+
+Gate PASS 30 fps (tail 0.31 against the floor 0.30: thin) and 60 fps; `--validate` 5 of 5. -14.4 LUFS, peak -3.9 dBFS.
