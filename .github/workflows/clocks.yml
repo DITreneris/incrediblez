@@ -21,6 +21,7 @@ jobs:
           python heart-loop/src/timeline.py
           python nose-loop/src/timeline.py
           python pain-loop/src/timeline.py
+          python phone-loop/src/timeline.py
           python smoking-loop/src/timeline.py
           python hand-loop/src/timeline.py
           python flood-loop/src/timeline.py
