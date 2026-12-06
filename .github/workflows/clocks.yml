@@ -28,6 +28,7 @@ jobs:
           python blackout-loop/src/timeline.py
           python lullaby-loop/src/timeline.py
           python shakespeare-loop/src/timeline.py
+          python alarm-loop/src/timeline.py
           python tiger-dragon-loop/src/timeline.py
           python walk-loop/src/timeline.py
           python walk-loop/src/gait.py
