@@ -28,6 +28,7 @@ jobs:
           python taste-loop/src/timeline.py
           python confessional-loop/src/timeline.py
           python blackout-loop/src/timeline.py
+          python tongue-loop/src/timeline.py
           python lullaby-loop/src/timeline.py
           python shakespeare-loop/src/timeline.py
           python alarm-loop/src/timeline.py

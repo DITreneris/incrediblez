@@ -18,6 +18,7 @@ Most frames are drawn from code and most sounds are synthesized. Posted cuts sta
 | [`flood-loop/`](flood-loop/) | **Waterworks** | 7.5 s | Source |
 | [`shakespeare-loop/`](shakespeare-loop/) | **Self-Made Man** | 7.5 s | Source |
 | [`lullaby-loop/`](lullaby-loop/) | **Lullaby** | 7.5 s | Source |
+| [`tongue-loop/`](tongue-loop/) | **Slip of the Tongue** | 7.5 s | Source |
 | [`hand-loop/`](hand-loop/) | **Snooze** | — | WIP |
 | [`taste-loop/`](taste-loop/) | **Sweet Tooth** | 7.5 s | Source |
 | [`alarm-loop/`](alarm-loop/) | **Hold the Fort** | 7.5 s | Source |
