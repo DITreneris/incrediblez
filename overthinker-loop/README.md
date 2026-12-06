@@ -53,3 +53,19 @@ Open: title and where it sits; whether the big face does anything (it never move
 - The climb: his hands stay on the ball. His stance (120 px) is longer than a tread (68 px), so a first try with his feet pinned to the treads put him inside the ball, and a second with a fixed tip floated him 60-90 px over the stairs. The tip and the grip per step were then searched so that both feet land on treads (within 2 to 27 px).
 - At the bottom ring there is no room to its left inside the skull (the sources clip him there too): he goes behind the ball and the first heave starts from behind it.
 - Maker plate (proposal): a small brass plate on the face of the stair block.
+
+## Review (outside audit of motion v1), measured
+
+Held: fall 2.0 s against a 3.2 s climb (too even); no celebration at the top (12 frames, no pose); the man invisible 94-106 (0 pixels); his rear foot moving in 67 of 95 climb frames (largest jump 63 px); hands up to 51 px off the ball in the slip; each heave a straight line with a bump, not up the riser and over; no impact reaction; no wince or relief on the big face.
+Already there: the marble turns with its travel; the poke and "But what if..." (grill).
+Rejected: a six-second loop (house format 225); WHAT IF? on the stone (the marble turns); counter and second plaque (one extra only: the bell).
+
+## Motion v2 (strips)
+
+- Fall 1.1 s (13-45), climb 3.7 s, victory 0.6 s.
+- Impact at 45: the skull's inside jolts 3 px (the camera does not), a dust puff, the big man winces (the shut-eye edit, 45-53).
+- New poses (Gemini, on magenta, from `ref_stand` / `ref_push`): `victory_1` (same slim side-on man; 2 and 3 are a stockier three-quarter figure) and `behind_1` (arms round the ball; 2 and 3 spread low). Scaled by the head so he stays one size.
+- The bottom ring: he hugs the ball from behind, seen from the back, in front of it, and hauls it out (72-92). He is visible throughout (at least 10,900 changed pixels from 60 to 100; v1 had 0 from 94 to 106).
+- Heaves: 42 % strain with nothing moving but a tremble (he is planted, low), then it gives: up the riser first, then over the edge, and he steps up with it. Feet moving while the ball is still: 2 frames of 86 (v1: 67 of 95). The step up itself is one change of up to 64 px.
+- Slip 133-139 with his hands on the ball; he holds it shaking to 148.
+- Top: clank at 190, hands off, fists up 196-213 with the big face calm, finger up again from 214. Frame 0 = frame 225 (max difference 0.0).

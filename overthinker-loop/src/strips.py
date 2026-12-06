@@ -12,4 +12,4 @@ def sheet(frames,cols,crop,w,name):
 if __name__=='__main__':
     w=sys.argv[1] if len(sys.argv)>1 else 'loop'
     if w=='loop': sheet(range(0,225,3),15,(100,130,1060,800),160,'strip_loop.jpg')
-    if w=='climb': sheet(range(92,204,2),14,(100,330,760,800),170,'strip_climb.jpg')
+    if w=='climb': sheet(range(70,198,2),16,(100,330,760,800),150,'strip_climb.jpg')

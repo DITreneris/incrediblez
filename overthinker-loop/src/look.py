@@ -61,6 +61,10 @@ POSE=dict(zip(('stand','poke','recoil','walk_a','walk_b','shove_low','shove_mid'
 HANDS_LOW=0.0
 S4=float(os.environ.get('S4',0.50)); _p4=_key('sources/sheets/push4.png',S4)
 POSE.update(dict(zip(('push_1','push_2','push_3','push_4'),_p4)))
+# two single poses made later (Gemini, on magenta): the victory (fists up) and the lift seen from behind.
+# Scaled by the head so he stays one size: victory head-top to feet 875 px in its image, behind's head 200 px (0.17 of a body).
+_v=_key('sources/sheets/victory_1.png',MAN_H/875.0)[0]; POSE['victory']=_v
+_bh=_key('sources/sheets/behind_1.png',MAN_H/(200/0.172))[0]; POSE['behind']=_bh
 def man(img,pose,x,y,clip=True,anchor='foot',rot=0.0):
     """Draw the man with his feet (or his hands) at (x,y), turned rot degrees about that point."""
     S=POSE[pose]; s=S['rgb']; al=S['a']; ax,ay=S[anchor]
@@ -92,6 +96,20 @@ def ball(img,x,y,turn_deg,lips=True):
     sh=np.exp(-(((xx-x)/(BR*0.8))**2+((yy-(y+BR-2))/9)**2))*0.28*CAV*(1-a)
     img=img*(1-sh[...,None])
     return img*(1-a[...,None])+r*a[...,None]
+
+def shake(img,dy):
+    """The inside of the skull jolts (the camera does not move)."""
+    if abs(dy)<0.05: return img
+    return put(img,cv2.warpAffine(img,np.float32([[1,0,0],[0,1,dy]]),(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE),cv2.erode(CAV,np.ones((9,9),np.uint8)))
+_rng=np.random.default_rng(5); _DUST=[(_rng.uniform(-1,1),_rng.uniform(0.3,1),_rng.uniform(0.7,1.3)) for _ in range(7)]
+def dust(img,x,y,t):
+    """A puff of ochre dust thrown up from (x,y); t 0..1."""
+    if t is None or not 0<=t<1: return img
+    a=np.zeros((H,W),np.float32)
+    for dx,up,sz in _DUST:
+        r=(10+34*t)*sz; cx=x+dx*(40+90*t); cy=y-up*70*t**0.7
+        a=np.maximum(a,np.exp(-(((xx-cx)**2+(yy-cy)**2)/(2*r*r)))*0.55*(1-t)**1.4)
+    a=(a*CAV)[...,None]; return img*(1-a)+np.array([226,196,140],np.float32)*a
 
 # ---- title: two lines on the green wall at lower left, one fixed layer; nothing moves there
 def title_layer(lines=("OVER","THINKER"),x=40,y=1392,sizes=(92,56),lead=1.0):
