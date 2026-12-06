@@ -9,8 +9,8 @@
 72-     he hugs it from behind (seen from the back) and hauls it out of the ring: heave 1 (80-92)
 100,118 heave 2, heave 3: each strains with nothing moving, then gives; the ball goes up the riser and over the edge
 133     it slips back a step and drives him down with it (133-139); he holds it, shaking (139-148)
-148,163 two more heaves; 178-190 he walks it across the top into the ring (190: clank, 193: a tiny bell)
-196-213 fists up: "Finally."  The big man's face lets go.
+148-163 one big heave, two steps at once; 166-178 he walks it across the top into the ring (178: clank, 181: a tiny bell)
+184-213 fists up for a second: "Finally."  The big man's face lets go; the bead of sweat on his temple is gone.
 214-    the finger comes up again.  Frame 225 = frame 0.
 """
 import numpy as np
@@ -38,8 +38,8 @@ def rail(u):
     s=u*RAIL_LEN; return np.interp(s,_d,RAIL[:,0]),np.interp(s,_d,RAIL[:,1])
 
 # ---- the climb: (start frame, end frame, from step, to step)
-HEAVES=[(80,92,0,1),(100,110,1,2),(118,128,2,3),(133,139,3,2),(148,157,2,3),(163,172,3,4),(178,190,4,5)]
-SLIP=(133,139); TOPPED=190; STRAIN=0.42                    # the first 42 % of a heave is strain: nothing moves
+HEAVES=[(80,92,0,1),(100,110,1,2),(118,128,2,3),(133,139,3,2),(148,163,2,4),(166,178,4,5)]   # after the slip: one big heave, two steps at once
+SLIP=(133,139); TOPPED=178; VICTORY=(184,214); STRAIN=0.42                    # the first 42 % of a heave is strain: nothing moves
 def heave_t(t): return max(0.0,(t-STRAIN)/(1-STRAIN))
 def ball(c):
     """Centre (x,y) of the ball."""
@@ -54,6 +54,8 @@ def ball(c):
             if j==5: t=ease(t); return x0+(x1-x0)*t,y0+(y1-y0)*t-6*np.sin(np.pi*t)   # walked across the top
             u=heave_t(t)
             if u<=0: return x0+1.2*np.sin(c*2.6),y0                           # straining: it only trembles
+            if j-i==2:                                                        # the big heave: over two edges without stopping
+                k=min(1,int(u*2)); u=u*2-k; (x0,y0),(x1,y1)=S[i+k],S[i+k+1]
             fy=ease(min(1.0,u*1.7)); fx=ease(max(0.0,(u-0.25)/0.75))          # up the riser first, then over the edge
             return x0+(x1-x0)*fx,y0+(y1-y0)*fy-10*np.sin(np.pi*fx)
     x,y=pos
@@ -68,9 +70,13 @@ def jolt(c):
     return j
 def dust(c): return (c-LAND)/16.0 if LAND<=c<LAND+16 else None
 
+def rock(c):
+    """Seated in the top ring the ball rocks and settles (degrees); still by 222, so the seam finds it at rest."""
+    return 16*np.exp(-(c-TOPPED)/15)*np.sin(2*np.pi*(c-TOPPED)/13)*min(1,(222-c)/10) if TOPPED<=c<222 else 0.0
+
 def turn(c,_n=450):
     """How far the marble has turned (degrees): it rolls without slipping, so the turn is the travel in x over the radius."""
-    cs=np.linspace(0,c,max(2,int(c*2)+1)); xs=np.array([ball(t)[0] for t in cs]); return float(np.degrees((xs[-1]-xs[0])/BR)) if len(cs)<3 else float(np.degrees(np.sum(np.diff(xs))/BR))
+    cs=np.linspace(0,c,max(2,int(c*2)+1)); xs=np.array([ball(t)[0] for t in cs]); return (float(np.degrees((xs[-1]-xs[0])/BR)) if len(cs)<3 else float(np.degrees(np.sum(np.diff(xs))/BR)))+rock(c)
 
 # while he pushes, his hands stay on the ball: per resting place of the ball, how far he is tipped back (degrees, the
 # stairs' slope under his feet) and where on the ball his hands are (unit vector from its centre)
@@ -81,7 +87,7 @@ def man(c):
     """('free', pose, feet x, feet y, in front of the ball) | ('hands', pose, tip, grip dx, grip dy)
     | ('plant', pose, step)  feet where he stands braced below the ball on that step | ('behind', lift)"""
     T=FEET[4]
-    if c<9: return ('free','stand',*T,True)
+    if c<9: return ('free','stand',T[0]+1.6*np.sin(2*np.pi*c/15),T[1],True)        # the finger hovers: he cannot leave it alone
     if c<ROLL0: return ('free','poke',T[0]+4*ramp(c,9,12),T[1],True)
     if c<22: return ('free','recoil',T[0]-10*ramp(c,13,17),T[1],True)
     if c<72:                                                    # down the stairs after it in a hurry: a tread every 11 frames
@@ -98,26 +104,35 @@ def man(c):
             if jj==5: f=ease(t); return ('free','push_4',340+118*f,566-44*f,True)             # across the top, walking it into the ring
             u=heave_t(t)
             if u<=0: return ('plant','push_1',i)                # straining low, feet planted, nothing moves
+            if jj-i==2: k=min(1,int(u*2)); v=u*2-k; (r0,(x0,y0)),(r1,(x1,y1))=GRIP[i+k],GRIP[i+k+1]; return ('hands','push_3' if v<0.5 else 'push_4',r0+(r1-r0)*v,x0+(x1-x0)*v,y0+(y1-y0)*v)
             return ('hands','push_3' if u<0.5 else 'push_4',r0+(r1-r0)*u,x0+(x1-x0)*u,y0+(y1-y0)*u)   # it gives: he steps up with it
         break
     if c>=TOPPED:
-        if c<196: return ('free','push_4',T[0]-18*(1-ramp(c,190,195)),T[1],True)   # hands off, straightening
-        if c<214: return ('free','victory',T[0]-6,T[1],True)                       # fists up: "Finally."
-        return ('free','stand',*T,True)                                            # and the finger comes up again
+        if c<VICTORY[0]: return ('free','push_4',T[0]-18*(1-ramp(c,TOPPED,TOPPED+5)),T[1],True)   # hands off, straightening
+        if c<VICTORY[1]: v=c-VICTORY[0]; return ('free','victory',T[0]-6-34*ramp(v,0,26),T[1]-36*abs(np.sin(np.pi*v/10))*np.exp(-v/90),True)   # fists up, three real jumps that carry him back from the ball: "Finally."
+        s=1-ramp(c,VICTORY[1],222); return ('free','stand',T[0]-40*s+1.6*np.sin(2*np.pi*c/15),T[1]-5*abs(np.sin(np.pi*(c-VICTORY[1])/4))*(s>0),True)   # he shuffles back to it, and the finger comes up again, hovering
     if SLIP[1]<=c<148: return ('plant','push_1',2)                                 # caught: braced low, shaking
     return ('plant','push_2',j)
 def _flat(g): return (g[0],g[1][0],g[1][1])
+# moments at which his pose and footing change at once; his feet are carried over 4 frames instead of jumping
+SWITCH=sorted([a+STRAIN*(b-a) for a,b,i,j in HEAVES[1:-1] if (a,b)!=SLIP]+[b for a,b,i,j in HEAVES[1:-1]]+[SLIP[0]])
+def bead(c):
+    """The bead of sweat on the big man's temple: (x, y, size 0..1) or None. It gathers as the climb starts, runs down, and is gone by the victory."""
+    a,b=HEAVES[0][0]+6,TOPPED+8
+    if not a<=c<b: return None
+    t=(c-a)/(b-a); run=ease(max(0.0,(t-0.25)/0.75))
+    return 402-26*run+3*np.sin(run*9),806+190*run**1.3,min(1.0,t/0.2)*(1-ramp(c,TOPPED,b))
 
 def face(c):
-    if 16<=c<LAND: return 'up'                       # watching it go
+    if c<LAND or c>=218: return 'up'                 # he feels the doubt coming (from 218, over the seam) and watches it go
     if LAND<=c<LAND+8: return 'shut'                 # the wince at the impact
     if HEAVES[0][0]<=c<TOPPED+3: return 'shut'       # the whole climb
     return 'calm'
 
 def check():
-    assert ball(0)==TOP and np.allclose(ball(224.999),TOP) and man(0)==man(224)==('free','stand',*FEET[4],True) and face(0)==face(224)=='calm'
+    assert ball(0)==TOP and np.allclose(ball(224.999),TOP) and man(0)[1]==man(224)[1]=='stand' and abs(man(225-1e-6)[2]-man(0)[2])<0.01 and face(0)==face(224)=='up'
     assert abs(turn(225))<0.5, turn(225)
     assert np.allclose(ball(LAND),BOT,atol=8) and POKE>0 and abs(jolt(224))<0.01 and dust(224) is None
     sp=[np.hypot(*(np.array(ball(c+0.5))-np.array(ball(c)))) for c in np.arange(0,225,0.5)]
-    print('timeline ok | rail %.0f px | fastest ball %.1f px a half-frame at c=%.1f | turn at landing: %.0f deg, at 225: %.2f | fall %.1f s, climb %.1f s, victory %.1f s'%(RAIL_LEN,max(sp),np.argmax(sp)/2,turn(LAND),turn(225),(LAND-ROLL0)/30,(TOPPED-HEAVES[0][0])/30,(214-196)/30))
+    print('timeline ok | rail %.0f px | fastest ball %.1f px a half-frame at c=%.1f | turn at landing: %.0f deg, at 225: %.2f | fall %.1f s, climb %.1f s, victory %.1f s'%(RAIL_LEN,max(sp),np.argmax(sp)/2,turn(LAND),turn(225),(LAND-ROLL0)/30,(TOPPED-HEAVES[0][0])/30,(VICTORY[1]-VICTORY[0])/30))
 if __name__=='__main__': check()

@@ -69,3 +69,25 @@ Rejected: a six-second loop (house format 225); WHAT IF? on the stone (the marbl
 - Heaves: 42 % strain with nothing moving but a tremble (he is planted, low), then it gives: up the riser first, then over the edge, and he steps up with it. Feet moving while the ball is still: 2 frames of 86 (v1: 67 of 95). The step up itself is one change of up to 64 px.
 - Slip 133-139 with his hands on the ball; he holds it shaking to 148.
 - Top: clank at 190, hands off, fists up 196-213 with the big face calm, finger up again from 214. Frame 0 = frame 225 (max difference 0.0).
+
+## Grill 3 and motion v3
+
+| Decision | Pick | What it changed |
+|---|---|---|
+| The victory was 0.6 s | Drop one heave | Six heaves instead of seven; the ball is in the top ring at 178, fists up 184-214 (1.0 s) |
+| The step up was one 64 px change | Spread it in code | After each change of footing the feet are carried over 4 frames with a 4 px lift; largest move in one frame is now 43 px (5 frames over 30 px) |
+| Sweat | A bead on the big face | One bead from 86 to 186, runs about 190 px down the temple, fades once the ball is home; reads at phone size |
+
+Clock (`src/timeline.py`, checked in CI): poke 9-13, fall 13-45 (1.1 s), he hurries down 22-72, lifts from behind 72-92, heaves to 178 with the slip at 133-139 (climb 3.3 s), victory 184-214, shuffles back and the finger hovers 214-225. Frame 0 = frame 225.
+
+## Sound (`src/vox.py`, `src/music.py`)
+
+No music. A soft tick on every beat; a click at the poke; the stone's rumble down the rail; one enormous impact at 45; hurried steps; a grunt at each strain and stone grinding when it gives; a scrape back at the slip; a clank into the top ring; a small reception bell at 181. The man's voice (kokoro `bm_lewis`, 4 semitones up): "No no no!" at 14, "Whoa, whoa!" at 133, "Oof." at 140, "Finally." at 186, "But what if..." at 209, ending on the seam so the poke answers it. Effects duck 6 dB under the words; in 0.5-4 kHz the words stand 14 to 19 dB over the effects, "Finally." 6.7 dB (the bell is under it).
+
+## Render v01
+
+- `build/over_v01_1080.mp4` (30 fps) and `build/over_v01_60_1080.mp4` (60 fps), each with an `_x3` file. -14.4 LUFS, peak -3.6 dBFS after AAC.
+- The first render failed the gate's tail check at both rates (0.19 against a floor of 0.30 at 30 fps): after "Finally." he stood still for a second. Fixed in the picture, not in the gate: the ball rocks and settles in its ring (still by 222), the victory is three real jumps of 36 px that carry him 34 px back from the ball, and from 214 he shuffles back to it. Tail now 0.33 (30 fps) and 0.20 against 0.15 (60 fps).
+- Gate: PASS at both rates. `--validate`: 4 of 5 planted faults caught; the planted fade into the seam walks through (the known weakness: the last beat is louder than the second before it). Measured directly instead: wrap step in the WAV 0.029, last second +2.6 dB against the second before.
+- Cover `over_cover.png` is frame 0 pulled from the encoded 60 fps file.
+- Not checked: nobody has heard it. The grunts are synthetic speech ("Hup!", "Ugh!") and may sound like words, not effort.

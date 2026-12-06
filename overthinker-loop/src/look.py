@@ -111,6 +111,17 @@ def dust(img,x,y,t):
         a=np.maximum(a,np.exp(-(((xx-cx)**2+(yy-cy)**2)/(2*r*r)))*0.55*(1-t)**1.4)
     a=(a*CAV)[...,None]; return img*(1-a)+np.array([226,196,140],np.float32)*a
 
+def bead(img,b):
+    """A bead of sweat on the big man's temple: a drop with a dark lower edge and one highlight."""
+    if b is None or b[2]<=0.02: return img
+    x,y,k=b; rx,ry=13*k+1,19*k+1
+    d=((xx-x)/rx)**2+((yy-y)/ry)**2; a=np.clip((1-d)*3,0,1)*0.8*min(1,k*1.5)
+    body=img*0.74+np.array([255,246,232],np.float32)*0.26                        # it lightens the skin a little
+    out=img*(1-a[...,None])+body*a[...,None]
+    edge=np.clip(1-np.abs(d-0.85)*3.0,0,1)*(yy>y-ry*0.2)*0.5*k; out=out*(1-edge[...,None])+out*0.55*edge[...,None]
+    hl=np.exp(-(((xx-(x-rx*0.3))/(rx*0.28))**2+((yy-(y-ry*0.35))/(ry*0.22))**2))*0.8*k
+    return out*(1-hl[...,None])+np.array([255,252,244],np.float32)*hl[...,None]
+
 # ---- title: two lines on the green wall at lower left, one fixed layer; nothing moves there
 def title_layer(lines=("OVER","THINKER"),x=40,y=1392,sizes=(92,56),lead=1.0):
     ink=Image.new("L",(W,H),0); d=ImageDraw.Draw(ink); yy0=y

@@ -31,6 +31,7 @@ jobs:
           python tiger-dragon-loop/src/timeline.py
           python walk-loop/src/timeline.py
           python walk-loop/src/gait.py
+          python overthinker-loop/src/timeline.py
           python cooling-loop/src/timeline.py
           python tools/seam.py
           python tools/phone_travel.py --self-test
