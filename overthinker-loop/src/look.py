@@ -65,6 +65,39 @@ POSE.update(dict(zip(('push_1','push_2','push_3','push_4'),_p4)))
 # Scaled by the head so he stays one size: victory head-top to feet 875 px in its image, behind's head 200 px (0.17 of a body).
 _v=_key('sources/sheets/victory_1.png',MAN_H/875.0)[0]; POSE['victory']=_v
 _bh=_key('sources/sheets/behind_1.png',MAN_H/(200/0.172))[0]; POSE['behind']=_bh
+
+# ---- v4: whole movement sheets (Gemini, on magenta, from build/character_sheet.png), 16 poses each, read row by row.
+# One scale per sheet, by the standing height (walk16_b and top16_a draw him with a smaller head than the rest).
+def _despill(P):
+    for p in P:                                        # magenta spill shows as pink hands: no part of him is bluer than it is green
+        s=p['rgb']; sp=s[...,2]>s[...,1]+6; s[...,2]=np.minimum(s[...,2],s[...,1]+6); s[...,0]=np.where(sp,np.minimum(s[...,0],1.3*s[...,1]+10),s[...,0])
+    return P
+def _feet(p):
+    """(back foot, front foot) for a sprite facing right: the lowest point, and the lowest point at least a shoe away from it."""
+    al=p['a']; h,w=al.shape; low=np.full(w,-1.0)
+    for x in range(w):
+        r=np.where(al[:,x]>0.5)[0]
+        if len(r) and r.max()>0.62*h: low[x]=r.max()
+    x1=int(np.argmax(low)); y1=low[x1]; far=np.abs(np.arange(w)-x1)>0.17*p['h']; l2=np.where(far,low,-1)
+    if l2.max()<0.8*h: return (float(x1),float(y1)),(float(x1),float(y1))
+    x2=int(np.argmax(l2)); y2=l2[x2]; a,b=sorted([(float(x1),float(y1)),(float(x2),float(y2))]); return a,b
+def _mirror(p):
+    w=p['a'].shape[1]; q=dict(p); q['rgb']=p['rgb'][:,::-1].copy(); q['a']=p['a'][:,::-1].copy()
+    q['foot']=(w-1-p['foot'][0],p['foot'][1]); q['hand']=(w-1-p['hand'][0],p['hand'][1]); return q
+def _sheet(name,f,scale,mirror=False):
+    P=_despill(_key('sources/sheets/'+f,scale))
+    for i,p in enumerate(P):
+        p['back'],p['front']=_feet(p)
+        if mirror:
+            w=p['a'].shape[1]; b,fr=p['back'],p['front']; p=_mirror(p); p['back'],p['front']=(w-1-b[0],b[1]),(w-1-fr[0],fr[1])
+        POSE['%s%02d'%(name,i+1)]=p
+_raw=_key('sources/sheets/walk16_b.png',1.0); _sheet('down','walk16_b.png',MAN_H*0.98/np.median([p['h'] for p in _raw[8:]]),mirror=True)
+_raw=_key('sources/sheets/walk16_a.jpg',1.0); _sheet('walk','walk16_a.jpg',MAN_H*0.98/np.median([p['h'] for p in _raw[8:]]))
+_raw=_key('sources/sheets/push16_b.png',1.0); _sheet('pushb','push16_b.png',1.03)
+for _k in range(1,17):                                   # pushing: the hands are the rightmost point of him, palms flat on the ball
+    _p=POSE['pushb%02d'%_k]; _a=_p['a'][:int(0.55*_p['a'].shape[0])]; _cs=np.where(_a.max(0)>0.5)[0]; _xr=_cs.max(); _ys=np.where(_a[:,_xr-10:_xr+1].max(1)>0.5)[0]
+    _p['hand']=(float(_xr-4),float(_ys.mean()))
+_raw=_key('sources/sheets/top16_a.png',1.0); _sheet('top','top16_a.png',MAN_H/np.mean([_raw[2]['h'],_raw[10]['h']]))
 def man(img,pose,x,y,clip=True,anchor='foot',rot=0.0):
     """Draw the man with his feet (or his hands) at (x,y), turned rot degrees about that point."""
     S=POSE[pose]; s=S['rgb']; al=S['a']; ax,ay=S[anchor]
@@ -140,3 +173,19 @@ def finish(img,title=True):
     o=o*(1-0.5*THI[...,None])+np.array([252,244,220],np.float32)*0.5*THI[...,None]
     a=cv2.GaussianBlur(TI,(0,0),0.5)[...,None]
     return np.clip(o*(1-a)+TC*a,0,255)
+
+def point_of(pose,anchor,x,y,rot,pt):
+    """Where a point of the sprite (pt, sprite coords) lands when its anchor is drawn at (x,y), turned rot degrees."""
+    S=POSE[pose]; ax,ay=S[anchor]; A=cv2.getRotationMatrix2D((ax,ay),rot,1.0); px,py=pt
+    return A[0,0]*px+A[0,1]*py+A[0,2]+x-ax, A[1,0]*px+A[1,1]*py+A[1,2]+y-ay
+def lean_to(pose,anchor,F,B,R,dx=(0,),rots=np.arange(-30,30.01,0.25)):
+    """Stand the pose with its anchor foot at F (moved along the tread by one of dx) and turn it so that its palms
+    lie on the ball (centre B, radius R), on the side facing him. Returns (x, y, rot, miss px), least turn first."""
+    best=None
+    for d in dx:
+        for r in rots:
+            hx,hy=point_of(pose,anchor,F[0]+d,F[1],r,POSE[pose]['hand'])
+            if hx>B[0]-0.25*R: continue
+            e=abs(np.hypot(hx-B[0],hy-B[1])-R); key=(e>5.0,abs(r)+0.2*abs(d),e)
+            if best is None or key<best[0]: best=(key,(F[0]+d,F[1],float(r),float(e)))
+    return best[1] if best else (F[0],F[1],0.0,999.0)

@@ -17,11 +17,20 @@ def place(c):
         return (pose,'foot',fx,fy,T.GRIP[j][0],True),(fx,fy)
     if m[0]=='behind':
         x,y=bx+8,min(by+128,770); return ('behind','foot',x,y,0.0,True),(x,y)
+    if m[0]=='lean':                                        # v4: on his tread, turned so that his palms lie on the ball
+        _,poses,foot,k,dx=m; F=T.FEET[k]
+        rng=(dx,) if dx is not None else range(0 if k==0 else -40,31,2)
+        sol=[(p,L.lean_to(p,foot,F,(bx,by),R,dx=rng)) for p in poses]
+        ok=[s for s in sol if abs(s[1][2])<=15 and s[1][3]<6]
+        pose,(x,y,rot,miss)=ok[0] if ok else min(sol,key=lambda s:(s[1][3]>6,abs(s[1][2])))
+        return (pose,foot,x,y,rot,True),(x,y)
+    if m[0]=='foot':
+        _,pose,foot,fx,fy,front=m; return (pose,foot,fx,fy,0.0,front),(fx,fy)
     _,pose,mx,my,front=m; return (pose,'foot',mx,my,0.0,front),(mx,my)
 # moments at which his footing jumps (a change of pose or of grip): found by sampling, so none is missed
-SWITCH=[]
-_p=place(92.0)[1]
-for _c in np.arange(92.25,T.TOPPED,0.25):
+SWITCH=[]                                                    # (v4: the climb is planted by construction, so nothing is carried)
+_p=place(92.0)[1] if False else None
+for _c in ([] if _p is None else np.arange(92.25,T.TOPPED,0.25)):
     _q=place(_c)[1]
     if np.hypot(_q[0]-_p[0],_q[1]-_p[1])>12: SWITCH.append(float(_c))
     _p=_q

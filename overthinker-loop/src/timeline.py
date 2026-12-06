@@ -90,29 +90,53 @@ def man(c):
     if c<9: return ('free','stand',T[0]+1.6*np.sin(2*np.pi*c/15),T[1],True)        # the finger hovers: he cannot leave it alone
     if c<ROLL0: return ('free','poke',T[0]+4*ramp(c,9,12),T[1],True)
     if c<22: return ('free','recoil',T[0]-10*ramp(c,13,17),T[1],True)
-    if c<72:                                                    # down the stairs after it in a hurry: a tread every 11 frames
-        k=min((c-22)/11.0,3.999); i=int(k); f=ease(min(1,(k-i)/0.6)); (x0,y0),(x1,y1)=FEET[4-i],FEET[3-i]
-        if k>=3.999: x1,y1=FEET[0]; f=1
-        return ('free','walk_a' if int(c//3)%2==0 else 'walk_b',x0+(x1-x0)*f,y0+(y1-y0)*f,c>=LAND+3)
+    if c<72:                                                    # down the stairs after it in a hurry, facing the way he goes: a tread every 11 frames
+        if c>=66: return ('foot','down03','front',*FEET[0],True)   # down: landing on the floor by the bottom ring
+        k=(c-22)/11.0; i=int(k); t=k-i; U,D=FEET[4-i],FEET[3-i]
+        P=STEP_DOWN[i%2]; j=0 if t<0.27 else 1 if t<0.5 else 2 if t<0.75 else 3
+        pose,foot,on=P[j]; return ('foot',pose,foot,*(U if on=='U' else D),c>=58)   # behind the ball while on the treads, in front once on the floor
     if c<HEAVES[0][1]: return ('behind',)                       # he hugs it from behind and hauls it out of the ring
-    j=1
+    return climb(c)
+def climb(c):
+    """v4: pushing it up (push16_b). He leans from a tread or two below the ball: ('lean', poses, foot, tread, spot).
+    poses: the first that needs a tilt of 15 degrees or less to put his palms on the ball, else the one needing least.
+    spot: px along the tread from its standing spot (fixed per tread so his feet stay put), or None to skid."""
+    if c>=TOPPED: return top(c)
+    BR_=['pushb15']                                                                   # braced: feet wide, leaning into it
     for a,b,i,jj in HEAVES[1:]:
-        if c>=b: j=jj; continue
-        if c>=a:
-            t=(c-a)/(b-a); (r0,(x0,y0)),(r1,(x1,y1))=GRIP[i],GRIP[jj]
-            if (a,b)==SLIP: return ('hands','push_1',r0+(r1-r0)*t,x0+(x1-x0)*t,y0+(y1-y0)*t)   # it drives him back down, hands still on it
-            if jj==5: f=ease(t); return ('free','push_4',340+118*f,566-44*f,True)             # across the top, walking it into the ring
-            u=heave_t(t)
-            if u<=0: return ('plant','push_1',i)                # straining low, feet planted, nothing moves
-            if jj-i==2: k=min(1,int(u*2)); v=u*2-k; (r0,(x0,y0)),(r1,(x1,y1))=GRIP[i+k],GRIP[i+k+1]; return ('hands','push_3' if v<0.5 else 'push_4',r0+(r1-r0)*v,x0+(x1-x0)*v,y0+(y1-y0)*v)
-            return ('hands','push_3' if u<0.5 else 'push_4',r0+(r1-r0)*u,x0+(x1-x0)*u,y0+(y1-y0)*u)   # it gives: he steps up with it
-        break
-    if c>=TOPPED:
-        if c<VICTORY[0]: return ('free','push_4',T[0]-18*(1-ramp(c,TOPPED,TOPPED+5)),T[1],True)   # hands off, straightening
-        if c<VICTORY[1]: v=c-VICTORY[0]; return ('free','victory',T[0]-6-34*ramp(v,0,26),T[1]-36*abs(np.sin(np.pi*v/10))*np.exp(-v/90),True)   # fists up, three real jumps that carry him back from the ball: "Finally."
-        s=1-ramp(c,VICTORY[1],222); return ('free','stand',T[0]-40*s+1.6*np.sin(2*np.pi*c/15),T[1]-5*abs(np.sin(np.pi*(c-VICTORY[1])/4))*(s>0),True)   # he shuffles back to it, and the finger comes up again, hovering
-    if SLIP[1]<=c<148: return ('plant','push_1',2)                                 # caught: braced low, shaking
-    return ('plant','push_2',j)
+        if c>=b: continue
+        k0=1 if (a,b)==BIG else KT[i]
+        if c<a: return ('lean',BR_,'back',k0,DX[k0])                                 # between heaves: braced, hands on it
+        t=(c-a)/(b-a)
+        if (a,b)==SLIP:                                                               # it drives him back down, heels skidding
+            return ('lean',['pushb13'],'back',1,None) if t<0.5 else ('lean',['pushb14'],'back',1,None)
+        if jj==5:                                                                     # across the top: a last long shove, then up onto the last tread
+            return ('lean',['pushb16'],'back',2,DX[2]) if t<0.45 else ('lean',['pushb04','pushb05'],'back',3,DX[3])
+        u=heave_t(t)
+        if u<=0: return ('lean',['pushb09' if t<0.5*STRAIN else 'pushb10']+BR_,'back',k0,DX[k0])   # straining: head down, then up, teeth bared
+        k1=KT[jj]
+        if k1==k0: return ('lean',['pushb03' if u<0.5 else 'pushb07','pushb04'],'back',k0,DX[k0])   # it gives and he keeps his feet
+        if u<0.35: return ('lean',['pushb03','pushb04'],'back',k0,DX[k0])                        # it gives: push, reach up, step up
+        if u<0.65: return ('lean',['pushb04'],'back',k0,DX[k0])
+        return ('lean',['pushb07','pushb03'],'back',k1,DX[k1])
+    return ('lean',BR_,'back',1,DX[1])                                                # caught on the lower tread, shaking (139-148)
+KT={1:0,2:0,3:1,4:2}                         # the tread he leans from while the ball rests on step i
+BIG=(148,163)                                # after the slip he starts the big heave from tread 1
+DX={0:0,1:-15,2:-15,3:0}                     # where on each tread (px from its standing spot); the floor is cut by the skull left of 0
+def top(c):
+    T=FEET[4]
+    if c>=TOPPED:                                               # the top: let go, two jumps that carry him back, a fist pump, a breath, two steps back to it
+        for a,b,pose,x0,x1,lift in TOP_SEQ:
+            if a<=c<b:
+                u=(c-a)/(b-a); return ('free',pose,T[0]+x0+(x1-x0)*u,T[1]-lift*np.sin(np.pi*u),True)
+        return ('free','stand',T[0]+1.6*np.sin(2*np.pi*c/15),T[1],True)             # and the finger comes up again, hovering
+# a step down from tread U to tread D, four drawings (walk16_b, mirrored): (pose, the foot that bears him, on U or D)
+STEP_DOWN=[[('down04','back','U'),('down01','front','D'),('down03','front','D'),('down02','back','D')],
+           [('down08','back','U'),('down05','front','D'),('down06','front','D'),('down07','back','D')]]
+# the top (top16_a): (from, to, pose, x from, x to (px from the platform spot), lift (px, an arc over the span))
+TOP_SEQ=[(178,184,'top01',-18,-24,0),(184,187,'top04',-24,-24,0),(187,189,'top05',-24,-28,6),(189,194,'top06',-28,-38,40),(194,197,'top07',-40,-40,0),
+         (197,199,'top04',-40,-40,0),(199,201,'top05',-40,-43,5),(201,205,'top06',-43,-50,26),(205,207,'top07',-50,-50,0),(207,211,'top08',-50,-50,0),
+         (211,214,'top03',-50,-50,0),(214,217,'top13',-44,-30,2),(217,220,'top14',-22,-8,2)]
 def _flat(g): return (g[0],g[1][0],g[1][1])
 # moments at which his pose and footing change at once; his feet are carried over 4 frames instead of jumping
 SWITCH=sorted([a+STRAIN*(b-a) for a,b,i,j in HEAVES[1:-1] if (a,b)!=SLIP]+[b for a,b,i,j in HEAVES[1:-1]]+[SLIP[0]])
