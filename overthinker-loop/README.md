@@ -105,3 +105,10 @@ The walk looked wrong for two reasons: only two drawings walked him down, and th
 - Walk down (22-72): four drawings a tread (reach, contact, down, passing), alternating legs; the foot that bears him sits on its tread and does not move while that drawing holds (0 of 83 half-frames). Behind the ball on the treads, in front of it on the floor.
 - Climb (92-178), his pick of 6 Dec: he leans 45 degrees from a tread or two below the ball (floor for rests 1-2, tread 1 for rest 3 and after the slip, tread 2 for rest 4, tread 3 across the top). Each frame he is turned so that his palms lie on the ball (`look.lean_to`); a pose is kept if that needs 15 degrees or less, else the one needing least. Largest tilt 21 degrees (the first rest, where the skull cuts the floor left of x 170). He steps up a tread at 126, 160 and 172; the slip skids him back along tread 1.
 - Top (178-225): lets go, two jumps that carry him back, a fist pump, a breath, two steps back, and from 220 the old standing pose with the finger, so frame 0 is still frame 225.
+
+### v4b: a fourth sheet (`more16_b`, picked over `more16_a`, whose running pose faced the wrong way and whose hands carried magenta)
+
+- 13-22: startled, he turns round through three-quarter and front views and sets off running left (no more one-frame flip).
+- Pushing up from below on the floor and tread 1 (the ball above his head): the first rests now need 0-10 degrees of tilt instead of 18-22. Climb: largest tilt 17.8, mean 4.1. At rest 3 he wipes his brow; caught after the slip he gets a shoulder under it.
+- 66-72: out of breath, hands on knees, then crouched with arms open before the lift.
+- Still smaller-headed than the first sprites (height/hair 14 against 11), scaled by height.

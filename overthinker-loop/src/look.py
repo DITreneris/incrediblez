@@ -97,6 +97,10 @@ _raw=_key('sources/sheets/push16_b.png',1.0); _sheet('pushb','push16_b.png',1.03
 for _k in range(1,17):                                   # pushing: the hands are the rightmost point of him, palms flat on the ball
     _p=POSE['pushb%02d'%_k]; _a=_p['a'][:int(0.55*_p['a'].shape[0])]; _cs=np.where(_a.max(0)>0.5)[0]; _xr=_cs.max(); _ys=np.where(_a[:,_xr-10:_xr+1].max(1)>0.5)[0]
     _p['hand']=(float(_xr-4),float(_ys.mean()))
+_raw=_key('sources/sheets/more16_b.png',1.0); _sheet('more','more16_b.png',MAN_H/np.mean([p['h'] for p in _raw[12:15]]))
+for _k in range(1,7):                                    # pushing from below: palms up at the top right of him
+    _p=POSE['more%02d'%_k]; _a=_p['a'][:int(0.5*_p['a'].shape[0])]; _cs=np.where(_a.max(0)>0.5)[0]; _xr=_cs.max(); _ys=np.where(_a[:,_xr-10:_xr+1].max(1)>0.5)[0]
+    _p['hand']=(float(_xr-4),float(_ys.mean()))
 _raw=_key('sources/sheets/top16_a.png',1.0); _sheet('top','top16_a.png',MAN_H/np.mean([_raw[2]['h'],_raw[10]['h']]))
 def man(img,pose,x,y,clip=True,anchor='foot',rot=0.0):
     """Draw the man with his feet (or his hands) at (x,y), turned rot degrees about that point."""

@@ -89,9 +89,12 @@ def man(c):
     T=FEET[4]
     if c<9: return ('free','stand',T[0]+1.6*np.sin(2*np.pi*c/15),T[1],True)        # the finger hovers: he cannot leave it alone
     if c<ROLL0: return ('free','poke',T[0]+4*ramp(c,9,12),T[1],True)
-    if c<22: return ('free','recoil',T[0]-10*ramp(c,13,17),T[1],True)
+    if c<22:                                                    # it goes: startled, he turns round (more16_b 7-11) and sets off after it
+        for a,b,pose in TURN:
+            if a<=c<b: return ('free',pose,T[0]-6*ramp(c,13,22),T[1],True)
     if c<72:                                                    # down the stairs after it in a hurry, facing the way he goes: a tread every 11 frames
-        if c>=66: return ('foot','down03','front',*FEET[0],True)   # down: landing on the floor by the bottom ring
+        if c>=70: return ('free','more16',*FEET[0],True)            # crouching behind it, arms open, about to lift
+        if c>=66: return ('free','more12',*FEET[0],True)            # at the bottom, out of breath, hands on his knees
         k=(c-22)/11.0; i=int(k); t=k-i; U,D=FEET[4-i],FEET[3-i]
         P=STEP_DOWN[i%2]; j=0 if t<0.27 else 1 if t<0.5 else 2 if t<0.75 else 3
         pose,foot,on=P[j]; return ('foot',pose,foot,*(U if on=='U' else D),c>=58)   # behind the ball while on the treads, in front once on the floor
@@ -103,23 +106,26 @@ def climb(c):
     spot: px along the tread from its standing spot (fixed per tread so his feet stay put), or None to skid."""
     if c>=TOPPED: return top(c)
     BR_=['pushb15']                                                                   # braced: feet wide, leaning into it
+    UP=lambda k: k<=1                                                                 # on the floor and tread 1 the ball is above him: he pushes up
     for a,b,i,jj in HEAVES[1:]:
         if c>=b: continue
         k0=1 if (a,b)==BIG else KT[i]
-        if c<a: return ('lean',BR_,'back',k0,DX[k0])                                 # between heaves: braced, hands on it
+        if c<a: return ('lean',(['more06'] if i==3 else ['more01','more03'])+BR_ if UP(k0) else BR_,'back',k0,DX[k0])   # between heaves: hands on it (at rest 3 he wipes his brow)
         t=(c-a)/(b-a)
         if (a,b)==SLIP:                                                               # it drives him back down, heels skidding
             return ('lean',['pushb13'],'back',1,None) if t<0.5 else ('lean',['pushb14'],'back',1,None)
         if jj==5:                                                                     # across the top: a last long shove, then up onto the last tread
             return ('lean',['pushb16'],'back',2,DX[2]) if t<0.45 else ('lean',['pushb04','pushb05'],'back',3,DX[3])
         u=heave_t(t)
-        if u<=0: return ('lean',['pushb09' if t<0.5*STRAIN else 'pushb10']+BR_,'back',k0,DX[k0])   # straining: head down, then up, teeth bared
+        if u<=0:                                                                      # straining: knees bent and teeth bared, then a shoulder under it
+            return ('lean',(['more02' if t<0.5*STRAIN else 'more04','more04'] if UP(k0) else ['pushb09' if t<0.5*STRAIN else 'pushb10'])+BR_,'back',k0,DX[k0])
         k1=KT[jj]
-        if k1==k0: return ('lean',['pushb03' if u<0.5 else 'pushb07','pushb04'],'back',k0,DX[k0])   # it gives and he keeps his feet
-        if u<0.35: return ('lean',['pushb03','pushb04'],'back',k0,DX[k0])                        # it gives: push, reach up, step up
-        if u<0.65: return ('lean',['pushb04'],'back',k0,DX[k0])
-        return ('lean',['pushb07','pushb03'],'back',k1,DX[k1])
-    return ('lean',BR_,'back',1,DX[1])                                                # caught on the lower tread, shaking (139-148)
+        if k1==k0: return ('lean',(['more03','more01'] if UP(k0) else [])+['pushb03' if u<0.5 else 'pushb07','pushb04'],'back',k0,DX[k0])   # it gives, he keeps his feet
+        if u<0.35: return ('lean',(['more03'] if UP(k0) else [])+['pushb03','pushb04'],'back',k0,DX[k0])     # it gives: push, reach up, step up
+        if u<0.65: return ('lean',(['more05'] if UP(k0) else [])+['pushb04'],'back',k0,DX[k0])
+        return ('lean',(['more03'] if UP(k1) else [])+['pushb07','pushb03'],'back',k1,DX[k1])
+    return ('lean',['more04']+BR_,'back',1,DX[1])                                     # caught on the lower tread: a shoulder under it, holding (139-148)
+TURN=[(13,15,'more07'),(15,17,'more08'),(17,18.5,'more09'),(18.5,20,'more10'),(20,22,'more11')]
 KT={1:0,2:0,3:1,4:2}                         # the tread he leans from while the ball rests on step i
 BIG=(148,163)                                # after the slip he starts the big heave from tread 1
 DX={0:0,1:-15,2:-15,3:0}                     # where on each tread (px from its standing spot); the floor is cut by the skull left of 0
