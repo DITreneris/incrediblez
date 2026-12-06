@@ -28,3 +28,28 @@ The ball goes round (down the rail, up the stairs), so nothing is undone: Sisyph
 | 200-224 | It drops into the top ring; he straightens and points again. Frame 225 = frame 0. |
 
 Open: title and where it sits; whether the big face does anything (it never moves now); sound; how far the man's scale may vary.
+
+## Grill (6 Dec), all closed
+
+| Decision | Pick | What it changes |
+|---|---|---|
+| The joke | One more poke | He gets it back up, relaxes, then pokes it "just to check"; the touch is at frame 12 |
+| Big face | Eyes and brow | Eye rolled up, brow pinched while it rumbles down (16-78); eye squeezed shut for the climb (96-198); calm at the top |
+| The climb | Heave, slip, heave | Heaves at 105, 120, 135; it slips back a step at 150 and drives him a tread down; two fast heaves (165, 178); across the top 190-200 |
+| Title | OVERTHINKER | Two lines (OVER / THINKER) on the green wall at lower left, box (40,1416)-(344,1539), inside both grid crops |
+| Sound | Effects and a tired voice | Pulse in 3/4, stone on the rail, clank, grunts, a yelp; "There." at the top, "But what if..." before the poke |
+
+## Edits (Gemini, of frame 1), registered by features
+
+- `up_1` picked: head within 0.2 px, rim and bottom ring intact. `up_2` painted a forehead over the skull's rim and erased the ring. The edit's iris came back grey-green: tinted back to amber in its zone.
+- `shut_1` picked (least change in the cheek, 6.0 against 8.5); both shut edits also changed the mouth, which is outside the zone used.
+- Only a tight eye-and-brow zone is used, kept below the skull's cut.
+
+## Stills and motion v1 (strips only: `src/look.py`, `src/timeline.py`, `src/frame.py`, `src/strips.py`)
+
+- Plate: per pixel, the value most frames agree on (largest cluster within 8 levels). A median kept ghosts where the man or the ball stands in nearly half the frames.
+- The man: 12 sprites keyed off the magenta sheets; one scale per sheet (poses8 0.707, push4 0.50) so the standing man is 290 px as in frame 1. The sources drew him about 1.3x larger while pushing; here he is one size.
+- The ball: cut from frame 4 (radius 105), shading kept still, marble turned by travel in x over the radius (rolls without slipping; back to 0.00 degrees at 225). It runs the rail on a Catmull-Rom curve by arc length, gathering speed, and is clipped by the cavity's rim.
+- The climb: his hands stay on the ball. His stance (120 px) is longer than a tread (68 px), so a first try with his feet pinned to the treads put him inside the ball, and a second with a fixed tip floated him 60-90 px over the stairs. The tip and the grip per step were then searched so that both feet land on treads (within 2 to 27 px).
+- At the bottom ring there is no room to its left inside the skull (the sources clip him there too): he goes behind the ball and the first heave starts from behind it.
+- Maker plate (proposal): a small brass plate on the face of the stair block.
