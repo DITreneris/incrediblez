@@ -13,7 +13,7 @@ D = np.load("data/plate.npz"); P = D["plate"].astype(np.float32); H, W = P.shape
 def mp(x, y): return tuple((A @ np.array([x, y, 1.0])).tolist())     # master px -> plate px
 
 # ---------------------------------------------------------------- the pot
-POT_POLY = np.array([(0, 640), (430, 640), (610, 975), (610, 1045), (430, 1120), (250, 1215), (60, 1215), (0, 1190)], np.int32)
+POT_POLY = np.array([(0, 640), (430, 640), (610, 975), (610, 1045), (430, 1120), (300, 1208), (245, 1220), (200, 1205), (150, 1172), (125, 1140), (90, 1110), (0, 1050)], np.int32)   # down to the pot's rim, not the arm
 poly = np.zeros((H, W), np.uint8); cv2.fillPoly(poly, [POT_POLY], 1)
 b, g, r = cv2.split(P)
 copper = ((r - g > 14) | ((r + g + b) / 3 > 95)) & (poly > 0)
@@ -25,7 +25,7 @@ fill = keep.copy(); cnts, _ = cv2.findContours(keep, cv2.RETR_EXTERNAL, cv2.CHAI
 POT_A = cv2.GaussianBlur(fill.astype(np.float32), (0, 0), 1.0)
 ys, xs = np.where(POT_A > 0.01); PY0, PY1, PX0, PX1 = ys.min() - 4, ys.max() + 5, max(xs.min() - 4, 0), xs.max() + 5
 POT = np.dstack([P[PY0:PY1, PX0:PX1], POT_A[PY0:PY1, PX0:PX1] * 255]).astype(np.uint8)
-POT_PIVOT = np.array([100.0, 1165.0]); SPOUT = np.array([566.0, 1000.0])
+POT_PIVOT = np.array([103.0, 1157.0]); SPOUT = np.array([566.0, 1000.0])   # the knob it sits on, the spout tip
 
 
 def normconv(img, m, s):
@@ -51,7 +51,7 @@ gy = np.tile(grain, (H // 500 + 1, W // 600 + 1, 1))[:H, :W]
 BG = P * (1 - cv2.GaussianBlur(hole, (0, 0), 4)[..., None]) + (smooth + gy) * cv2.GaussianBlur(hole, (0, 0), 4)[..., None]
 BG = BG.clip(0, 255)
 # where the pot's arm meets its hinge, keep the arm (it does not tip)
-arm = np.zeros((H, W), np.float32); cv2.circle(arm, (100, 1170), 30, 1.0, -1); arm = cv2.GaussianBlur(arm, (0, 0), 3)[..., None]
+arm = np.zeros((H, W), np.float32); cv2.circle(arm, (103, 1157), 26, 1.0, -1); arm = cv2.GaussianBlur(arm, (0, 0), 3)[..., None]
 BG = BG * (1 - arm) + P * arm
 
 

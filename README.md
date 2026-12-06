@@ -21,6 +21,7 @@ Most frames are drawn from code and most sounds are synthesized. Posted cuts sta
 | [`tiger-dragon-loop/`](tiger-dragon-loop/) | **Tiger & Dragon** | 6 s | Source |
 | [`walk-loop/`](walk-loop/) | **Autopilot** | 7.5 s | WIP (v02 test) |
 | [`smoking-loop/`](smoking-loop/) | **Last One.** | 7.5 s | Source |
+| [`overclock-loop/`](overclock-loop/) | **Coffee Fix.** | 7.5 s | Source |
 | [`cooling-loop/`](cooling-loop/) | **No Sweat.** | 7.5 s | Source |
 
 ## Where to look
@@ -37,6 +38,7 @@ Most frames are drawn from code and most sounds are synthesized. Posted cuts sta
 | Full Disclosure | [`docs/youtube-full-disclosure-en.md`](docs/youtube-full-disclosure-en.md) |
 | Self-Made Man | [`docs/youtube-self-made-man-en.md`](docs/youtube-self-made-man-en.md) |
 | Lullaby | [`docs/youtube-lullaby-en.md`](docs/youtube-lullaby-en.md) |
+| Coffee Fix. | [`docs/youtube-coffee-fix-en.md`](docs/youtube-coffee-fix-en.md) |
 | Last One. | [`docs/youtube-last-one-en.md`](docs/youtube-last-one-en.md) |
 | Sweet Tooth | [`docs/youtube-sweet-tooth-en.md`](docs/youtube-sweet-tooth-en.md) |
 

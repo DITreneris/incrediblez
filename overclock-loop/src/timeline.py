@@ -191,7 +191,23 @@ def drip(c):
     """a drop gathers under the goblet's rim when it comes down (58-70), falls past the robe (70-82), splashes on the
     table (82) and the spot dries before the loop comes round: ('grow', 0..1) | ('fall', 0..1) | ('splash', frames since)"""
     c = c % N
-    if 58 <= c < 70: return ("grow", sm((c - 58) / 12))
-    if 70 <= c < 82: return ("fall", (c - 70) / 12)
-    if 82 <= c < 190: return ("splash", c - 82)
+    if 58 <= c < 72: return ("grow", sm((c - 58) / 14))
+    if 72 <= c < 80: return ("fall", (c - 72) / 8)
+    if 80 <= c < 190: return ("splash", c - 80)
     return None
+
+
+def heads_up(c):
+    """the smiths lift their heads as the coffee comes up the tube and the valve opens (0..1), until they drink"""
+    c = c % N; return sm((c - 41) / 6) * (c < 58) + 0.15 * np.sin((c - 47) * 1.1) * np.exp(-max(c - 47, 0) / 4) * (47 <= c < 58)
+
+
+def tube_fill(c):
+    """how far up the coffee has filled the tube in the head (0..1 trunk, then 1..2 branches); it drains at the crash"""
+    c = c % N
+    if c < 34: return 0.0
+    if c < 48: return sm((c - 34) / 14)
+    if c < 58: return 1 + sm((c - 48) / 10)
+    if c < 176: return 2.0
+    if c < 196: return 2.0 * (1 - sm((c - 176) / 20))
+    return 0.0

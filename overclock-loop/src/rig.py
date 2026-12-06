@@ -17,18 +17,22 @@ H, W = D["plate"].shape[:2]
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 
 # ---------------------------------------------------------------- the base: the plate without the pot, the tube made coffee
-BASE = K["bg"].astype(np.float32)
+from maker import maker_plate
+BASE = maker_plate(K["bg"].astype(np.float32))                       # PROMPT ANATOMY on the table front
 tube = K["tube"][..., None]
 lum = cv2.cvtColor(BASE.clip(0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
 ref = np.median(lum[K["tube"] > 0.5])
 COFFEE = np.array([20, 44, 92], np.float32)                         # BGR: amber-brown, coffee in glass
-BASE = BASE * (1 - tube) + (COFFEE * (lum / ref)[..., None] ** 1.15).clip(0, 255) * tube
+EMPTY = np.array([120, 150, 175], np.float32)                       # BGR: the empty glass tube, pale
+TUBE_FULL = (COFFEE * (lum / ref)[..., None] ** 1.15).clip(0, 255)
+TUBE_EMPTY = (EMPTY * (lum / ref)[..., None] ** 0.8).clip(0, 255)
+BASE = BASE * (1 - tube) + TUBE_EMPTY * tube
 POSES = {k: D["pose_" + k].astype(np.float32) for k in "ABCDEFW"}
 BOX = D["box"][..., None]; BX, BY = D["box_at"]; BH, BW = D["box"].shape
 # the poses carry the old red tube where it passes through the box: make it coffee there too
 for k in POSES:
     p = POSES[k]; tl = K["tube"][BY:BY + BH, BX:BX + BW, None]; lp = cv2.cvtColor(p.clip(0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
-    POSES[k] = p * (1 - tl) + (COFFEE * (lp / ref)[..., None] ** 1.15).clip(0, 255) * tl
+    POSES[k] = p * (1 - tl) + (EMPTY * (lp / ref)[..., None] ** 0.8).clip(0, 255) * tl
 
 # ---------------------------------------------------------------- helpers
 def over(img, rgba, x, y, a_extra=None):
@@ -77,6 +81,8 @@ BELL_P = mp(575, 470); BELL_M = soft_ellipse(mp(595, 540), (80 * SC, 75 * SC), 0
 STRK_P = mp(712, 555); STRK_M = np.zeros((H, W), np.float32)
 _s0, _s1 = mp(636, 505), mp(706, 572); cv2.rectangle(STRK_M, (int(_s0[0]), int(_s0[1])), (int(_s1[0]), int(_s1[1])), 1.0, -1); STRK_M = cv2.GaussianBlur(STRK_M, (0, 0), 2)
 CLOCK_M = soft_ellipse(CLOCK, (CLOCK_R, CLOCK_R), 0, 2)
+HEADS = [(soft_ellipse(mp(565, 690), (62 * SC, 58 * SC), -20, 4), None, mp(520, 742), -19.0),    # red: face lifts (counter-clockwise)
+         (soft_ellipse(mp(830, 705), (66 * SC, 58 * SC), 20, 4), None, mp(885, 752), 19.0)]       # blue: face lifts (clockwise)
 ANVIL = mp(690, 1008)
 SUN_C = K["sun_c"]; SUN_R = float(K["sun_r"]); SUN_M = soft_ellipse(SUN_C, (SUN_R, SUN_R), 0, 1.5)
 CUPS = K["cups"]
@@ -140,16 +146,12 @@ def steam(img, c):
     lay = np.clip(cv2.GaussianBlur(lay, (0, 0), 5) * 1.3, 0, 0.7)
     sm_ = lay * 0.0
     fast, slow = T.smoke(c); sl = np.zeros((H, W), np.float32)
-    if fast > 0:                                                     # the overheated head smokes
-        for a1, a2, a3, a4 in SMOKE:
-            u = ((c % N) / N * 9 + a1) % 1.0
-            q = CROWN[int(a2 * len(CROWN)) % len(CROWN)]
-            px = q[0] + 40 * (a3 - 0.5) - 40 * u + 18 * np.sin(u * 6 + a4 * 5); py = q[1] - 10 - 260 * u
-            cv2.circle(sl, (int(px), int(py)), int(8 + 34 * u), float(fast * (1 - u) ** 1.2 * u ** 0.3 * 0.9), -1, cv2.LINE_AA)
+    if fast > 0:                                                     # the overheated head smokes: grey ribbons off the crown
+        for j, q in enumerate(CROWN[1:4]):
+            sl = wisp_layer(sl, np.array(q, np.float64) + np.array([0.0, -8.0]), c, 2, 300, 30, 9, 1.1 * fast, -0.12, 3 * j + 1)
     if slow is not None:                                             # after the crash, one slow grey wisp
-        q = CROWN[2]; u = slow
-        cv2.circle(sl, (int(q[0] - 30 * u), int(q[1] - 20 - 200 * u)), int(20 + 50 * u), float(0.8 * (1 - u) ** 1.5 * min(1, u * 8)), -1, cv2.LINE_AA)
-    if sl.any(): lay = lay + cv2.GaussianBlur(sl, (0, 0), 12) * 0.6
+        sl = wisp_layer(sl, np.array(CROWN[2], np.float64) - np.array([0.0, 10 + 120 * slow]), c, 1, 220, 24, 10, 0.9 * (1 - slow) ** 1.5 * min(1, slow * 8), -0.1, 9)
+    if sl.any(): lay = lay + cv2.GaussianBlur(sl, (0, 0), 6) * 0.9
     lay = np.clip(lay, 0, 0.85)
     if (c % N) > 216 or (c % N) < 4:                                 # the spout's puff before the pour
         u = (((c % N) - 216) % N) / 13
@@ -194,7 +196,7 @@ def draw_pot(img, c):
 
 def draw_gears(img, c):
     turn = T.gear_turn(c); tilt = T.pot_tilt(c) - T.REST
-    angs = {"left": 3.2 * tilt, "bottom": turn, "small": -turn * GEARS[1][3] / GEARS[2][3]}
+    angs = {"left": 1.3 * turn + 3.2 * tilt, "bottom": turn, "small": -turn * GEARS[1][3] / GEARS[2][3]}
     base = img.copy()
     for k, (patch, a, (x0, y0)) in RINGS.items():
         R = patch.shape[0] // 2; Mr = cv2.getRotationMatrix2D((R, R), -angs[k], 1.0)
@@ -209,6 +211,10 @@ def draw_head(img, c):
     # the smiths
     k = T.pose(c); p = POSES[k]
     sub = img[BY:BY + BH, BX:BX + BW]; img[BY:BY + BH, BX:BX + BW] = sub * (1 - BOX) + p * BOX
+    hl_ = T.heads_up(c)                                                # the coffee is coming: both heads come up
+    if hl_ > 0 and k == "A":
+        for (hc, ax, piv, deg) in HEADS:
+            img = rot_warp(img, piv, deg * hl_, hc, (piv[0] - 110, piv[1] - 110, piv[0] + 110, piv[1] + 60))
     v = VIB * T.frenzy(c)                                              # the workshop shakes with the frenzy
     if v > 0.2:
         dx, dy = JIT[int(c * 2) % len(JIT)] * v
@@ -230,7 +236,19 @@ def draw_head(img, c):
         fl = np.zeros((H, W), np.float32); cv2.circle(fl, (int(ANVIL[0]), int(ANVIL[1])), 40, float(max(0, 1 - s / 3) * 0.75), -1); fl = cv2.GaussianBlur(fl, (0, 0), 14)
         lay = np.clip(cv2.GaussianBlur(lay, (0, 0), 0.7) + fl, 0, 1)[..., None]
         img = img * (1 - lay) + np.array([60, 170, 255], np.float32) * lay
-    # the coffee: up the trunk, the valve, out to the cups
+    # the coffee: it fills the tube from his throat up to the valve, then out along both branches to the cups
+    tf = T.tube_fill(c)
+    if tf > 0:
+        fm = np.zeros((H, W), np.float32); paths = [K["tube_in"]] + ([K["tube_l"], K["tube_r"]] if tf > 1 else [])
+        for j, pth in enumerate(paths):
+            u = min(tf, 1.0) if j == 0 else tf - 1
+            pts = np.int32([along(pth, v) for v in np.linspace(0, u, 30)])
+            if len(pts) > 1: cv2.polylines(fm, [pts], False, 1.0, 34, cv2.LINE_AA)
+            hd = along(pth, u); cv2.circle(fm, (int(hd[0]), int(hd[1])), 20, 1.0, -1, cv2.LINE_AA)
+        fm = cv2.GaussianBlur(fm, (0, 0), 3) * K["tube"]
+        lp = cv2.cvtColor(img.clip(0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
+        full = (COFFEE * (lp / 150.0)[..., None] ** 1.1).clip(0, 255)
+        img = img * (1 - fm[..., None]) + full * fm[..., None]
     pu = T.pulse(c)
     if pu:
         part, u = pu; lay = np.zeros((H, W), np.float32)
@@ -316,7 +334,7 @@ def draw_arm(img, c):
     return img
 
 
-DRIP0 = np.array([766.0, 1356.0]); TABLE_Y = 2418.0
+DRIP0 = np.array([452.0, 1694.0]); TABLE_Y = 2080.0               # from the goblet's foot, onto the big gear
 DRIPS = rng.uniform(0, 1, (6, 3))
 
 
@@ -325,13 +343,13 @@ def draw_drip(img, c):
     if st is None: return img
     kind, v = st; lay = np.zeros((H, W), np.float32); hl = np.zeros((H, W), np.float32)
     if kind == "grow":
-        r = 3 + 8 * v; p = DRIP0 + np.array([0, 6 * v])
+        r = 4 + 9 * v; p = DRIP0 + np.array([0, 8 * v])
         cv2.ellipse(lay, (int(p[0]), int(p[1] + r * 0.4)), (int(r), int(r * 1.35)), 0, 0, 360, 1.0, -1, cv2.LINE_AA)
         cv2.circle(hl, (int(p[0] - r * 0.35), int(p[1])), max(2, int(r * 0.35)), 1.0, -1, cv2.LINE_AA)
     elif kind == "fall":
-        y = DRIP0[1] + 10 + (TABLE_Y - DRIP0[1] - 10) * v * v; sp = 2 * (TABLE_Y - DRIP0[1]) * v / 12
+        y = DRIP0[1] + 10 + (TABLE_Y - DRIP0[1] - 10) * v * v; sp = 2 * (TABLE_Y - DRIP0[1]) * v / 8
         ln = int(8 + min(sp * 0.6, 26))
-        cv2.ellipse(lay, (int(DRIP0[0]), int(y - ln * 0.4)), (9, ln), 0, 0, 360, 1.0, -1, cv2.LINE_AA)
+        cv2.ellipse(lay, (int(DRIP0[0]), int(y - ln * 0.4)), (11, ln), 0, 0, 360, 1.0, -1, cv2.LINE_AA)
         cv2.line(hl, (int(DRIP0[0] - 3), int(y - ln)), (int(DRIP0[0] - 3), int(y)), 1.0, 3, cv2.LINE_AA)
     else:                                                               # the splash, then a spot that dries
         t = v

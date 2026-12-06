@@ -85,6 +85,8 @@ air = np.zeros((H, W), np.uint8)
 cv2.fillPoly(air, [np.array([(300, 520), (680, 520), (660, 860), (600, 960), (590, 1095), (645, 1140), (668, 1272), (560, 1300), (420, 1320), (300, 1150)], np.int32)], 1)
 skin_or_metal = (hvp[..., 1] > 90).astype(np.uint8)
 air &= (1 - cv2.dilate(skin_or_metal, np.ones((7, 7), np.uint8)))
+potz = np.zeros((H, W), np.uint8); cv2.fillPoly(potz, [np.array([(0, 620), (400, 620), (432, 700), (442, 905), (470, 962), (560, 978), (612, 992), (612, 1050), (432, 1128), (250, 1230), (0, 1230)], np.int32)], 1)
+air &= (1 - potz)                                                  # the pot's highlights are not steam
 gp_ = cv2.cvtColor(plate, cv2.COLOR_BGR2GRAY).astype(np.float32)
 src = ((air > 0) & (gp_ < cv2.GaussianBlur(gp_, (0, 0), 25) + 2)).astype(np.float32)          # the darker, steam-free wall
 srcw = src + (1 - air) * ((hvp[..., 2] < 90) & (hvp[..., 1] < 120)).astype(np.float32)
