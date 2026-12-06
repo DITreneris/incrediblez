@@ -126,3 +126,10 @@ Where no lean fits within 15 degrees (the ball still above him mid-step) he push
 
 Held and done: palms flush on the ball (median 0.9 px, max 1.5; were 4.5 and 5.0); soft warm shadows under his shoes that fade as a foot lifts; he steps up to tread 1 at 108 for rest 2 (was still on the floor); the ball turns while it goes straight up or down a riser (given back, unseen, during the fall so frame 225 still matches frame 0); a crouched push between the lift and the first rest (92-95); once (118-122) the ball sags 5 px back before it gives, with a stone creak; the sound is nearly silent 130-133, a held breath before the slip. Footsteps now land on the frames a foot comes down; two thumps for the landings of the jumps.
 Refuted by measurement: the ball already goes up each riser and over the edge (not diagonally); the bearing foot moves only at the three step-ups and in the slip; the false victory with the ball leaving by itself would undo the film's joke (he pokes it himself); frames 0-8 are the thumbnail hold, the first joke is at 0.4 s.
+
+## Render v02 (motion v4d)
+
+- `build/over_v02_1080.mp4` (30 fps) and `build/over_v02_60_1080.mp4` (60 fps), each with an `_x3` file. -14.2 LUFS, peak -3.7 dBFS after AAC.
+- Gate PASS at 30 fps (seam 0.61 against p80 0.88; tail 0.37 against the film's 0.57) and at 60 fps; `--validate` 5 of 5 planted faults caught (v01 let the fade through).
+- Cover `over_cover.png`: frame 0 from the encoded 60 fps file (the new finger pose).
+- Not checked: nobody has seen it move or heard it.
