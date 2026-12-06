@@ -12,6 +12,7 @@ Most frames are drawn from code and most sounds are synthesized. Posted cuts sta
 | [`ear-loop/`](ear-loop/) | **Echo Chamber** | 7.5 s | Source |
 | [`heart-loop/`](heart-loop/) | **The Heart That Operates Itself** | 7.5 s | Source |
 | [`pain-loop/`](pain-loop/) | **Pain** | 7.5 s | Source |
+| [`phone-loop/`](phone-loop/) | **Cold Call** | 7.5 s | Source |
 | [`blackout-loop/`](blackout-loop/) | **Blackout** | 7.5 s | Source |
 | [`confessional-loop/`](confessional-loop/) | **Full Disclosure** | 7.5 s | Source |
 | [`shakespeare-loop/`](shakespeare-loop/) | **Self-Made Man** | 7.5 s | Source |
@@ -19,9 +20,9 @@ Most frames are drawn from code and most sounds are synthesized. Posted cuts sta
 | [`hand-loop/`](hand-loop/) | **Snooze** | — | WIP |
 | [`taste-loop/`](taste-loop/) | **Sweet Tooth** | 7.5 s | Source |
 | [`tiger-dragon-loop/`](tiger-dragon-loop/) | **Tiger & Dragon** | 6 s | Source |
-| [`walk-loop/`](walk-loop/) | **Walk** | — | Plan only |
+| [`walk-loop/`](walk-loop/) | **Autopilot** | 7.5 s | WIP (v02 test) |
 | [`smoking-loop/`](smoking-loop/) | **Last One.** | 7.5 s | Source |
-| [`phone-loop/`](phone-loop/) | **Cold Call** | 7.5 s | WIP (stills) |
+| [`cooling-loop/`](cooling-loop/) | **No Sweat.** | 7.5 s | Source |
 
 ## Where to look
 
