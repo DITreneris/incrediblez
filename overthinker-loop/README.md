@@ -112,3 +112,12 @@ The walk looked wrong for two reasons: only two drawings walked him down, and th
 - Pushing up from below on the floor and tread 1 (the ball above his head): the first rests now need 0-10 degrees of tilt instead of 18-22. Climb: largest tilt 17.8, mean 4.1. At rest 3 he wipes his brow; caught after the slip he gets a shoulder under it.
 - 66-72: out of breath, hands on knees, then crouched with arms open before the lift.
 - Still smaller-headed than the first sprites (height/hair 14 against 11), scaled by height.
+
+### v4c: one head (grill 4, 6 Dec)
+
+| Decision | Pick | What it changed |
+|---|---|---|
+| Head jumped 20-26 px between drawing sets | Swap the edges | 0-13 and 220-225 drawn from `top16_a` (15: finger raised, hovering; 16: almost touching, he leans in 26 px so the fingertip meets the ball at 12); `push16_b` scaled to the same head (about 21 px). Frame 0 = frame 225 (max difference 0.0). |
+| Spare poses (sigh, sleeves, rubbing palms) | Dropped | nothing |
+
+Where no lean fits within 15 degrees (the ball still above him mid-step) he pushes it up from below instead. Climb: largest tilt 17 degrees (the slip, where it is meant), mean 3.8.

@@ -87,8 +87,8 @@ def man(c):
     """('free', pose, feet x, feet y, in front of the ball) | ('hands', pose, tip, grip dx, grip dy)
     | ('plant', pose, step)  feet where he stands braced below the ball on that step | ('behind', lift)"""
     T=FEET[4]
-    if c<9: return ('free','stand',T[0]+1.6*np.sin(2*np.pi*c/15),T[1],True)        # the finger hovers: he cannot leave it alone
-    if c<ROLL0: return ('free','poke',T[0]+4*ramp(c,9,12),T[1],True)
+    if c<9: return ('free','top15',T[0]+1.6*np.sin(2*np.pi*c/15),T[1],True)        # the finger hovers: he cannot leave it alone
+    if c<ROLL0: return ('free','top16',T[0]+26*ramp(c,9,12),T[1],True)          # he leans in: the fingertip meets the ball at 12
     if c<22:                                                    # it goes: startled, he turns round (more16_b 7-11) and sets off after it
         for a,b,pose in TURN:
             if a<=c<b: return ('free',pose,T[0]-6*ramp(c,13,22),T[1],True)
@@ -135,7 +135,7 @@ def top(c):
         for a,b,pose,x0,x1,lift in TOP_SEQ:
             if a<=c<b:
                 u=(c-a)/(b-a); return ('free',pose,T[0]+x0+(x1-x0)*u,T[1]-lift*np.sin(np.pi*u),True)
-        return ('free','stand',T[0]+1.6*np.sin(2*np.pi*c/15),T[1],True)             # and the finger comes up again, hovering
+        return ('free','top15',T[0]+1.6*np.sin(2*np.pi*c/15),T[1],True)             # and the finger comes up again, hovering
 # a step down from tread U to tread D, four drawings (walk16_b, mirrored): (pose, the foot that bears him, on U or D)
 STEP_DOWN=[[('down04','back','U'),('down01','front','D'),('down03','front','D'),('down02','back','D')],
            [('down08','back','U'),('down05','front','D'),('down06','front','D'),('down07','back','D')]]
@@ -160,7 +160,7 @@ def face(c):
     return 'calm'
 
 def check():
-    assert ball(0)==TOP and np.allclose(ball(224.999),TOP) and man(0)[1]==man(224)[1]=='stand' and abs(man(225-1e-6)[2]-man(0)[2])<0.01 and face(0)==face(224)=='up'
+    assert ball(0)==TOP and np.allclose(ball(224.999),TOP) and man(0)[1]==man(224)[1]=='top15' and abs(man(225-1e-6)[2]-man(0)[2])<0.01 and face(0)==face(224)=='up'
     assert abs(turn(225))<0.5, turn(225)
     assert np.allclose(ball(LAND),BOT,atol=8) and POKE>0 and abs(jolt(224))<0.01 and dust(224) is None
     sp=[np.hypot(*(np.array(ball(c+0.5))-np.array(ball(c)))) for c in np.arange(0,225,0.5)]

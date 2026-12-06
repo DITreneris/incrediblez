@@ -93,7 +93,7 @@ def _sheet(name,f,scale,mirror=False):
         POSE['%s%02d'%(name,i+1)]=p
 _raw=_key('sources/sheets/walk16_b.png',1.0); _sheet('down','walk16_b.png',MAN_H*0.98/np.median([p['h'] for p in _raw[8:]]),mirror=True)
 _raw=_key('sources/sheets/walk16_a.jpg',1.0); _sheet('walk','walk16_a.jpg',MAN_H*0.98/np.median([p['h'] for p in _raw[8:]]))
-_raw=_key('sources/sheets/push16_b.png',1.0); _sheet('pushb','push16_b.png',1.03)
+_raw=_key('sources/sheets/push16_b.png',1.0); _sheet('pushb','push16_b.png',1.03*20.8/23.8)          # one head for every new sheet (about 21 px): the push sheet drew it bigger
 for _k in range(1,17):                                   # pushing: the hands are the rightmost point of him, palms flat on the ball
     _p=POSE['pushb%02d'%_k]; _a=_p['a'][:int(0.55*_p['a'].shape[0])]; _cs=np.where(_a.max(0)>0.5)[0]; _xr=_cs.max(); _ys=np.where(_a[:,_xr-10:_xr+1].max(1)>0.5)[0]
     _p['hand']=(float(_xr-4),float(_ys.mean()))

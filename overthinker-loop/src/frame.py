@@ -22,6 +22,9 @@ def place(c):
         rng=(dx,) if dx is not None else range(0 if k==0 else -40,31,2)
         sol=[(p,L.lean_to(p,foot,F,(bx,by),R,dx=rng)) for p in poses]
         ok=[s for s in sol if abs(s[1][2])<=15 and s[1][3]<6]
+        if not ok and dx is not None:                       # the ball is above him after all: push it up from below
+            sol+=[(p,L.lean_to(p,foot,F,(bx,by),R,dx=rng)) for p in ('more03','more04') if p not in poses]
+            ok=[s for s in sol if abs(s[1][2])<=15 and s[1][3]<6]
         pose,(x,y,rot,miss)=ok[0] if ok else min(sol,key=lambda s:(s[1][3]>6,abs(s[1][2])))
         return (pose,foot,x,y,rot,True),(x,y)
     if m[0]=='foot':
