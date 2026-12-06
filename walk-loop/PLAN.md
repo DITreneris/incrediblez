@@ -23,3 +23,13 @@ frames are the pose reference (knee lift, stride, heel strike), not frames of th
 225 frames (5 bars of 3/4 at 120 BPM).
 
 Open decisions go to /grill-me before any still is made.
+
+## Status, 3 Dec: v02 polish test, moved here from animator
+
+Grill picks: the machine walks him; the bar-4 speed-up; one stride a bar; title AUTOPILOT; edit 4's brain for the whole film.
+The v02 test (0.00-1.46 s) adds the arm swing, clearer foot contacts and the crank (see README). Moved from animator's
+`walk-loop` branch: the scripts now read `data/` and write `build/`, the clock is in `src/timeline.py`, and frames
+rebuild bit-identical to the test render.
+
+Next: the brain's takeoff and landing (the bowl rises into the brain on the first hard jog step, one 55 px accent,
+smaller hops elsewhere), then all 225 frames at 540 and the x3 cut.

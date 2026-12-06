@@ -23,13 +23,15 @@ jobs:
           python pain-loop/src/timeline.py
           python smoking-loop/src/timeline.py
           python hand-loop/src/timeline.py
+          python flood-loop/src/timeline.py
           python taste-loop/src/timeline.py
           python confessional-loop/src/timeline.py
           python blackout-loop/src/timeline.py
           python lullaby-loop/src/timeline.py
           python shakespeare-loop/src/timeline.py
           python tiger-dragon-loop/src/timeline.py
-          python flood-loop/src/timeline.py
+          python walk-loop/src/timeline.py
           python walk-loop/src/gait.py
+          python cooling-loop/src/timeline.py
           python tools/seam.py
           python tools/phone_travel.py --self-test
