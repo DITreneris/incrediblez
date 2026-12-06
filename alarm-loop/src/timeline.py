@@ -5,7 +5,7 @@ Three surges, each the spider's step and the fort's bigger answer (the review: e
 0      frame 0: terror, the spider standing on the fingertip, the fort calm, the jar full
 2-11   step 1 (a 50 px dash) -> 13 ding, the heart leaps to 125 %, the hammer swings hard; 21 ding; 17-21 the guards snap to arms; the heart beats twice as fast
 45-57  step 2  -> the bell rings every beat; the bellows pump; flags stream
-90-102 step 3  -> 105, 110, 115 the guards hide one by one; the heart beats three times a beat; the jar drains to empty
+90-102 step 3  -> 98, 108, 118 the guards hide one by one (centre, left, right), each with its shout; the heart beats three times a beat; the jar drains to empty
 135    the bellows slam, the horns blast along their axes, the spider is blown off right (gone by 150)
 135-156 his eyes follow it; 157-188 relief, eyes closed, the fort winds down, the guards come back up
 160-206 a new spider lowers on its silk, swaying (the viewer sees it before he does)
@@ -74,7 +74,7 @@ def jar(c):
 def guards(c):
     """Per guard (left, centre, right): 'stand', 'lunge' or 'hide'."""
     out=[]
-    for snap,hide,back in ((19,110,178),(17,105,175),(21,115,181)):   # snap to arms right after the heart's leap
+    for snap,hide,back in ((19,108,178),(17,98,175),(21,118,181)):   # hides spread 10 frames apart, so each one's shout is heard   # snap to arms right after the heart's leap
         if 211<=c<215: out.append('lunge'); continue                       # terror again: the garrison flinches
         if hide<=c<back: out.append('hide')
         elif snap<=c<hide: out.append('lunge')

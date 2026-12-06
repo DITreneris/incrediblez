@@ -152,7 +152,7 @@ while c<225:
     c+=per
 add(thump(40,0.7)*1.0,13*F,0.0,0.36)                                     # the leap: a deep boom under the first ding
 # ---- armour: the snap to arms; the hiding (a clank and a small sliding whimper down)
-for k,(snap,hide) in enumerate(((19,110),(17,105),(21,115))):
+for k,(snap,hide) in enumerate(((19,108),(17,98),(21,118))):
     add(clank(),snap*F,(-0.4,0.0,0.4)[k],0.14)
     add(clank()*0.6,hide*F,(-0.4,0.0,0.4)[k],0.12); add(whistle(1300,600,0.18),hide*F,(-0.4,0.0,0.4)[k],0.05)
 for k in range(3): add(clank()*0.5,(175+3*k)*F,(0.0,-0.4,0.4)[k],0.08)  # back up, sheepishly
@@ -182,6 +182,28 @@ add(whoosh(0.5,600,2400),(T.SLAM+1)*F,0.6,0.08)
 add(noise(0.8,500,4000,0.4),150*F,0.0,0.07); add(sigh()*1.2,157*F,0.0,0.30)
 add(tick()*0.6,189*F,0.25,0.06)                                           # one eye opens: the faintest tick
 add(tick()*0.35,T.TOUCH*F,0.4,0.10); add(tick()*0.25,(T.TOUCH+2)*F,0.4,0.08)   # the landing: almost inaudible
+
+# ---- the garrison shouts (grill 3): three tin soldiers, each its own voice from its own side (natural British voices,
+# pitched up 5 semitones, tin filter; build/vox, made by src/vox.py). The music ducks 5 dB under each shout.
+import soundfile as _sf, os as _os
+VOX=_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'..','build','vox')
+PAN={'L':-0.5,'C':0.0,'R':0.5}
+SHOUTS=[(18,'L','attack'),(19.5,'C','attack'),(21,'R','attack'),      # snap to arms
+        (47,'C','holdfast'),                                          # step 2
+        (96,'C','takecover'),(106,'L','huge'),(116,'R','saveme'),     # hiding one by one, each just before he ducks
+        (127,'L','killit'),                                           # all hidden; the fort fires anyway
+        (210,'L','run'),(211.5,'C','run'),(213,'R','run')]            # terror again, over the seam
+duck=np.ones(3*n,np.float32)
+for f0,g,w in SHOUTS:
+    s,_=_sf.read(_os.path.join(VOX,f'{g}_{w}.wav'),dtype='float32'); d=len(s)
+    for k in range(3):
+        i=int(f0*F*SR)+k*n; a,b=max(0,i-int(0.03*SR)),min(3*n,i+d+int(0.05*SR))
+        duck[a:b]=np.minimum(duck[a:b],10**((-11 if w=='killit' else -5)/20))   # KILL IT! sits on the end of the roll
+duck=np.convolve(duck,np.ones(int(0.04*SR))/int(0.04*SR),mode='same').astype(np.float32)   # 40 ms ramps
+buf*=duck[:,None]
+for f0,g,w in ([] if _os.environ.get('NOVOX') else SHOUTS):
+    s,_=_sf.read(_os.path.join(VOX,f'{g}_{w}.wav'),dtype='float32')
+    add(s/np.abs(s).max(),f0*F,PAN[g],0.55 if w in ('attack','run') else (0.9 if w=='killit' else 0.7))
 
 # a small stone room, on the whole 3-cycle buffer so the tails wrap
 ir_t=np.arange(int(SR*1.3))/SR; rev=np.zeros_like(buf)

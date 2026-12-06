@@ -105,3 +105,21 @@ Rejected: spider +15-25 % (already +47 % on the painted one); a 5-6 s cut (house
 - Frames pulled from the encoded 60 fps file: one spider, one ball, guards in place: `render_v01_pulled.jpg`.
 - Cover: `hold_the_fort_cover.png`, title box (86,1557)-(994,1622), inside both crops: `cover_grid_check.jpg`.
 - Not checked: the sound is measured, not heard; nobody has watched it with sound.
+
+## Grill 3 (6 Dec): the garrison shouts, all closed
+
+| Decision | Pick | What it changes |
+|---|---|---|
+| Voice | A: natural, high | British male voices (kokoro-onnx), pitched up 5 semitones, tin filter |
+| Lines | 7 shouts | ATTACK! (snap to arms, 0.6 s), HOLD FAST! (step 2, 1.6 s), TAKE COVER! / IT'S HUGE! / SAVE ME! (each guard as he hides), KILL IT! (before the blast, 4.2 s), RUN! (the flinch, 7.0 s, over the seam); the relief stays silent |
+| Who | Three voices | bm_george left, bm_lewis centre, bm_daniel right, each from its own side; ATTACK! and RUN! all three |
+| Captions | None | The joke reads from the picture on mute; the shouts are for those listening |
+
+## Render v02: the shouts
+
+- The three hides were 5 frames apart and each shout runs 0.3-0.7 s, so they would have covered each other: hides moved to 98 (centre), 108 (left), 118 (right). Frames 96-119 re-rendered; others compared and unchanged.
+- `src/vox.py` makes the shouts into build/vox (needs kokoro-onnx and its model files from GitHub). The music ducks 5 dB under each shout, 11 dB under KILL IT! (it sat on the end of the snare roll at +0.3 dB). Every shout now sits at least 6 dB over the music in 0.5-4 kHz (6.0 to 24.7).
+- Sound -14.1 LUFS, peak -5.0 dBFS. Gate PASS at 30 and 60 fps (seams 0.68 / 0.80, tails 0.32 / 0.17).
+- `--validate`: 4 of 5. The planted fade walked through. The film has no fade (last 0.3 s: -1.6 dB against the film, -0.1 dB against the first 0.3 s after the seam). The gate compares the tail with the stretch 1.0-0.7 s before the end; here that is the quiet descent, so even a faded RUN! is louder than it. A gate weakness for films that go quiet before a loud last beat; not changed here (shared tool).
+- Hides pulled from the encoded file: `render_v02_pulled_hides.jpg`.
+- Not checked: nobody has heard the shouts in the film.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# HOLD THE FORT encode.  bash src/encode.sh FRAMES FPS NAME   e.g. build/frames 30 fort_v01  (sound: build/snd, from src/music.py)
+# HOLD THE FORT encode.  bash src/encode.sh FRAMES FPS NAME   e.g. build/frames 30 fort_v02  (sound: build/snd, from src/music.py)
 set -e; D=$1; R=$2; N=$3; S=${SND:-build/snd}
 V="-c:v libx264 -profile:v high -preset slow -crf 16 -maxrate 24M -bufsize 48M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv"
 F="noise=alls=4:allf=t,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
