@@ -28,6 +28,7 @@ Most frames are drawn from code and most sounds are synthesized. Posted cuts sta
 | [`overclock-loop/`](overclock-loop/) | **Coffee Fix.** | 7.5 s | Source |
 | [`cooling-loop/`](cooling-loop/) | **No Sweat.** | 7.5 s | Source |
 | [`hear-loop/`](hear-loop/) | **Did You Hear?** | 7.5 s | Source |
+| [`archive-loop/`](archive-loop/) | **Memory Archive** | 7.5 s | Source |
 
 ## Where to look
 
@@ -47,6 +48,7 @@ Most frames are drawn from code and most sounds are synthesized. Posted cuts sta
 | Last One. | [`docs/youtube-last-one-en.md`](docs/youtube-last-one-en.md) |
 | Sweet Tooth | [`docs/youtube-sweet-tooth-en.md`](docs/youtube-sweet-tooth-en.md) |
 | Did You Hear? | [`docs/youtube-did-you-hear-en.md`](docs/youtube-did-you-hear-en.md) |
+| Memory Archive | [`docs/youtube-memory-archive-en.md`](docs/youtube-memory-archive-en.md) |
 
 ## Quick start
 
