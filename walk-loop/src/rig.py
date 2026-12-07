@@ -7,6 +7,15 @@ from PIL import Image
 H,W=1920,1080; yy,xx=np.mgrid[:H,:W].astype(np.float32)
 S=np.load(build('src.npy'),mmap_mode='r'); B=S[0].astype(np.float32)
 PL=np.load(build('plate_raw.npy')).astype(np.float32)
+# the plate's smears where the rods, the drum's hanging strap and the chain were taken out of the hem: each strip is
+# rebuilt from the clean tunic of walk_01 between the two rods (x 366-436), toned to the strip's own surround
+_ok=np.zeros((H,W),np.float32); _ok[860:985,366:436]=1
+for (_x0,_x1,_dx) in ((312,366,62),(436,496,-70),(496,560,-128)):
+    _hole=np.zeros((H,W),np.float32); _hole[850:982,_x0:_x1]=1; _hole=cv2.GaussianBlur(_hole,(0,0),3)[...,None]
+    _src=np.roll(B,-_dx,axis=1)
+    _r=np.zeros((H,W),np.float32); _r[850:982,max(_x0-40,250):_x1+40]=1; _r=(_r*(_hole[...,0]<0.05))[...,None]
+    _low=lambda I: cv2.GaussianBlur(I*_r,(0,0),14)/(cv2.GaussianBlur(_r[...,0],(0,0),14)[...,None]+1e-4)
+    PL=PL*(1-_hole)+_src*np.clip((_low(PL)+2)/(_low(_src)+2),0.75,1.3)*_hole
 legs=np.load(build('legs_mask.npy')); chain=np.load(build('chain_mask.npy')); barsm=np.load(build('bars_mask.npy'))
 # ---- joints of the front leg in walk_01 (read on the frame)
 H0=np.array([448.,917.]); K0=np.array([540.,1060.]); A0=np.array([504.,1307.]); PIN0=np.array([462.,870.]); BARLOW0=np.array([532.,1030.])
