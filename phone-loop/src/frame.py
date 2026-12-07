@@ -26,7 +26,8 @@ def frame(c):
     img=L.door(img,T.door(c))
     px=T.parlour_x(c)
     if px==px:
-        img=Q.lit_salesman(img,px,548)
+        dd=np.clip((px-T.DOOR_X)/(T.RUG_X-T.DOOR_X),0,1)            # v04: he comes forward from the back-wall door onto the rug, so he grows
+        img=Q.lit_salesman(img,px,511+(540-511)*dd,scale=0.6+0.4*dd)  # 0.6 at the door (fits it), 1.0 on the rug (his head about the reader's)
         img=R.door_leaves(img,T.brochures(c),c)                     # the few others stay edge-on by the door
         h=T.hero(c)
         if h>0:

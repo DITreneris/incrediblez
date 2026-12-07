@@ -35,7 +35,7 @@ N = 225; BAR = 45; BEAT = 15
 PLEN = 1186.0          # the cord, base fitting (0) to the door fitting
 S_HOME = 758.0         # where the painting has him: in the window
 DOOR_X = 341.0         # the door's middle; he rolls from here into the parlour
-RUG_X = 470.0
+RUG_X = 410.0         # v04: left of the armchair, so at full size his head is beside the reader's, not over it
 TITLE_TOP = 1600.0     # COLD CALL's box starts below this on the table front (78-92 px Cinzel)
 T_LAUNCH = 205.0; T_ARRIVE = 20.0; T_EJECT = 100.0; T_JAM0 = 112.0; T_JAM1 = 124.0; T_LAND = 132.0
 S_JAM = 792.0         # where he sticks upside down: his face clear of the lower collar, the wheels under the top cap

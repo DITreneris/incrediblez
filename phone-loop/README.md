@@ -204,3 +204,11 @@ Cover (7 Dec, designed, `src/cover.py`): frame 0 was a poor cover: its painting'
 Instagram crop. Now the edges are a thin gilt fillet with deep dark outside (the cut becomes a framed picture,
 nothing invented), the two small men lifted a little, COLD CALL at 124 px on the table front (letters y 1531-1622,
 inside both grid crops), the maker's plate centred under it. Grid check: `board/cover_grid_check.jpg`.
+
+## v05 (7 Dec): the salesman's size in the parlour
+
+He was drawn at 0.55 everywhere (to fit the back-wall door, 150 px), so on the rug his head was about 22 px against
+the reader's 50: a child beside the armchair. Pick (grill): grow with depth. 0.6 at the door, 1.0 on the rug (his
+head about the reader's), his feet from the door's sill (511) to the rug (540); the rug spot moved left of the
+armchair (RUG_X 470 -> 410) so his head is beside the reader's, not over it. Board: `board/parlour_v05.jpg`.
+Gate on `cold_call_v05_1080.mp4`: PASS without `--subject`, `--validate` 5/5.
