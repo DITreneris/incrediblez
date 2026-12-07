@@ -35,7 +35,7 @@ N = 225; BAR = 45; BEAT = 15
 PLEN = 1186.0          # the cord, base fitting (0) to the door fitting
 S_HOME = 758.0         # where the painting has him: in the window
 DOOR_X = 341.0         # the door's middle; he rolls from here into the parlour
-RUG_X = 470.0
+RUG_X = 410.0         # v04: left of the armchair, so at full size his head is beside the reader's, not over it
 TITLE_TOP = 1600.0     # COLD CALL's box starts below this on the table front (78-92 px Cinzel)
 T_LAUNCH = 205.0; T_ARRIVE = 20.0; T_EJECT = 100.0; T_JAM0 = 112.0; T_JAM1 = 124.0; T_LAND = 132.0
 S_JAM = 792.0         # where he sticks upside down: his face clear of the lower collar, the wheels under the top cap
@@ -178,8 +178,12 @@ LEAN_PX = 40.0          # frame 5's lean is 17 px at 1080 (4 px on a phone): pus
 
 
 def lean(c):
-    """top-hat: 0 upright (the painting), 1 leant into the horn by LEAN_PX."""
+    """top-hat: 0 upright (the painting), 1 leant into the horn by LEAN_PX. v05: he eavesdrops on the pitch (36-100),
+    halfway in, ear to the horn, nodding on the beat; at the eject (100) he jerks back upright."""
     c = wrap(c)
+    if 36 <= c < 44: return 0.5 * ss((c - 36) / 8)
+    if 44 <= c < 100: return 0.5 + 0.09 * np.sin(2 * np.pi * (c - 44) / BEAT)
+    if 100 <= c < 104: return 0.5 * (1 - ss((c - 100) / 4))
     if 182 <= c < 196: return ss((c - 182) / 14)
     if 196 <= c < 207: return 1.0
     if 207 <= c < 222: return 1 - ss((c - 207) / 15)
@@ -187,8 +191,9 @@ def lean(c):
 
 
 def hop(c):
-    """up (+) or down (-) in px: a tiptoe hop at the shout; a dip under the landing hat."""
+    """up (+) or down (-) in px: a tiptoe hop at the shout; a dip under the landing hat; v05: a start at the eject."""
     c = wrap(c)
+    if 100 <= c < 108: return 7 * np.sin(np.pi * (c - 100) / 8)
     if 194 <= c < 206: return 12 * np.sin(np.pi * (c - 194) / 12)
     if T_HATLAND <= c < T_HATLAND + 12: u = c - T_HATLAND; return -9 * np.sin(np.pi * u / 6) * np.exp(-u / 4)
     return 0.0
@@ -271,3 +276,14 @@ if __name__ == "__main__":
         print("  " + line)
     print("lump %.1f (home %.1f)  door %.1f  power %.3f" % (lump(0), S_HOME, door(0), _P))
     sys.exit(1 if bad else 0)
+
+
+ZOOM_C = (700.0, 1580.0)   # v05: the push is about the title's height (the table under the letters barely moves)
+def zoom(c):
+    """v05: a slow push into the gulp - 1.0 to 1.04 over 165-196, held while the horn swallows the hat, back to 1.0 by
+    220, before the launch. Frame 0 is at 1.0 (the thumbnail)."""
+    c = wrap(c)
+    if 165 <= c < 196: return 1 + 0.04 * ss((c - 165) / 31)
+    if 196 <= c < 207: return 1.04
+    if 207 <= c < 220: return 1 + 0.04 * (1 - ss((c - 207) / 13))
+    return 1.0
