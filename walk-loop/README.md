@@ -4,17 +4,24 @@ A 7.5 s seamless loop (1080×1920, 30 fps, 225 frames, five bars of 3/4 at 120 B
 generated stills: a Renaissance man on a wooden treadmill in a Gothic niche, a brain on a brass tray on his head,
 a brass hip drum with ivory leg bars, a chain to the treadmill's sprocket.
 
-**The joke:** the machine walks him. Belt → chain → drum → legs; his face stays calm, the brain wobbles on its tray.
-In bar 4 the machine speeds up: two strides in one bar, a jog, and the brain is thrown up and lands with a squash.
+**The joke:** the machine walks him, and the brain is only a passenger. At 0.4 s it pops off its tray (100 px up and
+forward, its shadow left on the empty tray); with nobody at the controls the legs run off at 3x with longer strides
+and the knees up to the hip, face calm. Gas is the engine: puffs from under the tunic spin a propeller on the drum's
+axle. The brain drops back with a klonk at 1.5 s, the legs calm, the propeller runs down. From 5.5 s it fidgets on
+the tray, a last little puff twitches the propeller, and on frame 0 it goes again.
 
-**Status:** v02 polish test (arm swing, clearer foot contacts, crank). Not yet: the brain's jolt on the first jog
-step, the full render at 540, sound, title, maker's plate, finals. The measurements and decisions are in
-[`PLAN.md`](PLAN.md).
+**Status:** final, 7 Dec: `autopilot_cover.png` (frame 24). `src/sound.py` writes the mix; the 1080 cut and its x3
+are built from the frames and `build/autopilot.wav` (-14.3 LUFS, true peak -2.0 dBFS after AAC).
+Loop gate: L1, L3-L6 pass; L2 (figure size at the join, x1.06) fails, but 50 of 75 ordinary walking steps fail it the
+same way: on this film it measures the leg pose, not a jump.
 
 | time | |
 |---|---|
-| bars 1–3, 5 | one stride a bar: the belt carries the planted foot back, the bars swing the other forward; the arms swing against the legs; the crank pin turns once |
-| 4.4–5.9 s (bar 4) | the machine speeds up (8-frame ramps): two strides in the bar, a higher swing, the brain thrown up to 56 px |
+| 0-0.4 s | bass and kick hit on frame 0; the brain squats (8) and pops (12-20), the music box stops dead |
+| 0.5-1.5 s | puffs start the propeller; the legs run at 3x, stride +15 % (the leg is 420 px: more straightens it), motion blur from 7 sub-frames; the box plays a broken double-speed scramble |
+| 1.5-2 s | the brain lands (46) with a klonk, two bounces; the tune is back on its own clock |
+| 2-5.5 s | the walk; bass, then a kick in bar 4 |
+| 5.5-7.5 s | the brain fidgets twice (176, 198), a last puff (214); bass eighths climb D-E-F#, hats, a snare roll into the join |
 
 ## How it is built
 

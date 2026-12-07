@@ -25,7 +25,9 @@ def cut(pts):
     m=poly(pts)&((diff>38)|skin)
     m=cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((9,9),np.uint8))
     m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3),np.uint8))
-    n,lab,st,_=cv2.connectedComponentsWithStats(m); k=1+np.argmax(st[1:,4]); return (lab==k)&poly(pts)
+    n,lab,st,_=cv2.connectedComponentsWithStats(m); k=1+np.argmax(st[1:,4]); m=((lab==k)&poly(pts)).astype(np.uint8)
+    cnt,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); f=np.zeros_like(m); cv2.drawContours(f,cnt,-1,1,-1)
+    return (f>0)&poly(pts)                                           # solid: a hand is not see-through
 HN=cut(NEARP); HF=cut(FARP)
 # the far hand's edge hidden by the near hand: mirror its own texture leftwards across its visible edge, a shade darker
 FSRC=B.copy(); HF2=HF.copy(); RAMP=np.zeros((H,W),np.float32)

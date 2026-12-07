@@ -8,9 +8,11 @@ H,W=1920,1080; yy,xx=np.mgrid[:H,:W].astype(np.float32); B=S0
 below=np.zeros((H,W),bool); below[199:,372:598]=True; below[:, :372]=False
 reg=np.zeros((H,W),np.float32); reg[104:206,380:592]=1; reg=cv2.GaussianBlur(reg,(0,0),9)
 src=cv2.warpAffine(B,np.float32([[1,0,-248],[0,1,-142]]),(W,H),borderMode=cv2.BORDER_REFLECT)        # plain wall right of the face, x 620-848, y 240-354
-ring=((cv2.dilate((reg>0.05).astype(np.uint8),np.ones((31,31),np.uint8))>0)&(reg<0.05)).astype(np.float32)
+ring=((cv2.dilate((reg>0.05).astype(np.uint8),np.ones((61,61),np.uint8))>0)&(reg<0.05)&(B.mean(2)<70)).astype(np.float32)   # bare wall only: the arch's carving is not the wall's tone
 lowB=cv2.GaussianBlur(B*ring[...,None],(0,0),45)/(cv2.GaussianBlur(ring,(0,0),45)[...,None]+1e-4)
 lowS=cv2.GaussianBlur(src*ring[...,None],(0,0),45)/(cv2.GaussianBlur(ring,(0,0),45)[...,None]+1e-4)
+_ws=(src.mean(2)<70).astype(np.float32)
+lowS=cv2.GaussianBlur(src*(ring*_ws)[...,None],(0,0),45)/(cv2.GaussianBlur(ring*_ws,(0,0),45)[...,None]+1e-4)
 clean=B*(1-reg[...,None])+src*(lowB+2)/(lowS+2)*reg[...,None]
 clean[below]=B[below]
 # the empty bowl seen just over its front rim: the back rim's lip catches the light, the inside darkens toward us
@@ -24,11 +26,11 @@ bowl=bowl*(1+0.06*grain)[...,None]
 clean=clean*(1-inside[...,None])+bowl*inside[...,None]
 trace=((B.mean(2)>55)&(yy<92)&(xx>440)&(xx<560)).astype(np.float32); trace=cv2.GaussianBlur(trace,(0,0),1.0)
 ma=cv2.GaussianBlur(m,(0,0),0.9); SC=0.86; BX,BY=500,203
-def put(base,lift,squash=0.0,tilt=0.0):
+def put(base,lift,squash=0.0,tilt=0.0,dx=0.0):
     """base: the frame with the plate's brain area already cleaned (use CLEAN there); lift px up; squash >0 flattens"""
     sx=SC*(1+0.6*squash); sy=SC*(1-squash)
     M=cv2.getRotationMatrix2D((BX,BY),tilt,1.0); M=np.float32([[sx*M[0,0],sx*M[0,1],0],[sy*M[1,0],sy*M[1,1],0]])
-    M[0,2]=485-(M[0,0]*BX+M[0,1]*BY); M[1,2]=(222-lift)-(M[1,0]*BX+M[1,1]*BY)
-    br=cv2.warpAffine(E,M,(W,H),flags=cv2.INTER_LINEAR); a=cv2.warpAffine(ma,M,(W,H))*(~below)*(1-trace)
-    sh=cv2.GaussianBlur(inside*np.exp(-((xx-485)/80)**2),(0,0),4)*float(np.clip(1-lift/80,0.3,1))
+    M[0,2]=485+dx-(M[0,0]*BX+M[0,1]*BY); M[1,2]=(222-lift)-(M[1,0]*BX+M[1,1]*BY)
+    br=cv2.warpAffine(E,M,(W,H),flags=cv2.INTER_LINEAR); a=cv2.warpAffine(ma,M,(W,H))*(~below)          # the brain flies in front of the arch
+    sh=cv2.GaussianBlur(inside*np.exp(-((xx-485)/80)**2),(0,0),4)*float(np.clip(1-lift/80,0.55,1))   # its shadow stays on the empty tray
     o=base*(1-0.45*sh[...,None]); return o*(1-a[...,None])+br*a[...,None]
