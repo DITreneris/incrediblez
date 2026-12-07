@@ -212,3 +212,13 @@ the reader's 50: a child beside the armchair. Pick (grill): grow with depth. 0.6
 head about the reader's), his feet from the door's sill (511) to the rug (540); the rug spot moved left of the
 armchair (RUG_X 470 -> 410) so his head is beside the reader's, not over it. Board: `board/parlour_v05.jpg`.
 Gate on `cold_call_v05_1080.mp4`: PASS without `--subject`, `--validate` 5/5.
+
+## v06 (7 Dec): final polish (grill)
+
+| Decision | Pick | What it changed |
+|---|---|---|
+| Zoom | push into the gulp | 1.0 to 1.04 over 165-196 (the dead stretch: motion 0.29 before), held through the swallow, back to 1.0 by 220; about (700, 1580), the title's height: at 1.04 the left edge shows from x 27 (the window salesman starts at 30), the table under the letters moves 1-4 px; the title is drawn after the zoom, static. Frame 0 at 1.0. No zoom-out: the painting fills the width. |
+| Top-hat 0-152 | he eavesdrops | leans halfway in during the pitch (36-100), nodding on every beat; at the eject (100) a start (7 px hop) and back upright by 104. |
+| The hat into the bell | fix | drawn after him (behind him it looked bitten), the rim taking it only as it goes in. |
+
+Board `board/v06_board.jpg`. Gate on `cold_call_v06_1080.mp4`: PASS (without `--subject`), `--validate` 5/5.
