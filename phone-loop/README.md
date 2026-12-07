@@ -198,3 +198,9 @@ figure now comes whole from that plate, so no outline of him is left in the bras
 
 Gate on `cold_call_v04_1080.mp4`: PASS without `--subject` (L1 0.89 against worst 1.06), as v02 and v03 (with
 `--subject` on the window L2 reads x1.30, the 20 px salesman in glass, see v02). Cover `cold_call_cover.png`: frame 0.
+
+Cover (7 Dec, designed, `src/cover.py`): frame 0 was a poor cover: its painting's own dark bands (y 0-191 and
+1688-1920, 20 % of the height) read as empty, the brain cut flat by the top edge, the title small and below the
+Instagram crop. Now the edges are a thin gilt fillet with deep dark outside (the cut becomes a framed picture,
+nothing invented), the two small men lifted a little, COLD CALL at 124 px on the table front (letters y 1531-1622,
+inside both grid crops), the maker's plate centred under it. Grid check: `board/cover_grid_check.jpg`.
