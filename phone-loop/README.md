@@ -178,3 +178,15 @@ colour left of the hole to the colour right of it, with fine grain.
 Gate on `cold_call_v03_1080.mp4`: PASS without `--subject` (L1 0.87 against worst 1.03), `--validate` 5/5;
 -13.7 LUFS, -4.8 dBFS. Frames pulled from the file match their PNGs in the changed areas. Near-still 126 of 225.
 Boards: `strip_eyes_v3.jpg`, `strip_hat_v3.jpg`.
+
+## v04 (7 Dec): his own face without the hat
+
+The bareheaded top-hat (0-155 and 205-225, about 70 % of the loop) was Gemini bare_2: another man (no moustache), half as
+sharp (face 265-276 against the painting's 565-646), his forehead and nose cut by the horn's dark shadow where the brim
+had been. Now he is the painting's own figure with only the hat taken off: Gemini nohat_2 (an edit of a 3.75x crop,
+`src/nohat.py`; 508 SIFT inliers), of which only the hat zone is used, toned to its ring (gain 1.01/1.01/0.96); his
+hair cut from it by grabCut; where the hat was and he is not, the edit's own brass, swelling with the horn. Picked of
+three for its hair, closest to the painting's own softness. Board: `board/v04_head.jpg`.
+
+Still open: in the gulp (192-210) the horn's swell carries the patch filled in behind him, so a flat man-shaped ghost
+shows in the brass beside him (as in v03). Needs a clean plate of the horn without him (asked for, 7 Dec).

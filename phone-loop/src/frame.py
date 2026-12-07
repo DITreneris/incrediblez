@@ -43,7 +43,7 @@ def frame(c):
     if T.hat_on(c) and sw==0:                                       # hat on: the painting itself, sheared and dipped
         img=Q.lean(img,src,lp,hp)
     elif sw>0 and cw<T.T_SWAP:                                      # the hat tips toward the horn, his head still
-        img=R.tophat_tipped(img,src,lp,hp,sw)
+        img=R.tophat_tipped(img,src,lp,hp,sw,g)
         w=np.clip((1470-R.HAT_C[1])/330.0,0,1)**1.15
         hx,hy=R.HAT_C[0]-lp*w,R.HAT_C[1]-hp
         a=np.radians(26*sw)                                             # about the front of the brim: the back lifts
@@ -57,7 +57,7 @@ def frame(c):
             x=hx+(560-hx)*v; y=hy+(1150-hy)*v
             lay,a=L.paste(np.zeros_like(img),R.HSPR*(1-0.6*v),R.HA,x,y,1-0.55*v,24+70*v)
             a=a*R.mouth(g); img=img*(1-a[...,None])+lay*a[...,None]
-        img=R.figure(img,lp,hp,None)
+        img=R.figure(img,lp,hp,None,g)
     fly=T.hat_fly(c)
     if fly[3]: img,_=L.paste(img,R.HSPR,R.HA,fly[0],fly[1],1.0,fly[2])
     # the handset jumps (the earpiece is cut with its cradle arm later; a lift of the whole receiver for now)
