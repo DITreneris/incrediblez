@@ -50,7 +50,8 @@ def eyes(img,dx,dy):
 PIVOT=np.array([458.,1148.])
 HORNFULL=None
 def no_man(img):
-    m=cv2.GaussianBlur(cv2.dilate(MAN,np.ones((5,5),np.uint8)).astype(np.float32),(0,0),1.5)[...,None]
+    d=13 if os.path.exists('build/empty_reg_1.npy') else 5        # v04: with a real empty horn, take his soft edge too (it swelled out as an outline)
+    m=cv2.GaussianBlur(cv2.dilate(MAN,np.ones((d,d),np.uint8)).astype(np.float32),(0,0),1.5)[...,None]
     return img*(1-m)+_behind(img)*m
 def horn(img,k):
     """the horn swells about its throat; top-hat stays in front (drawn by lean())."""
@@ -59,7 +60,13 @@ def horn(img,k):
     global HORNFULL
     if HORNFULL is None:
         pm=np.zeros((H,W),np.uint8); cv2.fillPoly(pm,[np.array(HORN_POLY,np.int32)],1)
-        HORNFULL=cv2.GaussianBlur(np.maximum(HORN,pm&MAN).astype(np.float32),(0,0),0.8)
+        dm=cv2.dilate(MAN,np.ones((17,17),np.uint8)); full=np.maximum(HORN,pm&dm)
+        if os.path.exists('build/empty_reg_1.npy'):              # v04: behind him, wherever the empty horn shows brass, it swells with the horn
+            E=np.load('build/empty_reg_1.npy'); hsv=cv2.cvtColor(np.clip(E,0,255).astype(np.uint8),cv2.COLOR_RGB2HSV)
+            brass=((hsv[...,2]>120)&(hsv[...,0]>=10)&(hsv[...,0]<=30)).astype(np.uint8)
+            brass=cv2.morphologyEx(brass,cv2.MORPH_CLOSE,np.ones((7,7),np.uint8))
+            full=np.maximum(full,dm&brass)
+        HORNFULL=cv2.GaussianBlur(full.astype(np.float32),(0,0),0.8)
     s=cv2.warpAffine(img,M,(W,H)); a=cv2.warpAffine(HORNFULL,M,(W,H))
     # a brighter swell: the brass stretches and catches more light
     s=s*(1+0.6*(k-1))
@@ -83,6 +90,9 @@ def _behind(img):
     colour at its right edge (a few rows averaged), softened up and down, with fine grain. No borrowed
     texture: borrowed rows brought the stairs' edges and the cravat's folds into the horn."""
     global _BEH
+    if _BEH is None and os.path.exists('build/empty_reg_1.npy'):  # v04: the painted horn and steps without him (Gemini empty_1, src/empty.py)
+        m=cv2.GaussianBlur(cv2.dilate(MAN,np.ones((15,15),np.uint8)).astype(np.float32),(0,0),3.0)[...,None]
+        _BEH=P*(1-m)+np.load('build/empty_reg_1.npy')*m
     if _BEH is None:
         m=cv2.dilate(MAN,np.ones((9,9),np.uint8)).astype(bool)
         src=cv2.GaussianBlur(P,(0,0),2.0); out=P.copy()

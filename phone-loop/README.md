@@ -190,3 +190,11 @@ three for its hair, closest to the painting's own softness. Board: `board/v04_he
 
 Still open: in the gulp (192-210) the horn's swell carries the patch filled in behind him, so a flat man-shaped ghost
 shows in the brass beside him (as in v03). Needs a clean plate of the horn without him (asked for, 7 Dec).
+
+The plate behind him (7 Dec): Gemini empty_1, an edit of a 2x crop with him removed (644 SIFT inliers; ring diff 3.2
+after tone), used inside his outline (dilated 15). It replaces the row-gradient fill, which the horn's swell carried
+out from under him as a flat man-shaped ghost in the brass (192-210, v03 too). The swollen horn behind the bareheaded
+figure now comes whole from that plate, so no outline of him is left in the brass. Board: `board/strip_v04.jpg`.
+
+Gate on `cold_call_v04_1080.mp4`: PASS without `--subject` (L1 0.89 against worst 1.06), as v02 and v03 (with
+`--subject` on the window L2 reads x1.30, the 20 px salesman in glass, see v02). Cover `cold_call_cover.png`: frame 0.

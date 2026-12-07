@@ -46,8 +46,13 @@ HAT_ON=np.array([HEAD_TOP[0]-1,HEAD_TOP[1]+(HAT_C[1]-HB[1])-8]); HAT_TILT=-6.0
 def figure(img,lean_px,hop_px,hat,g=1.0):
     """top-hat: the bareheaded figure (always), sheared about his feet; hat (x,y,ang) drawn on top if given.
     g: the horn's swell, so the patch of horn where the hat was swells with it."""
-    clean=Q.no_man(img)
-    if NH_BG is not None:                                           # where the hat was: the edit's horn, not the plate's smear
+    if abs(g-1)>1e-4 and NH_BG is not None:                          # the plate behind him, swollen with the horn like the rest of the brass
+        beh=Q.horn(Q._behind(img),g); m=cv2.GaussianBlur(cv2.dilate(Q.MAN,np.ones((13,13),np.uint8)).astype(np.float32),(0,0),1.5)
+        M=np.float32([[g,0,Q.PIVOT[0]*(1-g)],[0,g,Q.PIVOT[1]*(1-g)]])
+        A=np.maximum(m,cv2.warpAffine(Q.HORNFULL,M,(W,H)))[...,None]  # the whole swollen horn from the clean plate: no outline of him left in the brass
+        clean=img*(1-A)+beh*A
+    else: clean=Q.no_man(img)
+    if NH_BG is not None and not os.path.exists('build/empty_reg_1.npy'):   # where the hat was: the edit's horn (not needed with the empty-horn plate)
         M=np.float32([[g,0,Q.PIVOT[0]*(1-g)],[0,g,Q.PIVOT[1]*(1-g)]])
         bgm=cv2.GaussianBlur(cv2.warpAffine(NH_BG,M,(W,H)),(0,0),2.0)[...,None]
         clean=clean*(1-bgm)+cv2.warpAffine(BARE,M,(W,H),borderMode=cv2.BORDER_REFLECT)*bgm
