@@ -70,9 +70,13 @@ def lever(o, T):
 _HUB = cv2.GaussianBlur((np.hypot(xx - C[0], yy - C[1]) <= 15).astype(np.float32), (0, 0), 0.8)[..., None]
 _POST = cv2.GaussianBlur(((np.hypot(xx - C[0], yy - C[1]) <= 34) | ((np.abs(xx - 643) <= 13) & (yy > C[1]))).astype(np.float32), (0, 0), 0.8)[..., None]
 def post(o): return o * (1 - _POST) + BASE * _POST                # the hub and the stand, in front of the gear
-def arm(o, turn, L=75.0, S=S0):
+LEVER = 105.0                                                     # picked 8 Dec over 75: the bigger sweep shows he is being dragged
+_ELBOW = _D[int(E0[1]) - 4:int(E0[1]) + 5, int(E0[0]) - 4:int(E0[0]) + 5].reshape(-1, 3).mean(0)
+def arm(o, turn, L=LEVER, S=S0):
     T = handle(turn, L); E = ik(T, S)
     o = lever(o, T); o = o * (1 - _HUB) + BASE * _HUB              # the axle's cap over the lever's root
+    j = cv2.GaussianBlur((np.hypot(xx - E[0], yy - E[1]) <= 12.5).astype(np.float32), (0, 0), 1.0)[..., None]
+    o = o * (1 - j) + _ELBOW * j                                   # the joint: skin under the two pieces, so a bent elbow opens on skin, not on the wall
     Mu = _rot(S0, _ang(E - S) - _ang(E0 - S0), S); Mf = _rot(E0, _ang(T - E) - _ang(F0 - E0), E)
     for M, m in ((Mu, UP), (Mf, FO)):
         a = _warp(m, M)[..., None]; o = o * (1 - a) + _warp(_D, M) * a
