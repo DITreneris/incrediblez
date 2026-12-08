@@ -24,6 +24,7 @@ Most frames are drawn from code and most sounds are synthesized. Posted cuts sta
 | [`alarm-loop/`](alarm-loop/) | **Hold the Fort** | 7.5 s | Source |
 | [`tiger-dragon-loop/`](tiger-dragon-loop/) | **Tiger & Dragon** | 6 s | Source |
 | [`walk-loop/`](walk-loop/) | **Autopilot** | 7.5 s | WIP (v02 test) |
+| [`rat-race/`](rat-race/) | **Rat Race** | 7.5 s | WIP (stills) |
 | [`smoking-loop/`](smoking-loop/) | **Last One.** | 7.5 s | Source |
 | [`overclock-loop/`](overclock-loop/) | **Coffee Fix.** | 7.5 s | Source |
 | [`cooling-loop/`](cooling-loop/) | **No Sweat.** | 7.5 s | Source |
