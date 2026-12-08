@@ -42,7 +42,7 @@ fits a crank on the stand. So: **one picture with local edits**, and every motio
 
 - `sources/` (local, not in git): `master.jpg` (the picked still), `nobelt.jpg` (belt removed), `plate.jpg` (wheel
   empty), `smile.jpg` and `devil_panic.jpg` (one face changed each), `runner_cycle.png` (the run sheet),
-  `runner_model.jpg`, `devil_model.jpg` (references). Measured against `nobelt`: outside the edited zone each edit
+  `runner_model.jpg`, `devil_model.jpg` (references), `noarm.jpg`, `arm_down.jpg`. Measured against `nobelt`: outside the edited zone each edit
   differs by JPEG noise only (1.8-2.8).
 - `src/prep.py`: the stills to 1080×1920.
 - `src/timeline.py`: the clock, no pictures, checked in CI. One axle carries crank, gear and belt pulley: 12 turns a
@@ -53,12 +53,17 @@ fits a crank on the stand. So: **one picture with local edits**, and every motio
 - `src/runner.py`: four poses of the stride keyed from the sheet, at the master's size (398 px), behind the gear.
   The sheet's second row repeats the first, so the other half of the stride is not there: the legs are to be rigged
   as in AUTOPILOT (`walk-loop/src/rig.py`).
+- `src/arm.py`: the devil's right arm. Two more edits (8 Dec): `noarm.jpg` (arm, lever and handle out) and
+  `arm_down.jpg` (fist low, arm nearly straight). The master's arm is 175 px and the shoulder 268 px from the axle,
+  so it cannot follow a crank; the 380 px arm of `arm_down` can, with a lever up to 112 px. Upper arm and forearm
+  are cut at the elbow and posed by two-bone IK; the lever is drawn. Both edits are soft (5.4 against 35): used
+  only inside their zones, sharpened.
 - `src/look.py`: the title and the maker's plate (shelf front, under the devil), one layer for every frame.
 
 ## Next
 
-1. The devil's right arm: upper arm, forearm and fist cut from the master, two-bone IK on the handle's circle; what
-   it uncovers rebuilt (his chest from `devil_model.jpg`'s light, the wall along its grain).
+1. The arm's faults: a pale notch at the bent elbow, the forearm thinner than the upper arm, the lever's length
+   (75 or 105 px) to be picked; then the body's shake.
 2. The runner's legs: thigh, shin and foot from the four poses, the planted foot riding the slats (no slip), the far
    leg half a cycle on.
 3. The belt (behind the wheel) and the skull's gears.
