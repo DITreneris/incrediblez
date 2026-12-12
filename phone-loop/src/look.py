@@ -155,7 +155,7 @@ TA,TC,TU,TD,TBOX=title_layer(92)
 PBOX=(680,1551,848,1576)            # the maker's plate on the steps' bottom box
 rng=np.random.default_rng(7); GR=cv2.GaussianBlur(rng.normal(0,1,(H,W)).astype(np.float32)*0,(0,0),0.7)
 def finish(img):
-    img=PT.maker_plate(img,box=PBOX,text="PROMPTANATOMY.APP")
+    img=PT.maker_plate(img,box=PBOX,text="PROMPTANATOMY.APP",fit=True)
     o=img*(1-TD)
     for m,cc in TU: o=o*(1-m[...,None])+cc*m[...,None]
     o=o*(1-TA)+TC*TA
