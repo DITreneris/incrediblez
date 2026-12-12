@@ -1,4 +1,4 @@
-# taste loop (working title)
+# SWEET TOOTH
 
 16 generated frames `taste_01..16` (1080x1920): a crowned brain on a velvet cushion, a crown on a telescoping rod
 under a brass arm, a silver spoon with a sugar crystal on a wall pivot, a tongue on an engraved silver plate,
