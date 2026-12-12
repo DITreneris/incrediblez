@@ -1,11 +1,13 @@
 # Rules: seamless loops
 
-This copy travels with Incrediblez ([DITreneris/incrediblez](https://github.com/DITreneris/incrediblez)). Cross-series lessons stay in [DITreneris/animator](https://github.com/DITreneris/animator) `docs/lessons.md`. Paths below are from this repository's root.
+This copy travels with Incrediblez ([DITreneris/incrediblez](https://github.com/DITreneris/incrediblez)). Cross-series lessons stay in [DITreneris/animator](https://github.com/DITreneris/animator) `docs/lessons.md`.
 
-What this repo has actually solved about loops, gathered from the films that did it: *Every Night at
+Paths that start with a film folder (`heart-loop/…`, `tools/loop_gate.py`, …) are from **this** repository's root. Paths into animator (`every-night-at-midnight/…`, `uptimez/…`, `hoodyz/…`, `src/bridge.py` there) are **not** vendored here — follow the GitHub links.
+
+What this series has actually solved about loops, gathered from the films that did it: *Every Night at
 Midnight* (a one-set 7.5 s loop from generated frames), *The Offer* (a match-cut loop), *Daddy's Home*
 (a loop of actions), *Office Noir 2* (a loop through the opening's actor), the Hoodyz shorts (loop
-sound, frame 0) and the loop gates in `uptimez/src/of_cut.py` and `tools/stage5_pack.py`.
+sound, frame 0) and the loop gates in [animator `uptimez/src/of_cut.py`](https://github.com/DITreneris/animator/blob/main/uptimez/src/of_cut.py) and [animator `tools/stage5_pack.py`](https://github.com/DITreneris/animator/blob/main/tools/stage5_pack.py). The picture gate that ships with this repo is [`tools/loop_gate.py`](../tools/loop_gate.py).
 
 ## Read this
 
@@ -48,7 +50,7 @@ a stretch, write down what it does for the story, not only what is wrong with it
 
 - **Measure the subject, not the frame.** A whole-frame difference of 3.7 passed while the dancer grew
   and shrank. Measure what the eye follows — height, width, the planted point — and look at the seam
-  close-up at phone size before rendering anything (`every-night-at-midnight/src/meas.py`,
+  close-up at phone size before rendering anything ([animator `every-night-at-midnight/src/meas.py`](https://github.com/DITreneris/animator/blob/main/every-night-at-midnight/src/meas.py),
   gate L2 with `--subject`).
 - **Normalise a drawn figure by two measures.** Height alone left the return frames bigger, because
   they are drawn with a wider tutu. Use the geometric mean of two ratios (height × width), smoothed
@@ -72,7 +74,7 @@ a stretch, write down what it does for the story, not only what is wrong with it
 - **One layer, one look.** Two kinds of smoke (patchy, then solid) read as a jump even with the dancer
   still. Cut one shape out once and grow it.
 - **Optical-flow morphs work for the same pose in two styles, not across a move.** Reject a morph that
-  shows two of anything (`src/bridge.py`).
+  shows two of anything ([animator `every-night-at-midnight/src/bridge.py`](https://github.com/DITreneris/animator/blob/main/every-night-at-midnight/src/bridge.py); this repo's gate uses the same 266×266 mean-|diff| idea in `tools/loop_gate.py`).
 - **New frames need new time.** Five frames added to a stretch without lengthening it gave each 0.07 s
   and read as "everything gets eaten". Lengthen the loop instead (four bars → five).
 - **A loop value must not sit at a threshold.** A door drawing its panels below 0.5 open came out at
@@ -84,9 +86,9 @@ a stretch, write down what it does for the story, not only what is wrong with it
 ## 2. The seam in the sound
 
 - **The sound must loop too.** Render the music over three cycles and keep the middle one, so reverb
-  tails cross the seam (`src/music.py`: `buf` is 3 × L, the mix is `[L:2L]`, and it prints the sample
+  tails cross the seam (film `music.py` / `sound.py`: `buf` is 3 × L, the mix is `[L:2L]`, and it prints the sample
   step at the wrap). For cue-based mixes, make `add()` wrap modulo the buffer length
-  (`hoodyz/every-failure/audio.py`).
+  ([animator `hoodyz/every-failure/audio.py`](https://github.com/DITreneris/animator/blob/main/hoodyz/every-failure/audio.py)).
 - **Put the accents on bars and move the picture to them.** Build the loop out of whole bars
   (7.5 s = five bars of 3/4 at 120 BPM) and cut where the next pass would start. A riff that fills
   whole bars has no musical join.
@@ -102,8 +104,8 @@ Run every repeating element off the frame clock, with a period that divides the 
   passes; the dust motes' phases run on `p = c / 225`.
 - Breath must fit a whole number of times into the film; no blinks in the first or last half second.
 - A walk cycle runs at the film's own frame rate, with the planted foot fixed.
-- **Watch this when the length changes.** `every-night-at-midnight/README.md` still says the dust
-  repeats "every 6 s" from the six-second version; the code is now 225 frames. When the loop grows,
+- **Watch this when the length changes.** The *Every Night at Midnight* README once said the dust
+  repeats "every 6 s" from the six-second version while the code was already 225 frames. When the loop grows,
   re-check every `%` in the render and the README line that quotes it.
 
 ## 4. Frame 0
@@ -113,7 +115,7 @@ Run every repeating element off the frame clock, with a period that divides the 
 - **Frame 0 is drawn by the same code as frame 1.** A loop's last frame built from an older master gave
   Mom her old hat back. Draw it through the same hooks and diff the two.
 - **The first joke lands by 0:01, physically.** *Every Night at Midnight* posts the loop started one bar
-  in (`src/social_cut.py`), so the devil's shadow is already rising at frame 0, the mouth opens at
+  in ([animator `every-night-at-midnight/src/social_cut.py`](https://github.com/DITreneris/animator/blob/main/every-night-at-midnight/src/social_cut.py)), so the devil's shadow is already rising at frame 0, the mouth opens at
   1.0 s and the teeth close at 3.0 s — inside the three seconds the platforms measure. Rotate picture
   and music by the *same* bar, so the seam does not move and the music still starts on a downbeat.
 - **The loop can hold the cause.** The film ends on a slam, so frame 0 is its effect; the raven sits on
@@ -134,7 +136,7 @@ Run every repeating element off the frame clock, with a period that divides the 
 - **Export two cuts.** TikTok, Reels and Shorts loop the file themselves: post the single pass. For
   anywhere that does not loop, ship `_x3` (`-stream_loop 2` with the ×3 WAV).
 - **No closing card, no bumper.** A static outro or a hard cut into a low-motion card in the last 2 s
-  cost −29 % to −38 % of the retention tail (`tools/stage5_pack.py`, gate S5-1).
+  cost −29 % to −38 % of the retention tail ([animator `tools/stage5_pack.py`](https://github.com/DITreneris/animator/blob/main/tools/stage5_pack.py) gate S5-1).
 - **Check the delivered file, not the frames you meant to put in it.** Two rough cuts passed every gate
   while showing an older picture, because the cut read a stale copy of the frames. Pull frames of the
   changed shots out of the encoded file.
@@ -143,10 +145,12 @@ Run every repeating element off the frame clock, with a period that divides the 
 
 A rule is a gate, and a gate that cannot fail is not a check.
 
-- `tools/loop_gate.py` runs §1–§5 on a finished file: L1 seam step (the metric from `src/bridge.py`),
-  L2 the subject at the join, L3 frame 0, L4 the tail, L5 the sound wrap and whole bars, L6 the file.
+- `tools/loop_gate.py` runs §1–§5 on a finished file: L1 seam step (266×266 mean |diff|, same idea as animator `bridge.dist`),
+  L2 the subject at the join (**hard fail only with `--subject`**; seamless one-set films must pass it),
+  L3 frame 0, L4 the tail, L5 the sound wrap and whole bars, L6 the file (frame count, BT.709 tags, peak, LUFS — size/fps are reported, not failed).
+  Clock helpers `tools/seam.py` and `tools/phone_travel.py` check frame functions before a picture exists; CI runs those, not the picture gate.
 - `--validate` rebuilds the film with five planted faults (a frozen card, a flash at frame 0, a jump at
-  the seam, a fade into the seam, untagged colour) and fails if any walks through.
+  the seam, a fade into the seam, untagged colour) and fails if any walks through **or if a plant cannot be built (SKIPPED counts as fail)**.
 - **The gate was wrong twice on its third film, and both were its own excuses.** It measured the
   audio join at the end of AAC's padding (448 silent samples on a 7.5 s loop) and reported a click
   that was not there; it now measures where the film ends. And its planted freeze-frame walked
@@ -431,5 +435,5 @@ manufacturer of every machine in the series**, so the name is part of the appara
 [`lessons.md`](https://github.com/DITreneris/animator/blob/main/docs/lessons.md) §252 (*Every Night at Midnight*), §240 (*Office Noir 2*, the raven),
 §244 and the v54–v58 entries (*The Offer*, the match cut), lessons 74, 113, 143, 183 and 195
 (Hoodyz and *Daddy's Home*), §274 (the tiger-dragon emblem), §275 (*The Heart That Operates
-Itself*), §276 (*SELF-MADE MAN*), §277 (*blackout*), §278 (*ECHO CHAMBER*), §279 (*FULL DISCLOSURE*), §280 (*ECHO CHAMBER* at 60 fps), §281 (*FULL DISCLOSURE* final polish), §282 (*SWEET TOOTH*), lesson 271 (*Secret Santa* v6), the "Openings and loops" section at the top, and the gates in `uptimez/src/of_cut.py`
-and `tools/stage5_pack.py`.
+Itself*), §276 (*SELF-MADE MAN*), §277 (*blackout*), §278 (*ECHO CHAMBER*), §279 (*FULL DISCLOSURE*), §280 (*ECHO CHAMBER* at 60 fps), §281 (*FULL DISCLOSURE* final polish), §282 (*SWEET TOOTH*), lesson 271 (*Secret Santa* v6), the "Openings and loops" section at the top, and the gates in [animator `uptimez/src/of_cut.py`](https://github.com/DITreneris/animator/blob/main/uptimez/src/of_cut.py)
+and [animator `tools/stage5_pack.py`](https://github.com/DITreneris/animator/blob/main/tools/stage5_pack.py).
