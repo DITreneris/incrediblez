@@ -1,6 +1,6 @@
 #!/bin/bash
-# ECHO CHAMBER encode.  bash src2/encode.sh FRAMES FPS NAME   e.g. build/out60 60 echo_chamber_60fps_v04  |  build/out04 30 echo_chamber_v04
-#   60 fps frames: python3 src2/stage_b.py build/out60 --from A --to B --half   (three workers: 0-150, 150-300, 300-450)
+# ECHO CHAMBER encode.  bash src/encode.sh FRAMES FPS NAME   e.g. build/out60 60 echo_chamber_60fps_v04  |  build/out04 30 echo_chamber_v04
+#   60 fps frames: python3 src/stage_b.py build/out60 --from A --to B --half   (three workers: 0-150, 150-300, 300-450)
 set -e; D=$1; R=$2; N=$3; S=build/snd
 V="-c:v libx264 -profile:v high -preset slow -crf 16 -maxrate 24M -bufsize 48M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv"
 F="noise=alls=4:allf=t,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
