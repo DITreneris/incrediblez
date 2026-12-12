@@ -1,4 +1,4 @@
-# Ear loop (working title: ECHO CHAMBER)
+# ECHO CHAMBER
 
 An ear, a linkage of ivory ossicles, a brain on a balance pan, a rope over a pulley to a lever, a bronze
 bell, in a gothic oak niche. 7.5 s seamless loop, 9:16, 1080×1920, 30 fps.
