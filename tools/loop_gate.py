@@ -10,20 +10,20 @@ fails on a planted fault, and `--validate` proves it on the film you point it at
 
 Checks
   L1 seam step      dist(last, frame 0) against the worst step inside the film.
-                    The metric is every-night-at-midnight/src/bridge.py:dist (266x266, mean |diff|),
-                    so the numbers are comparable with that build's own print-out.
+                    The metric is 266x266 mean |diff| (same idea as animator's bridge.dist).
   L2 subject        inside --subject (or the auto box of everything that moves): the moving
-                    figure's height, width and centroid at the seam. Whole-frame difference
-                    hides what the eye follows (lessons.md S252).
+                    figure's height, width and centroid at the seam. Hard fail only with
+                    --subject (seamless one-set films must pass it). Missing figure with
+                    --subject fails closed. Whole-frame difference hides what the eye follows.
   L3 frame 0        not a flash, not blank: frame 0 is the thumbnail (lessons.md, First Search v38).
   L4 tail           the last second still moves, or is frame 0's own hold. Catches an appended
-                    card or bumper (tools/stage5_pack.py gate S5-1).
+                    card or bumper.
   L5 sound          sample continuity at the wrap, the last 0.3 s not faded (against the film, and against
                     both the second before it and the start)
                     (lessons.md 113), and the length a whole number of bars when --bpm is given.
-  L6 file           size, fps, exact frame count, BT.709 tags, true peak <= -1 dBTP,
-                    loudness about -14 to -16 LUFS (the gate allows -16.5 to -13.5).
-                    Audit the file, not only the picture (S252).
+  L6 file           reports size and fps; fails on exact frame count, BT.709 tags,
+                    true peak <= -1 dBTP, and loudness about -14 to -16 LUFS
+                    (allowed -16.5 to -13.5). Audit the file, not only the picture.
 
 Exit 0 if every gate passes, 1 otherwise.
 """
@@ -111,7 +111,7 @@ def loudness(path: str):
 # ---------------------------------------------------------------------- metrics
 
 def dist(a, b) -> float:
-    """every-night-at-midnight/src/bridge.py:dist, on frames already at 266x266."""
+    """Seam metric on frames already at 266x266 (mean absolute difference)."""
     return float(np.abs(a - b).mean())
 
 
@@ -187,15 +187,19 @@ def run(path: str, bpm=None, beats=3, bars=None, box=None, quiet=False) -> dict:
     plate = np.median(np.stack(fs[:: max(1, n // 13)]), 0)
     a, b = figure(fs[0], plate, bx), figure(fs[-1], plate, bx)
     res["L2_subject"] = dict(box=bx, frame0=a, last=b)
-    if a and b:
+    # Only a box you gave can fail size/jump: on a film with cuts the auto box is the whole
+    # frame and "the figure" is a different thing in every shot. Pass --subject for a one-set
+    # seamless loop. With --subject, a missing figure fails closed (no silent pass).
+    hard = box is not None
+    res["L2_subject"]["mode"] = "gate (--subject given)" if hard else "advisory (auto box)"
+    if hard and (a is None or b is None):
+        fails.append("L2 subject: no moving figure found in --subject at %s"
+                     % ("frame 0" if a is None else "the last frame"))
+    elif a and b:
         rh, rw = b["h"] / max(a["h"], 1), b["w"] / max(a["w"], 1)
         shift = float(np.hypot(b["cx"] - a["cx"], b["cy"] - a["cy"]))
         res["L2_subject"].update(h_ratio=round(rh, 3), w_ratio=round(rw, 3),
                                  centroid_px=round(shift, 1))
-        # Only a box you gave can fail: on a film with cuts the auto box is the whole frame and
-        # "the figure" is a different thing in every shot. Pass --subject for a one-set loop.
-        hard = box is not None
-        res["L2_subject"]["mode"] = "gate (--subject given)" if hard else "advisory (auto box)"
         msgs = []
         if not (0.96 <= rh <= 1.04 and 0.96 <= rw <= 1.04):
             msgs.append("L2 subject: it changes size across the join (height x%.2f, width x%.2f) "
@@ -336,7 +340,10 @@ def validate(path: str, bpm=None, beats=3, bars=None, box=None) -> int:
     print("the film itself: %s" % ("PASS" if not base["fails"] else "FAIL %s" % base["fails"]))
     p = probe(path)
     fps = frame_rate(p["r_frame_rate"])
-    n = int(p.get("nb_read_frames") or 0)
+    # Prefer decoded length: nb_read_frames is sometimes missing and 0 breaks plant timing.
+    n = len(frames(path))
+    if n < 4:
+        n = int(p.get("nb_read_frames") or 0)
     bad = 0
     with tempfile.TemporaryDirectory() as td:
         for name, (args, want) in FAULTS.items():
@@ -351,7 +358,9 @@ def validate(path: str, bpm=None, beats=3, bars=None, box=None) -> int:
                 cmd += ["-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p"]
             cmd += [out]
             if subprocess.run(cmd, capture_output=True).returncode or not os.path.exists(out):
-                print("%-22s SKIPPED (ffmpeg could not build it)" % name)
+                # A plant that never builds cannot prove the gate bites — count as failure.
+                print("%-22s SKIPPED (ffmpeg could not build it) - counts as FAIL" % name)
+                bad += 1
                 continue
             r = run(out, bpm, beats, bars, box, quiet=True)
             caught = [f for f in r["fails"] if f.startswith(want)]
@@ -359,7 +368,7 @@ def validate(path: str, bpm=None, beats=3, bars=None, box=None) -> int:
                                 else "CAUGHT BY NOTHING (%s expected)" % want))
             if not caught:
                 bad += 1
-    print("VALIDATE:", "PASS" if not bad else "FAIL (%d faults walked through)" % bad)
+    print("VALIDATE:", "PASS" if not bad else "FAIL (%d faults walked through or skipped)" % bad)
     return 1 if bad else 0
 
 
