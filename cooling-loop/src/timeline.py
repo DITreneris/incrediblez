@@ -28,11 +28,8 @@ def pose(c):
 def towel(c): return 9 if 46<=c<104 else 1               # the towel man wipes his own brow once the lever lands
 CLAPS=(73,88); DUST_END=102                          # three brushes; he grins until the beads are plainly out
 def rub(c):
-    """px his top hand slides along his palm: out and back, three strokes, each a little smaller"""
-    return 0.0                                          # no warping of the hand: two whole drawings do the brushing
-    if not (72<=c<DUST_END): return 0.0
-    k=[i for i,a in enumerate(CLAPS) if c>=a-3]; i=k[-1] if k else 0; u=(c-(CLAPS[i]-3))/9.0
-    return float(14*(0.85**i)*np.sin(np.pi*np.clip(u,0,1))) if u<=1 else 0.0
+    """px his top hand slides along his palm. Disabled: two whole drawings do the brushing."""
+    return 0.0
 # ---- the red cylinder pumps: faster as the heat builds, dead after the lever dumps the pressure, idling again by the end
 def _pump_rate(c):
     if 158<=c<172: return 0.0                           # the machine stops while the eye is squeezed
