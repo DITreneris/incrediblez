@@ -1,4 +1,4 @@
-# THE FLOOD (flood loop, working title)
+# WATERWORKS
 
 16 generated frames `flood_01..16` (1080x1920) plus two masters (`master_2` 941x1672: the same picture at
 0.871 scale; `master_1` 1053x1494: a tighter 4:5-ish crop). A baroque nobleman in a velvet doublet and a lace
