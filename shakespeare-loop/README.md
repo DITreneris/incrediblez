@@ -63,27 +63,19 @@ so every accent is on a whole frame. The same scheme as *Every Night at Midnight
 The join: every moving value (arm angle, bowl tilt, camera, glow) is one function of `c / 225`
 with the same value and the same speed at both ends. No easing per segment.
 
-## Build (not started)
+## Build
 
-Route A, the repo's own: plate (`plate2.py`) → alpha from the difference to the plate (`comp.py`) →
-placed cut-outs on the frame clock (`place2.py`) → one static grain layer → music over three cycles,
-the middle kept → H.264 High, CRF 16 capped at 14 Mbit/s, BT.709, about −14.5 LUFS, peak under −1 dBFS.
-
-Order of work, each step shown before the next:
-
-1. the clean plate at full size and the seam close-up (16 against 01), as PNGs
-2. cut-outs of the arm, bowl and both passengers on the plate: 16 stills, a 10 fps strip
-3. one full-size 9:16 still with the title, judged at phone size
-4. only then the 225 frames, the sound, and
+`./build.sh` rebuilds the current cut (`build/self_made_man_1080.mp4` and its x3) and runs the loop gate.
+Historical route notes (plate → alphas → cut-outs → grain → 3× music) are still useful when reopening the puppet.
 
 ```bash
-python3 ../tools/loop_gate.py build/shakespeare_loop_1080.mp4 --bpm 120 --beats 3 --bars 5 \
-        --subject 200,230,660,820 --validate
+./build.sh
+# or gate only:
+python3 ../tools/loop_gate.py build/self_made_man_1080.mp4 --bpm 120 --beats 3 --bars 5 \
+        --subject 165,345,855,1230 --validate
 ```
 
-5. two or three cold viewers on mute before it is called done (`docs/rules-loops.md` checklist).
-
-Image-to-video prompts (five segments, first and last frame locked) are kept as route B in
+Image-to-video prompts (five segments, first and last frame locked) stay as route B in
 `CONCEPT.md`; it redraws the face on every frame, so it is the fallback.
 
 ## Measure again
