@@ -1,5 +1,5 @@
 # ECHO CHAMBER cover: the frame-0 strike, reframed so ear, brain, bell and title sit inside the
-# TikTok 3:4 (y 240-1680) and Instagram 4:5 (y 285-1635) grid crops.  python3 src2/cover.py OUT.png [--k 0.88 --ear 330 --ty 335]
+# TikTok 3:4 (y 240-1680) and Instagram 4:5 (y 285-1635) grid crops.  python3 src/cover.py OUT.png [--k 0.88 --ear 330 --ty 335]
 import sys,os; sys.argv=[sys.argv[0],"/tmp/_cov"]+sys.argv[1:]
 import numpy as np, cv2
 sys.path.insert(0,os.path.dirname(__file__)); import stage_b as B
