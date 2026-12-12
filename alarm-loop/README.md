@@ -1,4 +1,4 @@
-# alarm-loop (working title: HOLD THE FORT)
+# HOLD THE FORT
 
 7.5 s seamless loop, 225 frames at 30 fps, five bars of 3/4 at 120 BPM, 15 frames a beat.
 Sources: 16 generated frames `alarm_01..16.png` (1080x1920) and 3 masters (closer crops of the same picture), kept out of git.
@@ -28,7 +28,7 @@ The sources walk the spider in and back out, which undoes the action. Proposed i
 | 135-179 | Bellows slam at 150, horns blast, spider blown off to the right, gone by 165. |
 | 180-224 | Stand-down at 180. New spider lowers on a thread from 195, lands by 218. Frame 0 = calm with a new spider. |
 
-Open: title, whether the spider is blown off or walks back, face edits (all 16 faces are the same terror), whether a 19 px spider carries the first second.
+Historical open notes (mostly closed by the grill / cover): title, whether the spider is blown off or walks back, face edits (all 16 faces are the same terror), whether a 19 px spider carries the first second.
 
 ## Grill (5 Dec), all closed
 
@@ -59,7 +59,7 @@ Open: title, whether the spider is blown off or walks back, face edits (all 16 f
 - Hanging spider edits `hang_1..3` (of frame 1): `hang_2` picked (body 40 px, matches); `hang_1` has a glow on the wall, `hang_3` long legs on the finger.
 - The finger spider grown to 1.4x and toned to hang_2's colour: leg span 112 = hang_2's. Still a different animal (thin legs, small soft body), so asked for the same spider on the finger.
 - Finger edits `finger_1..6` (of hang_2): the striped spider in 6, 4, 5, 3 stands farther along the finger each time, legs different: a four-pose walk toward the hand, scaled 0.7 (leg span about 110). `finger_1` is a spotted spider, `finger_2` sits on the knuckle and changed the hand.
-- Open: hang_2 is smooth and spotted, the walking set hairy and striped, and its body is half their size. Asked for the striped spider hanging (an edit of finger_6); fallback is hang_2 at 1.5x, toned.
+- Historical: hang_2 is smooth and spotted, the walking set hairy and striped, and its body is half their size. Asked for the striped spider hanging (an edit of finger_6); fallback is hang_2 at 1.5x, toned.
 
 ## Motion v1 (strips only, `src/timeline.py`, `src/frame.py`, `src/strips.py`)
 
