@@ -1,4 +1,4 @@
-# CONFESSIONAL (working title) — 7.5 s loop from 16 generated frames
+# FULL DISCLOSURE — 7.5 s loop from 16 generated frames
 
 A wall cabinet: a brain behind an iron grille at the top, a brass pointing hand under it, two kidneys
 feeding a translucent bladder through tubes, an ivory fist on a crank at the bladder's side, a brass tap
@@ -118,7 +118,7 @@ level with slosh; the brain flushes then pales; the release runs two bars; the s
 - Measured: median step 0.23 (was 0.15), near-still frames 76 (was 146); bar 2 is still the quietest (0.18).
 - Limits: the bowl is seen almost edge-on, so its level is a thin glowing sliver; the stream is still short
   (the spout ends inside the bowl).
-- Sound not yet moved to the new timing.
+- Sound: moved with v02–v04 timing (see music / music_v3 notes above).
 
 ## Motion v3 (third grill, 1 Dec; strips only)
 
