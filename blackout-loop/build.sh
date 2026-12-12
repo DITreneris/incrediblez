@@ -18,4 +18,4 @@ python3 src/encode.py A && python3 src/encode.py B
 # 60 fps: every stage again at half-frame moments, in memory (about 15 min on two cores)
 # seq 0 449 | xargs -P 2 -n 45 python3 src/frames.py build/out60 60 $START && python3 src/encode.py A 60 && python3 src/encode.py B 60
 cp build/rot/f073.png blackout_cover.png              # the push (4.03 s on the picture clock); the committed cover also has the film grain
-python3 ../tools/loop_gate.py build/blackout_1080_cello.mp4 --bpm 120 --beats 3 --bars 5
+python3 ../tools/loop_gate.py build/blackout_1080_cello.mp4 --bpm 120 --beats 3 --bars 5 --subject 250,520,900,1100
